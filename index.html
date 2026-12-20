@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#eef4f3;--card:#fff;--inp:#fff;--tx:#0e2724;--mu:#5b7571;--pr:#0d9488;--pr2:#14b8a6;--ac:#f59e0b;--rd:#e11d48;--bd:#dbe7e5;--sh:0 6px 18px rgba(13,148,136,.10);--hd:linear-gradient(150deg,#0b6b64,#0f8d84 55%,#0b5f59);--g1:linear-gradient(135deg,#0f766e,#14b8a6);--g2:linear-gradient(135deg,#7c3aed,#a78bfa);--g3:linear-gradient(135deg,#ea580c,#f59e0b);--g4:linear-gradient(135deg,#e11d48,#fb7185);--g5:linear-gradient(135deg,#0284c7,#38bdf8);--g6:linear-gradient(135deg,#16a34a,#4ade80);color-scheme:light}
-:root[data-theme=dark]{--bg:#05080a;--card:#0d1416;--inp:#0a1012;--tx:#e8f1ef;--mu:#8ba09c;--pr:#14b8a6;--pr2:#2dd4bf;--ac:#f5b942;--rd:#fb7185;--bd:#1a2427;--sh:0 10px 24px rgba(0,0,0,.55);--hd:linear-gradient(160deg,#062622,#083531 55%,#04090b);--g1:linear-gradient(135deg,#0b4f4a,#0d7a71);--g2:linear-gradient(135deg,#4c1d95,#6d28d9);--g3:linear-gradient(135deg,#9a3412,#c2410c);--g4:linear-gradient(135deg,#9f1239,#be123c);--g5:linear-gradient(135deg,#075985,#0369a1);--g6:linear-gradient(135deg,#14532d,#15803d);color-scheme:dark}
+:root[data-theme=dark]{--bg:#05080a;--card:#0f1719;--inp:#0a1012;--tx:#e8f1ef;--mu:#8ba09c;--pr:#14b8a6;--pr2:#2dd4bf;--ac:#f5b942;--rd:#fb7185;--bd:#1f2b2f;--sh:0 10px 24px rgba(0,0,0,.55);--hd:linear-gradient(160deg,#062622,#083531 55%,#04090b);--g1:linear-gradient(135deg,#0b4f4a,#0d7a71);--g2:linear-gradient(135deg,#4c1d95,#6d28d9);--g3:linear-gradient(135deg,#9a3412,#c2410c);--g4:linear-gradient(135deg,#9f1239,#be123c);--g5:linear-gradient(135deg,#075985,#0369a1);--g6:linear-gradient(135deg,#14532d,#15803d);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background:var(--bg);color:var(--tx);font-family:'Cairo',Tahoma,Arial,sans-serif;min-height:100vh;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));transition:background .25s,color .25s}
@@ -92,6 +92,8 @@ nav button.on{color:var(--pr);background:rgba(20,184,166,.14)}nav button.on i{tr
 .exh.col{flex-direction:column;align-items:center;gap:3px;padding:13px 14px 9px;text-align:center}
 .exh.col .t{flex:none}
 .exh.col .chev{width:17px;height:17px}
+.pdcol{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;text-align:start}
+.pprice{font-size:12px;color:var(--mu);font-weight:600;line-height:1.5}
 .pbar{width:4px;align-self:stretch;border-radius:4px;flex:none;margin:-4px 0}
 .pimg{display:block;width:100%;height:170px;object-fit:contain;border-radius:14px;background:#fff;margin-bottom:10px}
 .emp{text-align:center;color:var(--mu);padding:34px 10px}.emp i{font-style:normal;font-size:42px;display:block}
@@ -187,7 +189,7 @@ $('list').innerHTML=a.map((o,i)=>card(o,i)).join('');
 function card(o,i){
 const d=(Math.min(i,8)*.04).toFixed(2),op=OP.has(tab+':'+o.id)?' open':'';
 if(tab==='calls')return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh" data-oc="${o.id}"><span class="t">${E(o.title)}</span>${o.tag?`<span class="chip">${E(o.tag)}</span>`:''}${IC.chev}</button><div class="exb"><div class="pre">${E(o.text)}</div><div class="row"><button class="btn p" data-copy="${o.id}">📋 نسخ</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`;
-if(tab==='products'){const c1=(PAL[o.id]||['#0f766e'])[0];return`<div class="card ex" style="animation-delay:${d}s;border-inline-start-color:${c1}"><button class="exh" data-pd="${o.id}" style="padding:13px 14px"><span class="t">${E(o.name)}</span>${o.price?`<span class="chip w">${E(o.price)}</span>`:''}${IC.chev}</button></div>`}
+if(tab==='products'){const c1=(PAL[o.id]||['#0f766e'])[0];return`<div class="card ex" style="animation-delay:${d}s;border-inline-start-color:${c1}"><button class="exh" data-pd="${o.id}" style="padding:12px 14px"><span class="pdcol"><span class="t">${E(o.name)}</span>${o.price?`<span class="pprice">${E(o.price)}</span>`:''}</span>${IC.chev}</button></div>`}
 if(tab==='pharmacies'){const s=stats(o);return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh col" data-oc="${o.id}"><span class="t">${E(o.name)}</span>${IC.chev}</button><div class="exb">
 <div class="row"><span class="chip">${E(o.area)}</span><span class="chip ${s.l>0?'r':''}">متبقي: ${s.l}</span>${+o.due>0?`<span class="chip w">مستحق ${E(o.due)} ج</span>`:''}<span class="mu" style="margin:0">استلموا ${s.g} · اتصرف ${s.s}</span></div>
 <div class="bar"><div style="width:${s.g?Math.round(s.s/s.g*100):0}%"></div></div>
