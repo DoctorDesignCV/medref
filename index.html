@@ -22,8 +22,7 @@ body{background:var(--bg);color:var(--tx);font-family:'Cairo',Tahoma,Arial,sans-
 header{background:var(--hd);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 20px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
 header:before,header:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
 header:before{width:150px;height:150px;left:-40px;top:-50px}header:after{width:110px;height:110px;right:-20px;bottom:-60px}
-.hbrand{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;position:relative;z-index:2}
-.appn{font-size:12.5px;font-weight:700;letter-spacing:.4px;color:rgba(255,255,255,.7)}
+.hbrand{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:10px;position:relative;z-index:2}
 header h1{margin:0;font-size:26px;font-weight:800;line-height:1.35;letter-spacing:-.2px;position:relative;z-index:2;overflow-wrap:break-word}
 header p{margin:7px 0 0;opacity:.92;font-size:15px;font-weight:600;line-height:1.6;position:relative;z-index:2}
 .htools{display:flex;gap:8px;flex:none}
@@ -118,7 +117,7 @@ nav button.on{color:var(--pr);background:rgba(20,184,166,.14)}nav button.on i{tr
 </head>
 <body>
 <header>
-<div class="hbrand"><span class="appn">مرجعي الميداني</span><div class="htools"><button class="ib" data-tgl="1" aria-label="تبديل المظهر"></button><button class="ib" data-bk="1" data-bki="1" aria-label="نسخة احتياطية" title="نسخة احتياطية"><span class="dot"></span></button><button class="ib fs" data-fs="1" aria-label="ملء الشاشة"></button></div></div>
+<div class="hbrand"><div class="htools" id="htools"></div></div>
 <h1>🩺 د أحمد التركي</h1>
 <p id="sub">كفر الشيخ · الحامول · بلطيم · بيلا</p>
 </header>
@@ -300,6 +299,7 @@ if(d.br){try{const j=JSON.parse($('bt').value);if(!j||typeof j!=='object'||!Arra
 });
 function initAreas(){const MG='قرى الحامول وبلطيم';if(!Array.isArray(S.areas)||!S.areas.length){S.areas=['الحامول','بلطيم','بيلا','كفر الشيخ (المركز)','مسير',MG];S.mg=1}if(!S.mg){S.areas=S.areas.filter(a=>a!=='قرى الحامول'&&a!=='قرى بلطيم');S.areas.push(MG);S.mg=1}['pharmacies','doctors'].forEach(k=>S[k].forEach(o=>{if(o.area==='قرى الحامول'||o.area==='قرى بلطيم')o.area=MG}));AREAS=S.areas;if(!S.target)S.target=60;save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 applyTheme(document.documentElement.dataset.theme||'dark',false);
+$('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
 initAreas();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw();
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.f,nav button,.fab,.exh');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span'),z=Math.max(r.width,r.height)*2;s.className='rip';s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}});
 let tx=0,ty=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
