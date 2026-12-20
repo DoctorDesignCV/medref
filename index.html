@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مرجعي الميداني</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="مرجعي">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f1f6f5;--card:#fff;--tx:#12302d;--mu:#5d7773;--pr:#0f766e;--pr2:#14b8a6;--ac:#f59e0b;--rd:#e11d48;--bd:#dbe7e5;--sh:0 6px 20px rgba(15,118,110,.12);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1b1a;--card:#142927;--card:#132826;--tx:#e6f3f1;--mu:#8fb0ab;--bd:#23413e;--sh:0 6px 20px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1b1a;--card:#132826;--tx:#e6f3f1;--mu:#8fb0ab;--bd:#23413e;--sh:0 6px 20px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:'Cairo',Tahoma,Arial,sans-serif;padding-bottom:84px;min-height:100vh}
+header{background:linear-gradient(135deg,var(--pr),var(--pr2));color:#fff;padding:22px 18px 38px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+header:before,header:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12);animation:fl 7s ease-in-out infinite}
+header:before{width:140px;height:140px;left:-30px;top:-40px}header:after{width:90px;height:90px;right:30%;bottom:-40px;animation-delay:-3s}
+@keyframes fl{50%{transform:translateY(14px) scale(1.08)}}
+header h1{margin:0;font-size:22px;font-weight:800;position:relative}header p{margin:4px 0 0;opacity:.9;font-size:13px;position:relative}
+main{padding:0 14px;margin-top:-22px;max-width:760px;margin-inline:auto}
+.view{animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--sh);animation:in .5s ease both}
+.st b{display:block;font-size:28px;color:var(--pr);font-weight:800}.st span{color:var(--mu);font-size:13px}
+.st:nth-child(2) b{color:var(--ac)}.st:nth-child(3) b{color:var(--rd)}
+h2{font-size:16px;margin:20px 4px 8px;font-weight:800}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--sh);border:1px solid var(--bd);animation:in .4s ease both}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+.card h3{margin:0;font-size:16px;font-weight:800}.mu{color:var(--mu);font-size:13px;margin:4px 0}
+.pre{white-space:pre-wrap;font-size:14px;line-height:1.8;margin:8px 0}
+.chip{display:inline-block;background:rgba(20,184,166,.15);color:var(--pr);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+.chip.w{background:rgba(245,158,11,.18);color:#b45309}.chip.r{background:rgba(225,29,72,.14);color:var(--rd)}
+.btn{border:0;border-radius:12px;padding:9px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--tx);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:transform .15s}
+.btn:active{transform:scale(.94)}.btn.p{background:var(--pr);color:#fff}.btn.d{color:var(--rd)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.f{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer}
+.f.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+input,select,textarea{width:100%;font:inherit;font-size:15px;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);margin-bottom:10px}
+textarea{min-height:100px;resize:vertical}label{font-size:13px;color:var(--mu);display:block;margin-bottom:4px}
+.srch{margin-top:6px;box-shadow:var(--sh)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+nav button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-size:11px;font-weight:600;padding:4px 0;cursor:pointer;transition:.2s}
+nav button i{display:block;font-style:normal;font-size:21px;transition:transform .25s}
+nav button.on{color:var(--pr)}nav button.on i{transform:translateY(-3px) scale(1.18)}
+.fab{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom,0px));left:16px;width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--ac),#f97316);color:#fff;font-size:30px;box-shadow:0 8px 20px rgba(245,158,11,.5);cursor:pointer;z-index:15;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(0)}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+.md{background:var(--bg);width:100%;max-width:620px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:up .3s ease}
+@keyframes up{from{transform:translateY(100%)}}
+.md h2{margin-top:0}
+.pimg{display:block;width:100%;height:170px;object-fit:contain;border-radius:14px;background:var(--bg);margin-bottom:10px}
+.emp{text-align:center;color:var(--mu);padding:34px 10px}.emp i{font-style:normal;font-size:42px;display:block}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:30px;font-size:14px;z-index:60;animation:in .3s}
+.bar{height:7px;border-radius:7px;background:var(--bd);overflow:hidden;margin-top:6px}.bar div{height:100%;background:linear-gradient(90deg,var(--pr),var(--pr2));transition:width .8s}
+body{padding-bottom:104px}
+header{background:linear-gradient(120deg,#0b5f59,#14b8a6,#0ea5e9,#0b5f59);background-size:300% 300%;animation:gs 12s ease infinite;padding-bottom:48px}
+@keyframes gs{50%{background-position:100% 50%}}
+.card{border-inline-start:5px solid var(--pr2);transition:transform .2s}.card:hover{transform:translateY(-3px)}
+.st{color:#fff;position:relative;overflow:hidden;border:0}.st b{color:#fff!important}.st span{color:rgba(255,255,255,.92)}
+.st:nth-child(1){background:linear-gradient(135deg,#0f766e,#14b8a6)}.st:nth-child(2){background:linear-gradient(135deg,#7c3aed,#a78bfa)}.st:nth-child(3){background:linear-gradient(135deg,#ea580c,#f59e0b)}.st:nth-child(4){background:linear-gradient(135deg,#e11d48,#fb7185)}.st:nth-child(5){background:linear-gradient(135deg,#0284c7,#38bdf8)}.st:nth-child(6){background:linear-gradient(135deg,#16a34a,#4ade80)}
+.st:after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.18);left:-18px;bottom:-22px}
+.ring{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border-radius:24px;border:1px solid var(--bd);backdrop-filter:blur(14px);padding-bottom:6px}
+nav button.on{background:rgba(20,184,166,.16);border-radius:16px}
+.fab{bottom:calc(86px + env(safe-area-inset-bottom,0px));animation:pop .4s ease,pu 2.4s ease-in-out infinite .5s}@keyframes pu{50%{box-shadow:0 0 0 12px rgba(245,158,11,0)}}
+@keyframes pop2{from{opacity:0;transform:translateY(34px) scale(.88) rotate(-1.5deg)}to{opacity:1;transform:none}}
+.card,.st{animation:pop2 .6s cubic-bezier(.34,1.56,.64,1) backwards}
+.view{animation:vin .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes vin{from{opacity:0;transform:translateX(var(--dx,0)) translateY(16px)}to{opacity:1;transform:none}}
+.btn,.f,nav button{position:relative;overflow:hidden}.fab{overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rp .6s ease-out;pointer-events:none}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+.btn:not(.p):not(.d) .rip,.f:not(.on) .rip,nav .rip{background:rgba(20,184,166,.35)}
+.card{will-change:transform}.card:active{transform:scale(.985)}
+.pt{position:absolute;bottom:-20px;opacity:0;animation:rise 7s linear infinite;pointer-events:none}
+@keyframes rise{12%{opacity:.85}to{transform:translateY(-150px) rotate(50deg);opacity:0}}
+header h1{background:linear-gradient(90deg,#fff 30%,#b6fff5 50%,#fff 70%);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 3.5s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+nav button.on i{animation:bn .6s}@keyframes bn{30%{transform:translateY(-12px) scale(1.4)}60%{transform:translateY(0) scale(.95)}}
+.bar div{animation:grow 1.1s ease}@keyframes grow{from{width:0}}
+.md{animation:up .5s cubic-bezier(.34,1.3,.64,1)}
+.f.on{animation:pk .35s}@keyframes pk{50%{transform:scale(1.15)}}
+.st:after{animation:fl 6s ease-in-out infinite}
+.fab:active{transform:rotate(90deg) scale(.9)}
+.toast{animation:pop2 .4s cubic-bezier(.34,1.56,.64,1)}
+.wn{border-inline-start-color:var(--rd)!important;background:rgba(225,29,72,.1);font-size:14px;line-height:1.8}
+.fs{position:absolute;top:12px;left:12px;z-index:3;width:42px;height:42px;border:0;border-radius:14px;background:rgba(255,255,255,.22);color:#fff;font-size:22px;cursor:pointer;backdrop-filter:blur(6px);transition:transform .2s}.fs:active{transform:scale(.88)}
+@media (display-mode:standalone){.fs{display:none}}
+</style>
+</head>
+<body>
+<header><button class="fs" data-fs="1" aria-label="ملء الشاشة">⛶</button><h1>🩺 مرجعي الميداني</h1><p id="sub">كفر الشيخ · الحامول · بلطيم · بيلا</p></header>
+<main><div id="view" class="view"></div></main>
+<nav id="nav"></nav>
+<div id="fabw"></div><div id="mw"></div>
+<script src="data.js"></script>
+<script>
+let AREAS=[];
+const KEY='medref_v1';
+const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
+let S=JSON.parse(JSON.stringify(SEED));
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+/* A newer data.js lands as a merge, not a reset: new records arrive, his own edits stay. */
+try{const sv=SEED.ver||'',lv=localStorage.getItem('medref_seed_ver')||'';
+if(sv&&sv!==lv){['calls','products','pharmacies','doctors'].forEach(k=>{const have=new Set((S[k]||[]).map(x=>x.id));(SEED[k]||[]).forEach(x=>{if(!have.has(x.id))S[k].push(x)})});
+const ar=[...(S.areas||[])];(SEED.areas||[]).forEach(a=>{if(!ar.includes(a))ar.push(a)});S.areas=ar;
+localStorage.setItem('medref_seed_ver',sv);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذر الحفظ على الجهاز')}};
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const CFG={
+calls:{t:'الكول',ic:'📞',one:'كول',f:[['title','عنوان الكول','text'],['tag','التصنيف (دكتور / صيدلية / ...)','text'],['text','نص الكول','area']]},
+products:{t:'المنتجات',ic:'💊',one:'منتج',f:[['name','اسم المنتج','text'],['price','السعر','text'],['url','رابط المنتج في الموقع الأصلي','url'],['desc','الوصف والمميزات','area']]},
+pharmacies:{t:'الصيدليات',ic:'🏥',one:'صيدلية',f:[['name','اسم الصيدلية','text'],['area','المنطقة','sel'],['phone','التليفون','tel'],['loc','الموقع (رابط خرائط)','loc'],['due','المبلغ المستحق للتحصيل (ج.م)','num'],['notes','ملاحظات','area']]},
+doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','اسم الدكتور','text'],['area','المنطقة','sel'],['spec','التخصص','text'],['cls','تصنيف الدكتور (A / B / C)','cls'],['clinic','العيادة / العنوان','text'],['phone','التليفون','tel'],['last','آخر زيارة','date'],['next','الزيارة الجاية','date'],['notes','ملاحظات','area']]}
+};
+const TABS=[['home','🏠','الرئيسية'],['calls','📞','الكول'],['products','💊','المنتجات'],['pharmacies','🏥','الصيدليات'],['doctors','👨‍⚕️','الدكاترة']];
+let tab='home',q='',af='';
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+function stats(p){let g=0,s=0;(p.log||[]).forEach(l=>{l.type==='given'?g+=+l.qty:s+=+l.qty});return{g,s,l:g-s}}
+function wa(n){n=String(n||'').replace(/\D/g,'');if(n[0]==='0')n='20'+n.slice(1);return'https://wa.me/'+n}
+function nav(){$('nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}"><i>${t[1]}</i>${t[2]}</button>`).join('')}
+function go(t){const a=TABS.findIndex(x=>x[0]===t),b=TABS.findIndex(x=>x[0]===tab);window.DX=a>b?'50px':'-50px';tab=t;q='';af='';nav();draw();window.scrollTo({top:0,behavior:'smooth'})}
+function draw(){
+const v=$('view');v.style.animation='none';v.style.setProperty('--dx',window.DX||'0px');window.DX='0px';v.offsetHeight;v.style.animation='';
+$('fabw').innerHTML=tab==='home'?'':'<button class="fab" data-add="'+tab+'" aria-label="إضافة">+</button>';
+if(tab==='home')return home();
+const c=CFG[tab];
+let h=`<input class="srch" id="q" placeholder="🔍 بحث في ${c.t}" value="${E(q)}">`;
+if(tab==='pharmacies'||tab==='doctors')h+='<div class="chips">'+['',...AREAS].map(a=>`<button class="f ${af===a?'on':''}" data-af="${E(a)}">${a||'الكل'}</button>`).join('')+'<button class="f" data-am="1">⚙️ المناطق</button></div>';
+v.innerHTML=h+'<div id="list"></div>';
+$('q').oninput=e=>{q=e.target.value;list()};list();
+}
+function match(o){const s=q.trim().toLowerCase();if(af&&o.area!==af)return false;return!s||JSON.stringify(o).toLowerCase().includes(s)}
+function list(){
+const a=S[tab].filter(match),c=CFG[tab];
+if(!a.length){$('list').innerHTML=`<div class="emp"><i>${c.ic}</i>مفيش ${c.t} هنا لسه<br>اضغط + عشان تضيف ${c.one}</div>`;return}
+$('list').innerHTML=a.map((o,i)=>card(o,i)).join('');
+}
+function card(o,i){
+const st=`style="animation-delay:${Math.min(i,8)*.05}s"`;
+if(tab==='calls')return`<div class="card" ${st}><div class="row"><h3 class="sp">${E(o.title)}</h3>${o.tag?`<span class="chip">${E(o.tag)}</span>`:''}</div><div class="pre">${E(o.text)}</div><div class="row"><button class="btn p" data-copy="${o.id}">📋 نسخ</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div>`;
+if(tab==='products')return`<div class="card" ${st}>${o.img?`<img class="pimg" src="${E(o.img)}" alt="${E(o.name)}" loading="lazy">`:''}<div class="row"><h3 class="sp">${E(o.name)}</h3>${o.price?`<span class="chip w">${E(o.price)}</span>`:''}</div><div class="pre">${E(o.desc)}</div><div class="row">${o.url?`<a class="btn p" target="_blank" rel="noopener" href="${E(o.url)}">🌐 الموقع الأصلي</a>`:''}<button class="btn" data-edit="${o.id}">تعديل</button></div></div>`;
+if(tab==='pharmacies'){const s=stats(o);return`<div class="card" ${st}><div class="row"><h3 class="sp">${E(o.name)}</h3><span class="chip">${E(o.area)}</span></div>
+${o.notes?`<div class="mu">${E(o.notes)}</div>`:''}
+<div class="row"><span class="chip ${s.l>0?'r':''}">متبقي: ${s.l}</span>${+o.due>0?`<span class="chip w">مستحق ${E(o.due)} ج</span>`:''}<span class="mu">استلموا ${s.g} · اتصرف ${s.s}</span></div>
+<div class="bar"><div style="width:${s.g?Math.round(s.s/s.g*100):0}%"></div></div>
+<div class="row" style="margin-top:10px"><button class="btn p" data-ph="${o.id}">📦 التصريف</button>${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-edit="${o.id}">تعديل</button></div></div>`}
+return`<div class="card" ${st}><div class="row"><h3 class="sp">${E(o.name)}</h3>${o.cls?`<span class="chip w">${E(o.cls)}</span>`:''}<span class="chip">${E(o.area)}</span></div><div class="mu">${E([o.spec,o.clinic].filter(Boolean).join(' · '))}</div>
+<div class="mu">${o.last?'آخر زيارة: '+E(o.last):''} ${o.next?' · الجاية: '+E(o.next):''}</div>${o.notes?`<div class="pre">${E(o.notes)}</div>`:''}
+<div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}<button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-hist="${o.id}">📜 السجل</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div>`;
+}
+function home(){
+const left=S.pharmacies.reduce((n,p)=>n+stats(p).l,0);
+const due$=S.pharmacies.reduce((n,p)=>n+(+p.due||0),0),mo=today().slice(0,7),vm=S.doctors.reduce((n,d)=>n+(d.vis||[]).filter(v=>v.d.startsWith(mo)).length,0),pc=Math.min(100,Math.round(vm/S.target*100));
+const due=S.doctors.filter(d=>d.next&&d.next<=today());
+const ph=S.pharmacies.filter(p=>stats(p).l>0).sort((a,b)=>stats(b).l-stats(a).l);
+$('view').innerHTML=banner()+`<div class="card ring"><svg width="84" height="84" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="3.5"/><circle id="rg" cx="18" cy="18" r="15.9" fill="none" stroke="var(--pr2)" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="sp"><b style="font-size:17px">🎯 هدف الزيارات الشهري</b><div class="mu">${vm} من ${S.target} زيارة (${pc}%)</div><button class="btn" data-tg="1">تغيير الهدف</button></div></div><div class="stats">
+<div class="st"><b data-n="${S.pharmacies.length}">0</b><span>صيدلية</span></div>
+<div class="st"><b data-n="${S.doctors.length}">0</b><span>دكتور</span></div>
+<div class="st"><b data-n="${left}">0</b><span>عبوة تحت التصريف</span></div>
+<div class="st"><b data-n="${S.products.length}">0</b><span>منتج</span></div><div class="st"><b data-n="${due$}">0</b><span>ج مستحق للتحصيل</span></div><div class="st"><b data-n="${vm}">0</b><span>زيارة هذا الشهر</span></div></div>
+<h2>⏰ زيارات دكاترة مستحقة</h2>${due.length?due.map(d=>`<div class="card"><div class="row"><h3 class="sp">${E(d.name)}</h3><span class="chip r">${E(d.next)}</span></div><div class="mu">${E(d.area)}</div></div>`).join(''):'<div class="mu" style="padding:0 6px">مفيش زيارات مستحقة ✅</div>'}
+<h2>📦 صيدليات محتاجة متابعة</h2>${ph.length?ph.slice(0,8).map(p=>`<div class="card"><div class="row"><h3 class="sp">${E(p.name)}</h3><span class="chip r">${stats(p).l} عبوة</span></div><div class="mu">${E(p.area)}</div></div>`).join(''):'<div class="mu" style="padding:0 6px">مفيش عبوات متبقية حاليًا</div>'}
+<h2>🗂️ نسخة احتياطية</h2><div class="card"><div class="mu">بياناتك محفوظة على جهازك فقط. خد نسخة احتياطية من وقت للتاني.</div><button class="btn p" data-bk="1">نسخ / استرجاع البيانات</button></div>`;
+setTimeout(()=>{const r=$('rg');if(r)r.style.strokeDasharray=pc+' 100'},80);document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n;let i=0;const t=setInterval(()=>{i+=Math.max(1,Math.ceil(n/20));if(i>=n){i=n;clearInterval(t)}el.textContent=i},30)});
+}
+function boom(){for(let i=0;i<28;i++){const s=document.createElement('span');s.textContent=['🎉','✨','💊','⭐'][i%4];s.style.cssText=`position:fixed;top:40%;left:50%;font-size:${14+Math.random()*14}px;z-index:70;pointer-events:none;transition:all 1.1s cubic-bezier(.2,.8,.3,1);opacity:1`;document.body.appendChild(s);requestAnimationFrame(()=>{s.style.transform=`translate(${(Math.random()-.5)*340}px,${-120+Math.random()*320}px) rotate(${Math.random()*540}deg)`;s.style.opacity=0});setTimeout(()=>s.remove(),1200)}}
+function am(){modal(`<h2>⚙️ المناطق</h2>${AREAS.map((a,i)=>`<div class="card" style="padding:10px"><div class="row"><b class="sp">${E(a)}</b><button class="btn d" data-da="${i}">حذف</button></div></div>`).join('')}<input id="na" placeholder="اسم منطقة جديدة"><div class="row"><button class="btn p sp" data-aa="1">➕ إضافة منطقة</button><button class="btn" data-x="1">إغلاق</button></div>`)}
+function stOK(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true}catch(e){return false}}
+function banner(){let h='';if(!stOK())h+='<div class="card wn">⚠️ التخزين مش شغال في المتصفح ده (غالبًا تصفح خفي أو داخل تطبيق). البيانات مش هتتحفظ! افتح التطبيق في نافذة عادية.</div>';
+const n=S.pharmacies.length+S.doctors.length+S.calls.length+S.products.length,d=S.lastBk?Math.floor((Date.now()-S.lastBk)/864e5):999;
+if(n&&d>=7)h+=`<div class="card wn">💾 ${S.lastBk?'آخر نسخة احتياطية من '+d+' يوم':'لسه ماخدتش نسخة احتياطية'}.<br><button class="btn p" data-bk="1" style="margin-top:6px">خد نسخة الآن</button></div>`;
+if(n&&window.PERSIST===false)h+='<div class="card wn" style="border-color:var(--ac)">ℹ️ المتصفح لم يؤكد التخزين الدائم. ثبّت التطبيق على الشاشة الرئيسية وخد نسخ احتياطية.</div>';return h}
+function modal(h){$('mw').innerHTML=`<div class="ov" data-close="1"><div class="md">${h}</div></div>`}
+function closeM(){$('mw').innerHTML=''}
+function form(kind,id){
+const c=CFG[kind],o=S[kind].find(x=>x.id===id)||{};
+const fs=c.f.map(f=>{const[k,l,t]=f,v=o[k]||'';let i;
+if(t==='area')i=`<textarea name="${k}">${E(v)}</textarea>`;
+else if(t==='sel')i=`<select name="${k}">${AREAS.map(a=>`<option ${a===(v||af)?'selected':''}>${a}</option>`).join('')}</select>`;
+else if(t==='cls')i=`<select name="${k}">${['','A','B','C'].map(a=>`<option ${a===v?'selected':''}>${a}</option>`).join('')}</select>`;
+else if(t==='loc')i=`<input name="${k}" value="${E(v)}" placeholder="الصق رابط خرائط جوجل"><button type="button" class="btn" data-gps="1" style="margin:-4px 0 10px">📍 استخدم موقعي الحالي</button>`;
+else i=`<input name="${k}" type="${t==='num'?'number':t==='tel'?'tel':t==='date'?'date':t==='url'?'url':'text'}" value="${E(v)}">`;
+return`<label>${l}</label>${i}`}).join('');
+modal(`<h2>${id?'تعديل':'إضافة'} ${c.one}</h2><form id="fm" onsubmit="return false">${fs}</form><div class="row"><button class="btn p sp" data-save="${kind}|${id||''}">حفظ</button>${id?`<button class="btn d" data-askdel="${kind}|${id}">حذف</button>`:''}<button class="btn" data-x="1">إلغاء</button></div>`);
+}
+function saveForm(kind,id){
+const c=CFG[kind],fm=$('fm'),d={};
+c.f.forEach(f=>{d[f[0]]=(fm.elements[f[0]].value||'').trim()});
+const key=c.f[0][0];
+if(!d[key]){toast('اكتب '+c.f[0][1]+' الأول');return}
+if(id){Object.assign(S[kind].find(x=>x.id===id),d)}else{S[kind].unshift(Object.assign({id:uid(),log:[]},d))}
+save();closeM();draw();if(!id)boom();toast('تم الحفظ ✅');
+}
+function ph(id){
+const p=S.pharmacies.find(x=>x.id===id);if(!p)return;const s=stats(p);
+const opts=S.products.map(x=>`<option>${E(x.name)}</option>`).join('');
+modal(`<h2>📦 ${E(p.name)}</h2><div class="row"><span class="chip">استلموا ${s.g}</span><span class="chip">اتصرف ${s.s}</span><span class="chip r">متبقي ${s.l}</span></div>
+<h2>تسجيل حركة</h2>
+<select id="lt"><option value="given">تسليم عبوات للصيدلية</option><option value="sold">تصريف / مبيعات</option></select>
+${S.products.length?`<select id="lp">${opts}</select>`:'<input id="lp" placeholder="اسم المنتج">'}
+<input id="lq" type="number" min="1" placeholder="عدد العبوات" inputmode="numeric">
+<button class="btn p" data-addlog="${id}">إضافة</button>
+<h2>السجل</h2>${(p.log||[]).length?[...p.log].reverse().map(l=>`<div class="card" style="padding:10px"><div class="row"><span class="chip ${l.type==='given'?'w':''}">${l.type==='given'?'تسليم':'تصريف'}</span><b class="sp">${E(l.prod)} × ${E(l.qty)}</b><span class="mu">${E(l.date)}</span><button class="btn d" data-dl="${id}|${l.id}">✕</button></div></div>`).join(''):'<div class="mu">مفيش حركات لسه</div>'}
+<div class="row" style="margin-top:12px"><button class="btn sp" data-x="1">إغلاق</button></div>`);
+}
+function bk(){
+modal(`<h2>🗂️ نسخة احتياطية</h2><div class="mu">انسخ النص ده واحفظه في مكان آمن (ملاحظات أو واتساب). للاسترجاع الصقه هنا واضغط استرجاع.</div><textarea id="bt" style="min-height:160px;direction:ltr">${E(JSON.stringify(S))}</textarea><div class="row"><button class="btn p" data-bc="1">📋 نسخ</button><button class="btn d" data-br="1">استرجاع من النص</button><button class="btn" data-x="1">إغلاق</button></div>`);
+}
+document.addEventListener('click',e=>{
+const t=e.target.closest('button,[data-close]');if(!t)return;const d=t.dataset;
+if(d.close&&e.target===t&&t.classList.contains('ov'))return closeM();
+if(d.x)return closeM();
+if(d.tab)return go(d.tab);
+if(d.af!==undefined){af=d.af;draw();return}
+if(d.add)return form(d.add);
+if(d.edit)return form(tab,d.edit);
+if(d.save){const[k,i]=d.save.split('|');return saveForm(k,i)}
+if(d.askdel){const[k,i]=d.askdel.split('|');modal(`<h2>تأكيد الحذف</h2><div class="mu">هتتحذف نهائيًا. متأكد؟</div><div class="row"><button class="btn d" data-del="${k}|${i}">أيوه احذف</button><button class="btn" data-x="1">لأ</button></div>`);return}
+if(d.del){const[k,i]=d.del.split('|');S[k]=S[k].filter(x=>x.id!==i);save();closeM();draw();toast('تم الحذف');return}
+if(d.copy){const o=S.calls.find(x=>x.id===d.copy);try{navigator.clipboard.writeText(o.text).then(()=>toast('تم النسخ 📋'),()=>toast('النسخ غير متاح'))}catch(x){toast('النسخ غير متاح')}return}
+if(d.ph)return ph(d.ph);
+if(d.addlog){const p=S.pharmacies.find(x=>x.id===d.addlog),qn=+$('lq').value,pr=($('lp').value||'').trim();
+if(!(qn>0)||!pr){toast('اكتب المنتج والعدد');return}
+const s=stats(p);if($('lt').value==='sold'&&qn>s.l){toast('التصريف أكبر من المتبقي ('+s.l+')');return}
+p.log=p.log||[];p.log.push({id:uid(),type:$('lt').value,prod:pr,qty:qn,date:today()});save();ph(p.id);draw();toast('تمت الإضافة ✅');return}
+if(d.dl){const[pi,li]=d.dl.split('|'),p=S.pharmacies.find(x=>x.id===pi);p.log=p.log.filter(l=>l.id!==li);save();ph(pi);draw();return}
+if(d.visit){const o=S.doctors.find(x=>x.id===d.visit),n=new Date(Date.now()+14*864e5).toISOString().slice(0,10);modal(`<h2>✔ زيارة ${E(o.name)}</h2><label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات..."></textarea><label>الزيارة الجاية</label><input id="vx" type="date" value="${n}"><div class="row"><button class="btn p sp" data-vs="${o.id}">حفظ الزيارة</button><button class="btn" data-x="1">إلغاء</button></div>`);return}
+if(d.vs){const o=S.doctors.find(x=>x.id===d.vs);o.vis=o.vis||[];o.vis.push({d:today(),n:($('vn').value||'').trim()});o.last=today();o.next=$('vx').value;save();closeM();draw();boom();toast('تم تسجيل الزيارة 🎉');return}
+if(d.hist){const o=S.doctors.find(x=>x.id===d.hist);modal(`<h2>📜 ${E(o.name)}</h2>${(o.vis||[]).length?[...o.vis].reverse().map(v=>`<div class="card" style="padding:10px"><b>${E(v.d)}</b><div class="pre">${E(v.n)||'—'}</div></div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1">إغلاق</button>`);return}
+if(d.gps){const i=document.querySelector('#fm [name=loc]');try{navigator.geolocation.getCurrentPosition(p=>{i.value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);toast('تم التقاط الموقع 📍')},()=>toast('الموقع غير متاح، الصق رابط الخريطة'),{enableHighAccuracy:true,timeout:10000})}catch(x){toast('الموقع غير متاح، الصق رابط الخريطة')}return}
+if(d.am)return am();
+if(d.aa){const v=($('na').value||'').trim();if(!v)return;if(AREAS.includes(v)){toast('المنطقة موجودة بالفعل');return}AREAS.push(v);save();am();draw();toast('تمت إضافة المنطقة ✅');return}
+if(d.da!==undefined){const a=AREAS[+d.da],n=[...S.pharmacies,...S.doctors].filter(o=>o.area===a).length;if(n){toast('فيها '+n+' سجل، غيّر منطقتهم الأول');return}AREAS.splice(+d.da,1);if(af===a)af='';save();am();draw();return}
+if(d.tg){modal(`<h2>🎯 الهدف الشهري</h2><label>عدد الزيارات المستهدفة</label><input id="tv" type="number" value="${S.target}"><div class="row"><button class="btn p sp" data-ts="1">حفظ</button><button class="btn" data-x="1">إلغاء</button></div>`);return}
+if(d.ts){S.target=Math.max(1,+$('tv').value||60);save();closeM();draw();return}
+if(d.fs){const el=document.documentElement,on=document.fullscreenElement||document.webkitFullscreenElement;try{if(on){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)throw 0;const p=f.call(el);if(p&&p.catch)p.catch(()=>toast('المتصفح منع ملء الشاشة هنا، أضف التطبيق للشاشة الرئيسية'))}}catch(x){toast('جهازك مش بيدعم ملء الشاشة هنا، أضف التطبيق للشاشة الرئيسية')}return}
+if(d.bk)return bk();
+if(d.bc){const el=$('bt');el.select();S.lastBk=Date.now();save();try{navigator.clipboard.writeText(el.value).then(()=>toast('تم النسخ 📋'),()=>toast('حدد النص وانسخه يدويًا'))}catch(x){toast('حدد النص وانسخه يدويًا')}return}
+if(d.br){try{const j=JSON.parse($('bt').value);if(!j||typeof j!=='object'||!Array.isArray(j.pharmacies))throw 0;S=Object.assign({calls:[],products:[],pharmacies:[],doctors:[]},j);initAreas();closeM();draw();toast('تم الاسترجاع ✅')}catch(x){toast('النص غير صالح')}return}
+});
+function initAreas(){const MG='قرى الحامول وبلطيم';if(!Array.isArray(S.areas)||!S.areas.length){S.areas=['الحامول','بلطيم','بيلا','كفر الشيخ (المركز)','مسير',MG];S.mg=1}if(!S.mg){S.areas=S.areas.filter(a=>a!=='قرى الحامول'&&a!=='قرى بلطيم');S.areas.push(MG);S.mg=1}['pharmacies','doctors'].forEach(k=>S[k].forEach(o=>{if(o.area==='قرى الحامول'||o.area==='قرى بلطيم')o.area=MG}));AREAS=S.areas;if(!S.target)S.target=60;save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
+initAreas();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw();
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.f,nav button,.fab');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span'),z=Math.max(r.width,r.height)*2;s.className='rip';s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}});
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateX(${-y*6}deg) rotateY(${x*8}deg) translateY(-3px)`;c.onpointerleave=()=>{c.style.transform=''}});
+let tx=0,ty=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if($('mw').innerHTML||e.target.closest('.chips,input,textarea,.md'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)<80||Math.abs(dy)>50)return;const i=TABS.findIndex(x=>x[0]===tab),n=i+(dx<0?1:-1);if(n>=0&&n<TABS.length)go(TABS[n][0])},{passive:true});
+const hd=document.querySelector('header');['💊','🩺','❤️','💉','🧪','⚕️','💊'].forEach((m,i)=>{const s=document.createElement('span');s.className='pt';s.textContent=m;s.style.cssText=`left:${6+i*14}%;animation-delay:${-i*1.1}s;font-size:${16+i%3*6}px`;hd.appendChild(s)});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
