@@ -175,16 +175,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pr2);box
 @media(min-width:700px){header{min-height:380px}.hcontent{max-width:760px;margin-inline:auto;width:100%}.hbrand{max-width:760px;margin-inline:auto;width:100%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 /* ===== v3: per-page heroes + flush bottom nav ===== */
-.phero{position:fixed;top:0;left:0;right:0;z-index:18;overflow:hidden;isolation:isolate;color:#fff;border-radius:0 0 30px 30px;background:var(--phg,var(--hd));padding:calc(10px + env(safe-area-inset-top,0px)) 18px 16px;box-shadow:0 14px 30px rgba(0,0,0,.24);transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .32s ease}
+.phero{position:fixed;top:0;left:0;right:0;z-index:18;overflow:hidden;isolation:isolate;color:#fff;border-radius:0 0 30px 30px;background:var(--phg,var(--hd));padding:calc(12px + env(safe-area-inset-top,0px)) 18px 52px;box-shadow:0 14px 30px rgba(0,0,0,.24);will-change:transform;transform:translate3d(0,0,0)}
 .phero .mesh{position:absolute;inset:-30%;z-index:-2;background:radial-gradient(38% 38% at 22% 28%,rgba(45,212,191,.34),transparent 70%),radial-gradient(34% 34% at 84% 68%,rgba(56,189,248,.26),transparent 70%),radial-gradient(30% 30% at 62% 8%,rgba(167,139,250,.22),transparent 70%);animation:mesh 16s ease-in-out infinite}
-.phero .ecg{position:absolute;left:0;right:0;bottom:6px;width:100%;height:22px;z-index:1;opacity:.55;pointer-events:none}
+.phero .ecg{position:absolute;left:0;right:0;bottom:14px;width:100%;height:28px;z-index:1;opacity:.62;pointer-events:none}
 .phero .ecg path{stroke:rgba(255,255,255,.85)}
 .phero .hbrand{margin-bottom:0;animation:rise .55s .04s cubic-bezier(.22,1,.36,1) both}
-.phero .hcontent{margin:6px 0 0;flex-direction:row;align-items:center;gap:12px;animation:rise .6s .1s cubic-bezier(.22,1,.36,1) both}
-.phero .hlogo{width:52px;height:52px;border-radius:17px;font-size:26px;margin:0}
-.phero .hlogo:after{inset:-5px;border-radius:22px}
-.phero h1{margin:0;font-size:clamp(24px,7.2vw,33px);font-weight:800;line-height:1.25;overflow-wrap:break-word;background:linear-gradient(100deg,#fff 35%,#b6fff1 55%,#fff 75%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shine 9s linear infinite}
-body.hdn .phero{transform:translateY(-104%);opacity:0;pointer-events:none}
+.phero .hcontent{margin:10px 0 0;flex-direction:row;align-items:center;gap:14px;animation:rise .6s .1s cubic-bezier(.22,1,.36,1) both}
+.phero .hlogo{width:60px;height:60px;border-radius:19px;font-size:29px;margin:0}
+.phero .hlogo:after{inset:-5px;border-radius:24px}
+.phero h1{margin:0;font-size:clamp(26px,7.8vw,36px);font-weight:800;line-height:1.25;overflow-wrap:break-word;background:linear-gradient(100deg,#fff 35%,#b6fff1 55%,#fff 75%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shine 9s linear infinite}
 #hsp{display:block;width:100%}
 body[data-tab=calls]{--phg:linear-gradient(150deg,#0b3f66,#1d6fd8 58%,#082e4d)}
 body[data-tab=products]{--phg:linear-gradient(150deg,#7a4406,#e08a0e 58%,#5a3303)}
@@ -269,25 +268,21 @@ function stag(){[...$('view').children].forEach((c,i)=>c.style.setProperty('--i'
 function countUp(a){const els=[...document.querySelectorAll('[data-n]')];if(!els.length)return;
 if(!a||RM){els.forEach(e=>e.textContent=e.dataset.n);return}
 const t0=performance.now(),D=900;(function f(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);els.forEach(el=>{el.textContent=Math.round(+el.dataset.n*e)});if(p<1&&document.body.contains(els[0]))requestAnimationFrame(f)})(t0)}
-function fitH(){const p=document.querySelector('.phero'),s=$('hsp');if(p&&s)s.style.height=p.offsetHeight+'px'}
-let sy=0,shd=0;
-function scrollHd(){const y=Math.max(0,window.scrollY||document.documentElement.scrollTop||0);
-if(document.body.dataset.tab==='home'){if(shd){shd=0;document.body.classList.remove('hdn')}sy=y;return}
-const de=document.documentElement,atEnd=y+innerHeight>=(de.scrollHeight||document.body.scrollHeight)-6;
-if(y<10){if(shd){shd=0;document.body.classList.remove('hdn')}}
-else if(y>sy+8&&y>60){if(!shd){shd=1;document.body.classList.add('hdn')}}
-else if(y<sy-8&&!atEnd){if(shd){shd=0;document.body.classList.remove('hdn')}}
-sy=y}
-addEventListener('scroll',scrollHd,{passive:true});
+let heroH=0,lastS=-1,rafQ=0;
+function heroShift(){const p=document.querySelector('.phero');if(!p)return;
+const hh=heroH||p.offsetHeight,y=Math.min(Math.max(0,window.scrollY||document.documentElement.scrollTop||0)*.75,hh);
+if(Math.abs(y-lastS)<.5)return;lastS=y;p.style.transform='translate3d(0,'+(-y).toFixed(1)+'px,0)'}
+function fitH(){const p=document.querySelector('.phero'),s=$('hsp');heroH=p?p.offsetHeight:0;if(p&&s)s.style.height=Math.max(0,heroH-10)+'px';lastS=-1;heroShift()}
+addEventListener('scroll',()=>{if(rafQ)return;rafQ=requestAnimationFrame(()=>{rafQ=0;heroShift()})},{passive:true});
 addEventListener('resize',()=>fitH());
 function go(t){if(t===tab){q='';af='';draw();window.scrollTo({top:0,behavior:'smooth'});return}
 const dir=TABS.findIndex(x=>x[0]===t)-TABS.findIndex(x=>x[0]===tab);tab=t;q='';af='';nav();
 swap(dir,()=>{window.scrollTo(0,0);draw(1)})}
 function draw(a){
-bkSync();document.body.dataset.tab=tab;if(shd){shd=0;document.body.classList.remove('hdn')}
+bkSync();document.body.dataset.tab=tab;
 const v=$('view');v.classList.remove('out');v.classList.toggle('noa',!a);if(a){v.style.animation='none';v.offsetHeight;v.style.animation=''}
 const fw=$('fabw');if(tab==='home')fw.innerHTML='';else if(!fw.firstChild)fw.innerHTML='<button class="fab" data-add="1" aria-label="إضافة">+</button>';
-if(tab==='home'){$('phw').innerHTML='';document.body.classList.remove('hdn');return home(a)}
+if(tab==='home'){$('phw').innerHTML='';return home(a)}
 const c=CFG[tab];
 $('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">${c.ic}</div><h1>${c.t}</h1></div></div><div id="hsp"></div>`;
 let h=`<div class="ph"><div class="pht"><span class="phc" id="phc">${(S[tab]||[]).length} ${c.one}</span><div class="sp"></div></div><input class="srch" id="q" placeholder="🔍 بحث في ${c.t}" value="${E(q)}"></div>`;
