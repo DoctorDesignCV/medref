@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
 <script>try{var _t=localStorage.getItem("medref_theme");document.documentElement.dataset.theme=(_t==="light"?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
@@ -175,7 +175,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pr2);box
 @media(min-width:700px){header{min-height:380px}.hcontent{max-width:760px;margin-inline:auto;width:100%}.hbrand{max-width:760px;margin-inline:auto;width:100%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 /* ===== v3: per-page heroes + flush bottom nav ===== */
-.phero{position:fixed;top:0;left:0;right:0;z-index:18;overflow:hidden;isolation:isolate;color:#fff;border-radius:0 0 30px 30px;background:var(--phg,var(--hd));padding:calc(12px + env(safe-area-inset-top,0px)) 18px 52px;box-shadow:0 14px 30px rgba(0,0,0,.24);will-change:transform;transform:translate3d(0,0,0)}
+.phero{position:relative;overflow:hidden;isolation:isolate;color:#fff;border-radius:0 0 30px 30px;background:var(--phg,var(--hd));padding:calc(12px + env(safe-area-inset-top,0px)) 18px 52px;box-shadow:0 14px 30px rgba(0,0,0,.24);contain:paint}
 .phero .mesh{position:absolute;inset:-30%;z-index:-2;background:radial-gradient(38% 38% at 22% 28%,rgba(45,212,191,.34),transparent 70%),radial-gradient(34% 34% at 84% 68%,rgba(56,189,248,.26),transparent 70%),radial-gradient(30% 30% at 62% 8%,rgba(167,139,250,.22),transparent 70%);animation:mesh 16s ease-in-out infinite}
 .phero .ecg{position:absolute;left:0;right:0;bottom:14px;width:100%;height:28px;z-index:1;opacity:.62;pointer-events:none}
 .phero .ecg path{stroke:rgba(255,255,255,.85)}
@@ -183,7 +183,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pr2);box
 .phero .hcontent{margin:10px 0 0;flex-direction:row;align-items:center;gap:14px;animation:rise .6s .1s cubic-bezier(.22,1,.36,1) both}
 .phero .hlogo{width:60px;height:60px;border-radius:19px;font-size:29px;margin:0}
 .phero .hlogo:after{inset:-5px;border-radius:24px}
-.phero h1{margin:0;font-size:clamp(26px,7.8vw,36px);font-weight:800;line-height:1.25;overflow-wrap:break-word;background:linear-gradient(100deg,#fff 35%,#b6fff1 55%,#fff 75%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shine 9s linear infinite}
+.phero h1{margin:0;font-size:clamp(26px,7.8vw,36px);font-weight:800;line-height:1.25;overflow-wrap:break-word;background:linear-gradient(100deg,#fff 35%,#b6fff1 55%,#fff 75%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 #hsp{display:block;width:100%}
 body[data-tab=calls]{--phg:linear-gradient(150deg,#0b3f66,#1d6fd8 58%,#082e4d)}
 body[data-tab=products]{--phg:linear-gradient(150deg,#7a4406,#e08a0e 58%,#5a3303)}
@@ -198,6 +198,21 @@ nav{left:0;right:0;bottom:0;max-width:760px;margin:0 auto;padding:6px 6px calc(6
 nav .ind{top:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
 body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .fab{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+/* ===== v4: form sheet ===== */
+.md.frm{padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:92vh;max-height:92dvh}
+.frmhd{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--bd);flex:none}
+.frmhd h2{margin:0;font-size:16.5px;font-weight:800}
+.frmx{width:34px;height:34px;flex:none;border-radius:11px;border:1px solid var(--bd);background:var(--bg);color:var(--mu);font:inherit;font-size:15px;font-weight:700;display:grid;place-items:center;cursor:pointer}
+.md.frm form{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.frmb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 2px}
+.frmb label{display:block;margin:0 2px 6px;font-size:12.5px;font-weight:700;color:var(--mu)}
+.frmb input,.frmb select,.frmb textarea{margin-bottom:14px}
+.frmb>form>label:first-child,.frmb>label:first-child{margin-top:0}
+.frmb .btn{width:100%}
+.frmf{flex:none;display:flex;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd);background:var(--card)}
+.frmf .btn{flex:1;min-width:0}
+.frmf .btn.p{flex:1.5}
+body.kb .md.frm{max-height:calc(100dvh - 6px)}
 </style>
 </head>
 <body>
@@ -238,6 +253,7 @@ moon:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 
 sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>',
 bk:'<svg viewBox="0 0 24 24"><path d="M12 3.5v10.5"/><path d="m7.8 9.8 4.2 4.2 4.2-4.2"/><path d="M4.5 15.5v2.6a2.4 2.4 0 0 0 2.4 2.4h10.2a2.4 2.4 0 0 0 2.4-2.4v-2.6"/></svg>',
 fs:'<svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></svg>',
+add:'<svg viewBox="0 0 24 24"><path d="M12 5.2v13.6"/><path d="M5.2 12h13.6"/></svg>',
 chev:'<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
 go:'<svg class="chev go" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>'};
 const CFG={
@@ -255,7 +271,7 @@ function curTheme(){return document.documentElement.dataset.theme||'dark'}
 function applyTheme(t,persist){document.documentElement.dataset.theme=t;if(persist){try{localStorage.setItem(THK,t)}catch(e){}}
 const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#05080a':'#0d9488');
 document.querySelectorAll('[data-tgl]').forEach(b=>b.innerHTML=t==='dark'?IC.moon:IC.sun);window.__fxTheme&&window.__fxTheme()}
-function iconBtns(cls){return`<button class="${cls}" data-tgl="1" aria-label="تبديل المظهر">${curTheme()==='dark'?IC.moon:IC.sun}</button><button class="${cls}" data-bk="1" data-bki="1" aria-label="نسخة احتياطية" title="نسخة احتياطية">${IC.bk}<span class="dot"></span></button>`}
+function iconBtns(cls){return`<button class="${cls} addbtn" data-add="1" aria-label="إضافة" title="إضافة">${IC.add}</button><button class="${cls}" data-tgl="1" aria-label="تبديل المظهر">${curTheme()==='dark'?IC.moon:IC.sun}</button><button class="${cls}" data-bk="1" data-bki="1" aria-label="نسخة احتياطية" title="نسخة احتياطية">${IC.bk}<span class="dot"></span></button>`}
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
 function stats(p){let g=0,s=0;(p.log||[]).forEach(l=>{l.type==='given'?g+=+l.qty:s+=+l.qty});return{g,s,l:g-s}}
 function wa(n){n=String(n||'').replace(/\D/g,'');if(n[0]==='0')n='20'+n.slice(1);return'https://wa.me/'+n}
@@ -268,27 +284,20 @@ function stag(){[...$('view').children].forEach((c,i)=>c.style.setProperty('--i'
 function countUp(a){const els=[...document.querySelectorAll('[data-n]')];if(!els.length)return;
 if(!a||RM){els.forEach(e=>e.textContent=e.dataset.n);return}
 const t0=performance.now(),D=900;(function f(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);els.forEach(el=>{el.textContent=Math.round(+el.dataset.n*e)});if(p<1&&document.body.contains(els[0]))requestAnimationFrame(f)})(t0)}
-let heroH=0,lastS=-1,rafQ=0;
-function heroShift(){const p=document.querySelector('.phero');if(!p)return;
-const hh=heroH||p.offsetHeight,y=Math.min(Math.max(0,window.scrollY||document.documentElement.scrollTop||0)*.75,hh);
-if(Math.abs(y-lastS)<.5)return;lastS=y;p.style.transform='translate3d(0,'+(-y).toFixed(1)+'px,0)'}
-function fitH(){const p=document.querySelector('.phero'),s=$('hsp');heroH=p?p.offsetHeight:0;if(p&&s)s.style.height=Math.max(0,heroH-10)+'px';lastS=-1;heroShift()}
-addEventListener('scroll',()=>{if(rafQ)return;rafQ=requestAnimationFrame(()=>{rafQ=0;heroShift()})},{passive:true});
-addEventListener('resize',()=>fitH());
+
 function go(t){if(t===tab){q='';af='';draw();window.scrollTo({top:0,behavior:'smooth'});return}
 const dir=TABS.findIndex(x=>x[0]===t)-TABS.findIndex(x=>x[0]===tab);tab=t;q='';af='';nav();
 swap(dir,()=>{window.scrollTo(0,0);draw(1)})}
 function draw(a){
 bkSync();document.body.dataset.tab=tab;
 const v=$('view');v.classList.remove('out');v.classList.toggle('noa',!a);if(a){v.style.animation='none';v.offsetHeight;v.style.animation=''}
-const fw=$('fabw');if(tab==='home')fw.innerHTML='';else if(!fw.firstChild)fw.innerHTML='<button class="fab" data-add="1" aria-label="إضافة">+</button>';
+const fw=$('fabw');if(fw.firstChild)fw.innerHTML='';
 if(tab==='home'){$('phw').innerHTML='';return home(a)}
 const c=CFG[tab];
-$('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">${c.ic}</div><h1>${c.t}</h1></div></div><div id="hsp"></div>`;
+$('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">${c.ic}</div><h1>${c.t}</h1></div></div>`;
 let h=`<div class="ph"><div class="pht"><span class="phc" id="phc">${(S[tab]||[]).length} ${c.one}</span><div class="sp"></div></div><input class="srch" id="q" placeholder="🔍 بحث في ${c.t}" value="${E(q)}"></div>`;
 if(tab==='pharmacies'||tab==='doctors')h+='<div class="chips">'+['',...AREAS].map(a=>`<button class="f ${af===a?'on':''}" data-af="${E(a)}">${a||'الكل'}</button>`).join('')+'<button class="f" data-am="1">⚙️ المناطق</button></div>';
 v.innerHTML=h+'<div id="list"></div>';
-fitH();
 $('q').oninput=e=>{q=e.target.value;clearTimeout(sT);sT=setTimeout(()=>list(0),90)};list(a);stag();
 }
 function match(o){const s=q.trim().toLowerCase();if(af&&o.area!==af)return false;return!s||JSON.stringify(o).toLowerCase().includes(s)}
@@ -348,7 +357,7 @@ else if(t==='cls')i=`<select name="${k}">${['','A','B','C'].map(a=>`<option ${a=
 else if(t==='loc')i=`<input name="${k}" value="${E(v)}" placeholder="الصق رابط خرائط جوجل"><button type="button" class="btn" data-gps="1" style="margin:-4px 0 10px">📍 استخدم موقعي الحالي</button>`;
 else i=`<input name="${k}" type="${t==='num'?'number':t==='tel'?'tel':t==='date'?'date':t==='url'?'url':'text'}" value="${E(v)}">`;
 return`<label>${l}</label>${i}`}).join('');
-modal(`<h2>${id?'تعديل':'إضافة'} ${c.one}</h2><form id="fm" onsubmit="return false">${fs}</form><div class="row"><button class="btn p sp" data-save="${kind}|${id||''}">حفظ</button>${id?`<button class="btn d" data-askdel="${kind}|${id}">حذف</button>`:''}<button class="btn" data-x="1">إلغاء</button></div>`);
+modal(`<div class="frmhd"><h2>${id?'تعديل':'إضافة'} ${c.one}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><form id="fm" onsubmit="return false"><div class="frmb">${fs}</div><div class="frmf"><button type="button" class="btn p" data-save="${kind}|${id||''}">حفظ</button>${id?`<button type="button" class="btn d" data-askdel="${kind}|${id}">حذف</button>`:''}<button type="button" class="btn" data-x="1">إلغاء</button></div></form>`,'frm');
 }
 function saveForm(kind,id){
 const c=CFG[kind],fm=$('fm'),d={};
