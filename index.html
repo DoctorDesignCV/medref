@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-21.1">
+<meta name="app-version" content="2026-12-21.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -534,7 +534,63 @@ const rows=docs.map((d,i)=>{
  return `<div class="pr"><div class="prh"><b>${i+1}. ${E(d.name)}</b><span>${E([d.spec,d.area].filter(Boolean).join(' · '))}</span></div><div class="prm">${ap?'ميعاد الزيارة: '+E(ap):'من غير ميعاد محدد'}${st?' · '+VST[st]:' · الحالة مش مسجلة'}</div>${ns.length?ns.map(v=>`<div class="prf">${E(v.n)}</div>`).join(''):'<div class="prf em">مفيش ملاحظات مسجلة</div>'}</div>`}).join('');
 return `<div class="prt-h"><div class="prt-t">تقرير زيارات اليوم</div><div class="prt-d">د أحمد التركي · ${fmtD(dv)}</div></div><div class="prt-s"><span>${docs.length} دكتور</span><span>${met} اتقابل</span>${abs?`<span>${abs} غايب</span>`:''}${clo?`<span>${clo} قافل</span>`:''}<span>${fbn} ملاحظة</span></div>${rows||'<div class="prf em">القايمة فاضية</div>'}`;
 }
-const AVMETA='2026-12-21.1';
+function phToday(dv){return S.pharmacies.filter(p=>(p.log||[]).some(l=>l.date===dv))}
+function oneLine(t){return String(t==null?'':t).replace(/\r/g,'').replace(/\n+/g,' — ').trim()}
+function dayPayload(dv){
+dv=dv||curDay();
+const docs=tDocs().slice(),wd=wdOf(dv);
+const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
+docs.sort((x,y)=>off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
+const areas=[];let met=0,abs=0,clo=0,nn=0;
+const blocks=docs.map((d,i)=>{
+ const l=(d.vis||[]).slice(-1)[0]||{},st=l.d===dv?l.v:'';
+ if(st==='met')met++;else if(st==='absent')abs++;else if(st==='closed')clo++;
+ const ns=dayNotes(d,dv);nn+=ns.length;
+ if(d.area&&areas.indexOf(d.area)<0)areas.push(d.area);
+ const b=[];
+ b.push((i+1)+') '+(d.name||'دكتور من غير اسم'));
+ b.push('التخصص: '+(d.spec||'غير محدد')+' · المنطقة: '+(d.area||'غير محدد'));
+ b.push('الحالة: '+(st?VST[st]:'غير محدد'));
+ b.push('الميعاد: '+(apText(d.ap)||'من غير ميعاد محدد'));
+ if(d.clinic)b.push('العيادة/المكان: '+oneLine(d.clinic));
+ if(d.cls)b.push('التصنيف: '+oneLine(d.cls));
+ if(ns.length){b.push('الملاحظات:');ns.forEach(v=>{String(v.n||'').replace(/\r/g,'').split('\n').forEach((ln,j)=>{ln=ln.trim();if(ln)b.push((j?'   ':'   • ')+ln)})})}
+ if(String(d.notes||'').trim())b.push('ملاحظة عن الدكتور / الخطوة الجاية: '+oneLine(d.notes));
+ return b.join('\n');
+});
+const phs=phToday(dv).map(p=>{
+ const ls=(p.log||[]).filter(l=>l.date===dv),b=['- '+p.name+' ('+(p.area||'غير محدد')+')'];
+ ls.forEach(l=>b.push('  '+(l.type==='given'?'تسليم':'تصريف')+': '+l.prod+' × '+l.qty));
+ if(String(p.notes||'').trim())b.push('  ملاحظات: '+oneLine(p.notes));
+ if(+p.due>0)b.push('  مستحق للتحصيل: '+p.due+' ج');
+ return b.join('\n');
+});
+const h=[];
+h.push('تقرير زيارات — '+fmtD(dv)+' ('+dv+')');
+h.push('د أحمد التركي');
+if(areas.length)h.push('المناطق: '+areas.join('، '));
+h.push('الملخص: '+docs.length+' دكتور · '+met+' اتقابل'+(abs?' · '+abs+' غايب':'')+(clo?' · '+clo+' قافل':'')+' · '+nn+' ملاحظة');
+h.push('');
+h.push(docs.length?blocks.join('\n\n'):'مفيش دكاترة مسجلين في اليوم ده');
+if(phs.length){h.push('');h.push('الصيدليات:');h.push(phs.join('\n'))}
+return h.join('\n');
+}
+function showDayText(txt,title){
+modal(`<div class="frmhd"><h2>${E(title)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="mu">انسخ النص ده والصقه في الشات مع Instinct.</div><textarea id="dpt" readonly style="min-height:240px;direction:rtl">${E(txt)}</textarea><div class="row"><button class="btn p" data-dpcopy="1">📋 نسخ النص</button><button class="btn" data-x="1">إغلاق</button></div></div>`,'frm');
+const t=$('dpt');if(t){try{t.focus();t.setSelectionRange(0,0)}catch(e){}}
+}
+async function sendDay(dv){
+dv=dv||curDay();
+const txt=dayPayload(dv),title='زيارات '+fmtD(dv);
+if(navigator.share){
+ try{await navigator.share({title:title,text:txt});toast('اتفتح شيت المشاركة ✓');return}
+ catch(e){if(e&&e.name==='AbortError')return}
+}
+try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — الصقه في الشات عند Instinct');return}
+catch(e){}
+showDayText(txt,title);
+}
+const AVMETA='2026-12-21.2';
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
@@ -628,7 +684,7 @@ const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0
 docs.sort((x,y)=>off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
 const done=docs.filter(d=>{const l=(d.vis||[]).slice(-1)[0]||{};return l.d===dv&&l.v}).length;
 let h='<div class="drow"><div class="dstrip">'+stripDays().map(d=>{const n=dayIds(d).length,on=d===dv;return`<button class="dchip${on?' on':''}" data-dday="${d}"><b>${+String(d).slice(8)}</b><span>${DNL[wdOf(d)]}</span>${n?`<i>${n}</i>`:''}</button>`}).join('')+'</div><button class="dcal" data-dcal="1" aria-label="كل الأيام" title="كل الأيام"><b>📅</b></button></div>';
-let bar='<div class="card tbar"><div class="row tba"><span class="phc">'+docs.length+' دكتور</span>'+'<button class="btn p sm" data-pickopen="1">➕ ضيف</button>'+(docs.length?'<button class="btn sm" data-tpdf="1">🖨 PDF</button><button class="btn d sm" data-tclear="1">🗑 مسح</button>':'')+(isT?'':'<button class="btn sm" data-dtoday="1">↩ اليوم</button>')+'</div></div>';h+=bar;
+let bar='<div class="card tbar"><div class="row tba"><span class="phc">'+docs.length+' دكتور</span>'+'<button class="btn p sm" data-pickopen="1">➕ ضيف</button>'+(docs.length?'<button class="btn sm" data-tpdf="1">🖨 PDF</button><button class="btn d sm" data-tclear="1">🗑 مسح</button>':'')+(isT?'':'<button class="btn sm" data-dtoday="1">↩ اليوم</button>')+'</div>'+(docs.length?'<div class="row" style="margin-top:6px"><button class="btn sm send" data-tsend="1" style="flex:1;justify-content:center">📤 ابعت للـ Instinct</button></div>':'')+'</div>';h+=bar;
 h+=docs.length?docs.map((d,i)=>tcard(d,i,nm,wd,dv)).join(''):`<div class="emp"><i>📅</i>${isT?'القايمة فاضية<br>ضيف الدكاترة اللي هتزورهم النهارده':'مفيش زيارات مسجلة في اليوم ده'}</div>`;
 $('view').innerHTML=h;stag();
 }
@@ -795,6 +851,8 @@ if(d.sf!==undefined){sf=d.sf;t.parentNode.querySelectorAll('[data-sf]').forEach(
 if(d.add)return addMenu();
 if(d.pickopen)return pickDoc();
 if(d.tpdf){exportPdf(curDay());return}
+if(d.tsend){sendDay(curDay());return}
+if(d.dpcopy){const t=$('dpt');if(t){try{t.focus();t.select();document.execCommand('copy');toast('اتنسخ ✓')}catch(e){toast('حدد النص وانسخه بإيدك')}}return}
 if(d.pick){const dv=curDay();if(addDay(dv,d.pick)){pickList();if(tab==='today')drawToday();toast(dv===today()?'اتضاف لزيارات اليوم ✓':'اتضاف لزيارات '+fmtD(dv))}return}
 if(d.addtoday){if(addToday(d.addtoday)){t.classList.add('on');t.innerHTML=IC.chk;toast('اتضاف لزيارات اليوم ✓')}else toast('موجود في زيارات اليوم');return}
 if(d.tgo)return go('today');
