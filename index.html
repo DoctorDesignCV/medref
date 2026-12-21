@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.2">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="app-version" content="2026-12-22.3">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
 <script>try{var _t=localStorage.getItem("medref_theme");document.documentElement.dataset.theme=(_t==="light"?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
@@ -420,6 +420,20 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#0b3f66,#1d6fd8 58%,#082e4d)}
 .pcol{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;align-items:flex-start}
 .prow1{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .padr{color:var(--mu);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* ===== v36: ثبات الصفحة مع الكيبورد + شيت الملاحظات ===== */
+:root{--vvh:100dvh;--vvt:0px}
+.ov{top:var(--vvt);bottom:auto;height:var(--vvh)}
+.md{max-height:min(88dvh,100%)}
+.md.frm{max-height:min(92dvh,100%)}
+body.kb .md.frm{max-height:100%}
+body.mo{overflow:hidden}
+.fbl.nbtn{display:block;width:100%;text-align:start;border:0;background:transparent;padding:0;font:inherit;cursor:pointer;color:var(--mu)}
+.nd{font-size:11.5px;color:var(--mu);font-weight:700}
+.frmb .card .row .btn.sm{width:auto;flex:none;min-height:34px;padding:6px 12px;font-size:12px}
+.frmb .card .row{flex-wrap:nowrap}
+.nrow .pre{margin:2px 0 0;font-size:13.5px;line-height:1.75}
+.tsub .pchip{margin-inline-end:6px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -568,6 +582,23 @@ function go(t){if(t==='plan'&&tab!=='plan')pFrom=tab;if(t===tab){q='';af='';sf='
 const dir=TABS.findIndex(x=>x[0]===t)-TABS.findIndex(x=>x[0]===tab);tab=t;q='';af='';sf='';nav();
 swap(dir,()=>{window.scrollTo(0,0);draw(1)})}
 function dayNotes(d,dv){return (d.vis||[]).filter(v=>v.d===dv&&(v.n||'').trim())}
+function nRecover(d,txt){const t=String(txt||'').trim();if(!t)return'';
+const vs=(d.vis||[]).filter(v=>String(v.n||'').trim()&&v.d);
+const ex=vs.filter(v=>String(v.n).trim()===t).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+if(ex.length)return String(ex[0].d);
+const pr=vs.find(v=>{const s=String(v.n).trim();return s.length>=15&&(t.indexOf(s)===0||s.indexOf(t)===0)});
+return pr?String(pr.d):''}
+function nlog(d){if(!Array.isArray(d.nlog))d.nlog=[];
+if(!d.nmig){d.nmig=1;const t=String(d.notes||'').trim();
+if(t){d.nlog.push({id:uid(),t:nRecover(d,t),n:t,lg:1});save()}}
+return d.nlog}
+function nkey(n){return String(n.t||'0000-00-00')+'|'+String(n.ts||0).padStart(15,'0')}
+function fmtNote(t,ts,multi){if(!t)return'';const p=String(t).split('-');if(p.length!==3)return String(t);
+let s=new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+if(multi&&ts)s+=' · '+new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+return s}
+function noteLine(o){const L=nlog(o),nt=L.slice().sort((a,b)=>nkey(b).localeCompare(nkey(a)))[0];
+return `<button class="fbl nbtn" data-notes="${o.id}">📝 ${nt?E(nt.n)+(nt.t?' · '+E(fmtNote(nt.t)):''):'مفيش ملاحظات — اضغط تضيف'}</button>`}
 function todayReport(dv){
 dv=dv||curDay();
 const docs=tDocs().slice(),wd=wdOf(dv);
@@ -632,7 +663,7 @@ try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — ال
 catch(e){}
 showDayText(txt,title);
 }
-const AVMETA='2026-12-22.2';
+const AVMETA='2026-12-22.3';
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
@@ -738,7 +769,7 @@ const sub=[(!pl&&dDone)?VST[lv]:'',(d.spec||''),(d.area||'')].filter(Boolean).jo
 const plTag=pl?'<span class="pchip">من الخطة</span>':'';
 const xb=pl?`<button class="xdel" data-pdel="${d.id}|${dv}" aria-label="شيل من الخطة" title="شيل من الخطة">✕</button>`:`<button class="xdel" data-tdel="${d.id}|${dv}" aria-label="شيل" title="شيل">✕</button>`;
 const vb=pl?`<button class="btn p" data-pvisit="${d.id}|${dv}">✔ سجّل زيارة</button>`:`<button class="btn p" data-visit="${d.id}">✔ سجّل زيارة</button>`;
-return`<div class="card tcard${pl?' pln':''}" style="animation-delay:${(Math.min(i,8)*.03).toFixed(2)}s"><div class="row">${(!pl&&lv)?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b>${plTag}${tr?`<span class="tchip${isNow&&!dDone&&!pl?' now':''}">${isNow&&!dDone&&!pl?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}${xb}</div><div class="mu tsub">${tr?`<span class="tmore">${E(tr)} · </span>`:''}${E(sub)}${ds?' · '+E(ds):''}${inDay?'':' '}<span class="warn">${inDay?'':'ميعاده مش النهارده'}</span></div>${ns.length?`<div class="fbl">📝 ${E(ns[ns.length-1].n)}</div>`:''}<div class="row" style="margin-top:8px">${vb}<button class="btn" data-hist="${d.id}">📜 السجل</button><button class="btn" data-edit="${d.id}">تعديل</button></div></div>`}
+return`<div class="card tcard${pl?' pln':''}" style="animation-delay:${(Math.min(i,8)*.03).toFixed(2)}s"><div class="row">${(!pl&&lv)?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b>${tr?`<span class="tchip${isNow&&!dDone&&!pl?' now':''}">${isNow&&!dDone&&!pl?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}${xb}</div><div class="mu tsub">${plTag}${tr?`<span class="tmore">${E(tr)} · </span>`:''}${E(sub)}${ds?' · '+E(ds):''}${inDay?'':' '}<span class="warn">${inDay?'':'ميعاده مش النهارده'}</span></div>${ns.length?`<div class="fbl">📝 ${E(ns[ns.length-1].n)}</div>`:''}<div class="row" style="margin-top:8px">${vb}<button class="btn" data-hist="${d.id}">📜 السجل</button></div></div>`}
 function pickDoc(){
 const dv=curDay(),sp=specsIn('');
 modal(`<div class="frmhd"><h2>ضيف دكتور لزيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="pkf"><select id="pa"><option value="">كل المناطق</option>${AREAS.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select><select id="ps"><option value="">كل التخصصات</option>${sp.map(x=>x===''?'#none':x).map(v=>`<option value="${E(v)}">${v==='#none'?'غير محدد':E(v)}</option>`).join('')}</select></div><input class="srch" id="pq" placeholder="🔍 دوّر باسم الدكتور"><div id="plist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
@@ -965,7 +996,7 @@ if(tab==='pharmacies'){const s=stats(o);return`<div class="card ex${op}" style="
 ${o.notes?`<div class="mu" style="margin-top:8px">${E(o.notes)}</div>`:''}
 <div class="row" style="margin-top:10px"><button class="btn p" data-ph="${o.id}">📦 التصريف</button>${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`}
 const lv=((o.vis||[]).slice(-1)[0]||{}).v||'',apt=apText(o.ap),inT=inToday(o.id),fbl=(o.vis||[]).filter(v=>(v.n||'').trim()).slice(-1)[0];
-return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}">${lv?`<span class="vdot ${lv}"></span>`:''}<span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${af?`<span class="chip">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div>${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${(lv||o.cls)?`<div class="row">${lv?`<span class="vchip ${lv}">${VST[lv]}</span>`:''}${o.cls?`<span class="chip w">${E(o.cls)}</span>`:''}</div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}<div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${o.notes?`<div class="pre">${E(o.notes)}</div>`:''}${fbl?`<div class="fbl">📝 ${E(fbl.n)} · ${E(fmtD(fbl.d))}</div>`:''}
+return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}">${lv?`<span class="vdot ${lv}"></span>`:''}<span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${af?`<span class="chip">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div>${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${(lv||o.cls)?`<div class="row">${lv?`<span class="vchip ${lv}">${VST[lv]}</span>`:''}${o.cls?`<span class="chip w">${E(o.cls)}</span>`:''}</div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}<div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${noteLine(o)}
 <div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-hist="${o.id}">📜 السجل</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`;
 }
 function home(a){
@@ -1004,6 +1035,7 @@ modal(`<div class="pdh" style="--c1:${c1};--c2:${c2}">${p.img?`<img src="${E(p.i
 function form(kind,id){
 const c=CFG[kind],o=S[kind].find(x=>x.id===id)||{};
 const fs=c.f.map(f=>{const[k,l,t]=f,v=t==='vst'?(((o.vis||[]).slice(-1)[0]||{}).v||''):(o[k]||'');let i;
+if(kind==='doctors'&&k==='notes')return id?`<label>ملاحظات</label><button type="button" class="btn" style="width:100%" data-notes="${id}">📝 الملاحظات (${nlog(o).length})</button><div class="mu" style="margin:-6px 0 12px;font-size:11.5px">كل ملاحظة بتاريخها — تعدّلها أو تشيلها من هناك</div>`:'';
 if(t==='area')i=`<textarea name="${k}">${E(v)}</textarea>`;
 else if(t==='sel')i=`<select name="${k}">${AREAS.map(a=>`<option ${a===(v||af)?'selected':''}>${a}</option>`).join('')}</select>`;
 else if(t==='cls')i=`<select name="${k}">${['','A','B','C'].map(a=>`<option ${a===v?'selected':''}>${a}</option>`).join('')}</select>`;
@@ -1016,7 +1048,7 @@ modal(`<div class="frmhd"><h2>${id?'تعديل':'إضافة'} ${c.one}</h2><div 
 }
 function saveForm(kind,id){
 const c=CFG[kind],fm=$('fm'),d={};
-c.f.forEach(f=>{d[f[0]]=(fm.elements[f[0]].value||'').trim()});
+c.f.forEach(f=>{const el=fm.elements[f[0]];if(!el)return;d[f[0]]=(el.value||'').trim()});
 const key=c.f[0][0];
 if(!d[key]){toast('اكتب '+c.f[0][1]+' الأول');return}
 const vst=d.vst;delete d.vst;const aps=d.ap,apf=(fm.elements['apf']||{}).value||'',apt=(fm.elements['apt']||{}).value||'';delete d.ap;delete d.apf;delete d.apt;let rec;
@@ -1028,6 +1060,15 @@ rec.ap=(dd.length||apf||apt)?{days:dd,from:apf||'',to:apt||''}:null;
 if(vst!==undefined){rec.vis=rec.vis||[];if(rec.vis.length)rec.vis[rec.vis.length-1].v=vst;else if(vst&&rec.last)rec.vis.push({d:rec.last,n:'',v:vst})}}
 save();closeM();draw();if(!id)boom();toast('تم الحفظ ✅');
 }
+function docNotes(id){const o=S.doctors.find(x=>x.id===id);if(!o)return;
+const L=nlog(o).slice().sort((a,b)=>nkey(b).localeCompare(nkey(a)));
+const cnt={};L.forEach(n=>{if(n.t)cnt[n.t]=(cnt[n.t]||0)+1});
+const rows=L.map(n=>`<div class="card nrow" style="padding:10px;margin-bottom:8px"><div class="row"><span class="nd">${n.t?E(fmtNote(n.t,n.ts,cnt[n.t]>1)):'بدون تاريخ'}</span><span class="sp"></span><button class="btn sm" data-ned="${o.id}|${n.id}">تعديل</button><button class="btn sm d" data-ndel="${o.id}|${n.id}">✕</button></div><div class="pre" style="margin:4px 0 0">${E(n.n)}</div></div>`).join('');
+modal(`<div class="frmhd"><h2>📝 ملاحظات ${E(o.name)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><button class="btn p" data-nadd="${o.id}" style="width:100%;margin-bottom:12px">➕ أضف ملاحظة</button>${rows||'<div class="mu" style="padding:6px 2px 14px">مفيش ملاحظات لسه</div>'}</div><div class="frmf"><button class="btn" data-x="1">إغلاق</button></div>`,'frm')}
+function noteEd(id,nid){const o=S.doctors.find(x=>x.id===id);if(!o)return;
+const n=nid?nlog(o).find(x=>x.id===nid):null;
+modal(`<div class="frmhd"><h2>${nid?'تعديل ملاحظة':'ملاحظة جديدة'}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><form id="nf" onsubmit="return false"><div class="frmb"><div class="mu" style="margin:0 0 10px">${E(o.name)}</div><label>الملاحظة</label><textarea id="nn" style="min-height:130px" placeholder="اكتب الملاحظة...">${E(n?n.n:'')}</textarea>${n?(n.t?`<div class="mu">تاريخها: ${E(fmtNote(n.t,n.ts,false))}</div>`:'<div class="mu">الملاحظة دي بدون تاريخ</div>'):'<div class="mu">التاريخ هيتسجل لوحده</div>'}</div><div class="frmf"><button type="button" class="btn p" data-nsave="${id}|${nid||''}">حفظ</button><button type="button" class="btn" data-x="1">إلغاء</button></div></form>`,'frm');
+setTimeout(()=>{const t=$('nn');if(t){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}},260)}
 function ph(id){
 const p=S.pharmacies.find(x=>x.id===id);if(!p)return;const s=stats(p);
 const opts=S.products.map(x=>`<option>${E(x.name)}</option>`).join('');
@@ -1099,6 +1140,17 @@ if(!(qn>0)||!pr){toast('اكتب المنتج والعدد');return}
 const s=stats(p);if($('lt').value==='sold'&&qn>s.l){toast('التصريف أكبر من المتبقي ('+s.l+')');return}
 p.log=p.log||[];p.log.push({id:uid(),type:$('lt').value,prod:pr,qty:qn,date:today()});save();ph(p.id);draw();toast('تمت الإضافة ✅');return}
 if(d.dl){const[pi,li]=d.dl.split('|'),p=S.pharmacies.find(x=>x.id===pi);p.log=p.log.filter(l=>l.id!==li);save();ph(pi);draw();return}
+if(d.notes)return docNotes(d.notes);
+if(d.nadd)return noteEd(d.nadd,'');
+if(d.ned){const[a,b]=d.ned.split('|');return noteEd(a,b)}
+if(d.nsave){const[a,b]=d.nsave.split('|'),o=S.doctors.find(x=>x.id===a),v=(($('nn')||{}).value||'').trim();
+if(!o)return;if(!v){toast('اكتب الملاحظة الأول');return}
+const L=nlog(o);
+if(b){const n=L.find(x=>x.id===b);if(n)n.n=v}
+else L.push({id:uid(),t:today(),ts:Date.now(),n:v});
+save();draw();docNotes(a);toast(b?'الملاحظة اتعدلت ✓':'الملاحظة اتضافت ✓');return}
+if(d.ndel){const[a,b]=d.ndel.split('|');modal(`<h2>تأكيد الحذف</h2><div class="mu">الملاحظة هتتشال نهائيًا.</div><div class="row"><button class="btn d" data-ndely="${a}|${b}">أيوه احذف</button><button class="btn" data-x="1">لأ</button></div>`);return}
+if(d.ndely){const[a,b]=d.ndely.split('|'),o=S.doctors.find(x=>x.id===a);if(o){o.nlog=(o.nlog||[]).filter(x=>x.id!==b);save()}draw();docNotes(a);toast('الملاحظة اتشالت');return}
 if(d.visit){openVisit(d.visit);return}
 if(d.pvisit){const[id,dv2]=String(d.pvisit).split('|');addDay(dv2,id);save();drawToday();openVisit(id);return}
 if(d.pdel){const[id,dv2]=String(d.pdel).split('|'),pp=pGet(dv2);if(pp){pp.d=(pp.d||[]).filter(x=>x!==id);pTidy(dv2);save()}drawToday();toast('اتشال من الخطة');return}
@@ -1149,8 +1201,24 @@ document.addEventListener('visibilitychange',upd);
 if('ResizeObserver' in window)new ResizeObserver(size).observe(hd);else addEventListener('resize',size);
 window.__fxTheme=()=>{col=curTheme()==='dark'?'94,234,212':'255,255,255';if(!run&&W)paint(0)};
 window.__fxTheme();size()})();
-document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input,textarea,select'))document.body.classList.add('kb')});
-document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select'))document.body.classList.remove('kb')},60));
+const VV=window.visualViewport;
+function vvSync(){const v=VV,h=Math.round(v?v.height:window.innerHeight),t=Math.round(v?v.offsetTop:0),r=document.documentElement.style;r.setProperty('--vvh',h+'px');r.setProperty('--vvt',t+'px')}
+function scrollBox(el){let p=el.parentElement;while(p&&p!==document.body){const s=getComputedStyle(p);if(/(auto|scroll)/.test(s.overflowY)&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return null}
+function kbKeep(){const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select'))return;
+const vh=VV?VV.height:window.innerHeight,vt=VV?VV.offsetTop:0,pad=16;
+const r=a.getBoundingClientRect();if(!r.height)return;
+const top=vt+pad,bot=vt+vh-pad;let dy=0;
+if(r.bottom>bot)dy=r.bottom-bot;else if(r.top<top)dy=r.top-top;
+if(!dy)return;
+const b=scrollBox(a);
+if(b)b.scrollTop+=dy;else window.scrollBy(0,dy)}
+function kbTick(){[40,120,240,400,650].forEach(ms=>setTimeout(()=>{vvSync();kbKeep()},ms))}
+if(VV){VV.addEventListener('resize',()=>{vvSync();kbKeep()});VV.addEventListener('scroll',()=>vvSync())}
+addEventListener('resize',()=>{vvSync();kbKeep()});
+addEventListener('orientationchange',()=>setTimeout(()=>{vvSync();kbKeep()},250));
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input,textarea,select')){document.body.classList.add('kb');vvSync();kbTick()}});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select')){document.body.classList.remove('kb');vvSync()}},60));
+vvSync();
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.f,nav button,.fab,.exh');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span'),z=Math.max(r.width,r.height)*2;s.className='rip';s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650);if(b.matches('nav button,.fab'))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}});
 let tx=0,ty=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if($('mw').innerHTML||e.target.closest('.chips,input,textarea,.md'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)<80||Math.abs(dy)>50)return;const i=TABS.findIndex(x=>x[0]===tab),n=i+(dx>0?1:-1);if(n>=0&&n<TABS.length)go(TABS[n][0])},{passive:true});
