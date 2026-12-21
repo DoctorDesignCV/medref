@@ -310,6 +310,16 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
  .prf{font-size:12px;margin-top:6px;line-height:1.7;white-space:pre-wrap}
  .prf.em{color:#999;font-style:italic}
 }
+
+/* ===== v22: يوميّات ===== */
+.dstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.dstrip::-webkit-scrollbar{display:none}
+.dchip{flex:none;min-width:58px;padding:8px 9px 7px;border-radius:15px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;margin-top:7px}
+.dchip b{font-size:16px;font-weight:800;line-height:1.05}
+.dchip span{font-size:10.5px;color:var(--mu);font-weight:700;white-space:nowrap}
+.dchip i{position:absolute;top:-7px;inset-inline-start:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--pr);color:#fff;font-size:10px;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.dchip.on{border-color:rgba(20,184,166,.55);background:rgba(20,184,166,.14)}
+.dchip.on b,.dchip.on span{color:var(--pr)}
 </style>
 </head>
 <body>
@@ -356,10 +366,20 @@ const hm=t=>hmm(tmin(t));
 const apDays=ap=>(ap&&ap.days&&ap.days.length)?ap.days.slice().sort((a,b)=>dOrd(a)-dOrd(b)).map(d=>DNL[d]||'').filter(Boolean).join('، '):'';
 const apText=ap=>{if(!ap)return'';const d=apDays(ap),f=hm(ap.from),t=hm(ap.to);let s=d;if(f||t)s+=(s?' · ':'')+(f||'')+(t?' – '+t:'');return s};
 const apStart=ap=>{const v=tmin(ap&&ap.from);return v==null?9999:v};
-function tdy(){if(!S.tdy||typeof S.tdy!=='object'||!Array.isArray(S.tdy.ids))S.tdy={d:today(),ids:[]};if(!S.tdy.d)S.tdy.d=today();return S.tdy}
-function inToday(id){return tdy().ids.indexOf(id)>=0}
-function addToday(id){const t=tdy();if(t.ids.indexOf(id)>=0)return false;t.ids.push(id);save();return true}
-function tDocs(){const t=tdy(),ds=[];t.ids.forEach(id=>{const d=S.doctors.find(x=>x.id===id);if(d)ds.push(d)});if(ds.length!==t.ids.length){t.ids=ds.map(d=>d.id);save()}return ds}
+function daysObj(){if(!S.days||typeof S.days!=='object'||Array.isArray(S.days))S.days={};return S.days}
+function wdOf(d){const p=String(d).split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2]).getDay():new Date().getDay()}
+function migrateDays(){let ch=0;const D=daysObj();
+if(S.tdy&&typeof S.tdy==='object'){const k=S.tdy.d||today(),ids=Array.isArray(S.tdy.ids)?S.tdy.ids:[];if(!Array.isArray(D[k]))D[k]=[];ids.forEach(id=>{if(D[k].indexOf(id)<0)D[k].push(id)});delete S.tdy;ch=1}
+Object.keys(D).forEach(k=>{if(!Array.isArray(D[k])){D[k]=[];ch=1}});
+if(ch)save()}
+function dayIds(d){const D=daysObj();return Array.isArray(D[d])?D[d]:[]}
+function curDay(){const d=S.dday;return(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))?d:today()}
+function setDay(d){S.dday=d;save()}
+function dayList(){const D=daysObj(),t=today(),st={};st[t]=1;Object.keys(D).forEach(k=>{if((D[k]||[]).length)st[k]=1});return Object.keys(st).sort().reverse()}
+function inToday(id){return dayIds(today()).indexOf(id)>=0}
+function addDay(d,id){const D=daysObj();if(!Array.isArray(D[d]))D[d]=[];if(D[d].indexOf(id)>=0)return false;D[d].push(id);save();return true}
+function addToday(id){return addDay(today(),id)}
+function tDocs(){const D=daysObj(),d=curDay(),ids=Array.isArray(D[d])?D[d]:[],ds=[];ids.forEach(id=>{const o=S.doctors.find(x=>x.id===id);if(o)ds.push(o)});if(ds.length!==ids.length){D[d]=ds.map(o=>o.id);save()}return ds}
 function fmtD(s){if(!s)return'';const p=String(s).split('-');if(p.length!==3)return String(s);const d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 const IC={
 moon:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
@@ -403,59 +423,60 @@ const t0=performance.now(),D=900;(function f(t){const p=Math.min(1,(t-t0)/D),e=1
 function go(t){if(t===tab){q='';af='';draw();window.scrollTo({top:0,behavior:'smooth'});return}
 const dir=TABS.findIndex(x=>x[0]===t)-TABS.findIndex(x=>x[0]===tab);tab=t;q='';af='';nav();
 swap(dir,()=>{window.scrollTo(0,0);draw(1)})}
-function drawToday(a){
-const t=tdy(),stale=t.d!==today(),docs=tDocs(),now=new Date(),nm=now.getHours()*60+now.getMinutes(),wd=now.getDay();
-$('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib').replace('data-add="1"','data-pickopen="1"')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">📅</div><h1>زيارات اليوم</h1></div></div>`;
-const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
-docs.sort((x,y)=>off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
-const done=docs.filter(d=>{const l=(d.vis||[]).slice(-1)[0]||{};return l.d===today()&&l.v}).length;
-let h='';
-if(stale&&t.ids.length)h+=`<div class="card wn"><b>القايمة دي لسه من ${fmtD(t.d)}</b><div class="mu" style="margin:4px 0 10px">${t.ids.length} دكتور من يوم فات. ابدأ يوم جديد بقايمة فاضية.</div><button class="btn p" data-tnewday="1">ابدأ يوم جديد</button></div>`;
-h+=`<div class="card"><div class="row"><span class="phc">${docs.length} دكتور</span>${done?`<span class="chip">${done} خلص</span>`:''}<div class="sp"></div><span class="mu" style="margin:0">${fmtD(today())}</span></div><div class="row" style="margin-top:10px"><button class="btn p" data-pickopen="1">➕ ضيف دكتور</button>${docs.length?`<button class="btn" data-tpdf="1">🖨 تقرير PDF</button><button class="btn d" data-tclear="1">🗑 مسح الكل</button>`:''}</div></div>`;
-h+=docs.length?docs.map((d,i)=>tcard(d,i,nm,wd)).join(''):`<div class="emp"><i>📅</i>القايمة فاضية<br>ضيف الدكاترة اللي هتزورهم النهارده</div>`;
-$('view').innerHTML=h;stag();
-}
-function tcard(d,i,nm,wd){
-const lv=((d.vis||[]).slice(-1)[0]||{}).v||'',ap=d.ap||{},st=apStart(ap),en=tmin(ap.to);
-const inDay=!(ap.days&&ap.days.length)||ap.days.indexOf(wd)>=0;
-const isNow=st!==9999&&nm>=st&&(en==null||nm<=en);
-const l=(d.vis||[]).slice(-1)[0]||{},dDone=l.d===today()&&l.v;
-const ds=apDays(ap),f=hm(ap.from),to=hm(ap.to),tr=(f||to)?((f||'')+(to?' – '+to:'')):'',fbt=(d.fb||[]).filter(x=>x.d===today());
-return`<div class="card tcard" style="animation-delay:${(Math.min(i,8)*.04).toFixed(2)}s"><div class="row">${lv?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b><button class="xdel" data-tdel="${d.id}" aria-label="شيل من زيارات اليوم" title="شيل">✕</button></div><div class="tmeta">${tr?`<span class="tchip${isNow&&!dDone?' now':''}">${isNow&&!dDone?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}<span class="mu">${E([d.spec,d.area].filter(Boolean).join(' · '))}</span></div>${ds?`<div class="mu">مواعيده: ${E(ds)}</div>`:''}${!inDay?`<div class="mu warn">ميعاده مش النهارده</div>`:''}${fbt.length?fbt.map(f=>`<div class="fbl">📝 ${E(f.t)}</div>`).join(''):''}${dDone?`<div class="row" style="margin-top:2px"><span class="vchip ${lv}">${VST[lv]}</span></div>`:''}<div class="row" style="margin-top:10px"><button class="btn p" data-visit="${d.id}">✔ سجّل زيارة</button><button class="btn" data-fb="${d.id}">📝 فيدباك</button><button class="btn" data-hist="${d.id}">📜 السجل</button><button class="btn" data-edit="${d.id}">تعديل</button></div></div>`}
-function pickDoc(){
-modal(`<div class="frmhd"><h2>ضيف دكتور لزيارات اليوم</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><input class="srch" id="pq" placeholder="🔍 دوّر باسم الدكتور أو المنطقة"><div id="plist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
-pickList();const q=$('pq');if(q)q.oninput=()=>pickList();
-}
-function pickList(){
-const el=$('plist');if(!el)return;
-const s=(($('pq')||{}).value||'').trim().toLowerCase();
-const rows=S.doctors.filter(d=>!s||JSON.stringify(d).toLowerCase().includes(s));
-el.innerHTML=rows.length?rows.map(d=>{const on=inToday(d.id),ap=apText(d.ap);return`<div class="pk"><div class="sp"><b>${E(d.name)}</b><div class="mu">${E([d.spec,d.area].filter(Boolean).join(' · '))}${ap?' · '+E(ap):''}</div></div><button class="tadd${on?' on':''}" data-pick="${d.id}" aria-label="ضيف" ${on?'disabled':''}>${on?IC.chk:IC.add}</button></div>`}).join(''):'<div class="mu" style="padding:14px 2px">مفيش نتايج</div>';
-}
 function fbOf(o){return (o.fb||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.id).localeCompare(String(a.id)))}
-function fbSheet(id){
+function fbSheet(id,day){
 const o=S.doctors.find(x=>x.id===id);if(!o)return;
-const list=fbOf(o);
-modal(`<div class="frmhd"><h2>فيدباك ${E(o.name)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="mu" style="margin:0 2px 10px">${fmtD(today())}</div><label>الدكتور قال إيه؟</label><textarea id="fbt" placeholder="كلام الدكتور، اعتراضه، اللي طلبه، النتيجة..."></textarea><button class="btn p" data-fbsave="${o.id}" style="width:100%">حفظ الفيدباك</button><h2 style="font-size:14px;margin:18px 2px 6px">الفيدباك المسجل (${list.length})</h2>${list.length?list.map(f=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b class="sp">${E(f.d)}</b><button class="btn d" data-fbdel="${o.id}|${f.id}">✕</button></div><div class="pre" style="margin-top:4px">${E(f.t)}</div></div>`).join(''):'<div class="mu">مفيش فيدباك مسجل لسه</div>'}</div><div class="frmf"><button class="btn" data-x="1">إغلاق</button></div>`,'frm');
+const dv=day||today(),list=fbOf(o);
+modal(`<div class="frmhd"><h2>فيدباك ${E(o.name)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="mu" style="margin:0 2px 10px">${fmtD(dv)}</div><label>الدكتور قال إيه؟</label><textarea id="fbt" placeholder="كلام الدكتور، اعتراضه، اللي طلبه، النتيجة..."></textarea><button class="btn p" data-fbsave="${o.id}|${dv}" style="width:100%">حفظ الفيدباك</button><h2 style="font-size:14px;margin:18px 2px 6px">الفيدباك المسجل (${list.length})</h2>${list.length?list.map(f=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b class="sp">${E(f.d)}</b><button class="btn d" data-fbdel="${o.id}|${f.id}">✕</button></div><div class="pre" style="margin-top:4px">${E(f.t)}</div></div>`).join(''):'<div class="mu">مفيش فيدباك مسجل لسه</div>'}</div><div class="frmf"><button class="btn" data-x="1">إغلاق</button></div>`,'frm');
 }
-function todayReport(){
-const docs=tDocs().slice(),wd=new Date().getDay();
+function todayReport(dv){
+dv=dv||curDay();
+const docs=tDocs().slice(),wd=wdOf(dv);
 const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
 docs.sort((x,y)=>off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
 let met=0,abs=0,clo=0,fbn=0;
 const rows=docs.map((d,i)=>{
- const l=(d.vis||[]).slice(-1)[0]||{},st=l.d===today()?l.v:'';
+ const l=(d.vis||[]).slice(-1)[0]||{},st=l.d===dv?l.v:'';
  if(st==='met')met++;else if(st==='absent')abs++;else if(st==='closed')clo++;
- const fbs=(d.fb||[]).filter(f=>f.d===today());fbn+=fbs.length;
+ const fbs=(d.fb||[]).filter(f=>f.d===dv);fbn+=fbs.length;
  const ap=apText(d.ap);
  return `<div class="pr"><div class="prh"><b>${i+1}. ${E(d.name)}</b><span>${E([d.spec,d.area].filter(Boolean).join(' · '))}</span></div><div class="prm">${ap?'ميعاد الزيارة: '+E(ap):'من غير ميعاد محدد'}${st?' · '+VST[st]:' · الحالة مش مسجلة'}</div>${fbs.length?fbs.map(f=>`<div class="prf">${E(f.t)}</div>`).join(''):'<div class="prf em">مفيش فيدباك مسجل</div>'}</div>`}).join('');
-return `<div class="prt-h"><div class="prt-t">تقرير زيارات اليوم</div><div class="prt-d">د أحمد التركي · ${fmtD(today())}</div></div><div class="prt-s"><span>${docs.length} دكتور</span><span>${met} اتقابل</span>${abs?`<span>${abs} غايب</span>`:''}${clo?`<span>${clo} قافل</span>`:''}<span>${fbn} فيدباك</span></div>${rows||'<div class="prf em">القايمة فاضية</div>'}`;
+return `<div class="prt-h"><div class="prt-t">تقرير زيارات اليوم</div><div class="prt-d">د أحمد التركي · ${fmtD(dv)}</div></div><div class="prt-s"><span>${docs.length} دكتور</span><span>${met} اتقابل</span>${abs?`<span>${abs} غايب</span>`:''}${clo?`<span>${clo} قافل</span>`:''}<span>${fbn} فيدباك</span></div>${rows||'<div class="prf em">القايمة فاضية</div>'}`;
 }
-function printToday(){
+function printToday(dv){
 let el=document.getElementById('prt');
 if(!el){el=document.createElement('div');el.id='prt';document.body.appendChild(el)}
-el.innerHTML=todayReport();
+el.innerHTML=todayReport(dv);
 try{window.print()}catch(e){toast('المتصفح منع الطباعة، جرّب من قايمة المشاركة')}
+}
+function drawToday(a){
+const dv=curDay(),isT=dv===today(),docs=tDocs(),now=new Date(),nm=now.getHours()*60+now.getMinutes(),wd=wdOf(dv);
+$('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib').replace('data-add="1"','data-pickopen="1"')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">📅</div><h1>${isT?'زيارات اليوم':'زيارات '+DNL[wd]}</h1></div></div>`;
+const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
+docs.sort((x,y)=>off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
+const done=docs.filter(d=>{const l=(d.vis||[]).slice(-1)[0]||{};return l.d===dv&&l.v}).length;
+let h='<div class="dstrip">'+dayList().map(d=>{const n=dayIds(d).length,on=d===dv;return`<button class="dchip${on?' on':''}" data-dday="${d}"><b>${+String(d).slice(8)}</b><span>${DNL[wdOf(d)]}</span>${n?`<i>${n}</i>`:''}</button>`}).join('')+'</div>';
+h+=`<div class="card"><div class="row"><span class="phc">${docs.length} دكتور</span>${done?`<span class="chip">${done} خلص</span>`:''}<div class="sp"></div><span class="mu" style="margin:0">${fmtD(dv)}</span></div><div class="row" style="margin-top:10px"><button class="btn p" data-pickopen="1">➕ ضيف دكتور</button>${docs.length?`<button class="btn" data-tpdf="1">🖨 تقرير PDF</button><button class="btn d" data-tclear="1">🗑 مسح الكل</button>`:''}</div>${isT?'':`<div class="row" style="margin-top:8px"><button class="btn" data-dtoday="1">↩ ارجع لزيارات اليوم</button></div>`}</div>`;
+h+=docs.length?docs.map((d,i)=>tcard(d,i,nm,wd,dv)).join(''):`<div class="emp"><i>📅</i>${isT?'القايمة فاضية<br>ضيف الدكاترة اللي هتزورهم النهارده':'مفيش زيارات مسجلة في اليوم ده'}</div>`;
+$('view').innerHTML=h;stag();
+}
+function tcard(d,i,nm,wd,dv){
+const lv=((d.vis||[]).slice(-1)[0]||{}).v||'',ap=d.ap||{},st=apStart(ap),en=tmin(ap.to);
+const inDay=!(ap.days&&ap.days.length)||ap.days.indexOf(wd)>=0;
+const isNow=dv===today()&&st!==9999&&nm>=st&&(en==null||nm<=en);
+const l=(d.vis||[]).slice(-1)[0]||{},dDone=l.d===dv&&l.v;
+const ds=apDays(ap),f=hm(ap.from),to=hm(ap.to),tr=(f||to)?((f||'')+(to?' – '+to:'')):'',fbt=(d.fb||[]).filter(x=>x.d===dv);
+return`<div class="card tcard" style="animation-delay:${(Math.min(i,8)*.04).toFixed(2)}s"><div class="row">${lv?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b><button class="xdel" data-tdel="${d.id}|${dv}" aria-label="شيل من زيارات اليوم" title="شيل">✕</button></div><div class="tmeta">${tr?`<span class="tchip${isNow&&!dDone?' now':''}">${isNow&&!dDone?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}<span class="mu">${E([d.spec,d.area].filter(Boolean).join(' · '))}</span></div>${ds?`<div class="mu">مواعيده: ${E(ds)}</div>`:''}${!inDay?`<div class="mu warn">ميعاده مش النهارده</div>`:''}${fbt.length?fbt.map(f=>`<div class="fbl">📝 ${E(f.t)}</div>`).join(''):''}${dDone?`<div class="row" style="margin-top:2px"><span class="vchip ${lv}">${VST[lv]}</span></div>`:''}<div class="row" style="margin-top:10px"><button class="btn p" data-visit="${d.id}">✔ سجّل زيارة</button><button class="btn" data-fb="${d.id}|${dv}">📝 فيدباك</button><button class="btn" data-hist="${d.id}">📜 السجل</button><button class="btn" data-edit="${d.id}">تعديل</button></div></div>`}
+function pickDoc(){
+const dv=curDay();
+modal(`<div class="frmhd"><h2>ضيف دكتور لزيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><input class="srch" id="pq" placeholder="🔍 دوّر باسم الدكتور أو المنطقة"><div id="plist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
+pickList();const q=$('pq');if(q)q.oninput=()=>pickList();
+}
+function pickList(){
+const el=$('plist');if(!el)return;
+const s=(($('pq')||{}).value||'').trim().toLowerCase(),dv=curDay(),cur=dayIds(dv);
+const rows=S.doctors.filter(d=>!s||JSON.stringify(d).toLowerCase().includes(s));
+el.innerHTML=rows.length?rows.map(d=>{const on=cur.indexOf(d.id)>=0,ap=apText(d.ap);return`<div class="pk"><div class="sp"><b>${E(d.name)}</b><div class="mu">${E([d.spec,d.area].filter(Boolean).join(' · '))}${ap?' · '+E(ap):''}</div></div><button class="tadd${on?' on':''}" data-pick="${d.id}" aria-label="ضيف" ${on?'disabled':''}>${on?IC.chk:IC.add}</button></div>`}).join(''):'<div class="mu" style="padding:14px 2px">مفيش نتايج</div>';
 }
 function draw(a){
 bkSync();document.body.dataset.tab=tab;
@@ -514,7 +535,7 @@ const mstat=d=>{const vs=(d.vis||[]).filter(v=>(v.d||'').startsWith(mo));return 
 const sts=S.doctors.map(mstat),vm=sts.filter(x=>x==='met').length,nAbs=sts.filter(x=>x==='absent').length,nClo=sts.filter(x=>x==='closed').length,nUnk=sts.filter(x=>x==='').length,pc=Math.min(100,Math.round(vm/S.target*100));
 const due=S.doctors.filter(d=>d.next&&d.next<=today());
 const ph=S.pharmacies.filter(p=>stats(p).l>0).sort((a,b)=>stats(b).l-stats(a).l);
-const tdl=tDocs(),tfirst=tdl.map(d=>apStart(d.ap)).filter(x=>x!==9999).sort((a,b)=>a-b)[0];
+const tdl=dayIds(today()).map(id=>S.doctors.find(x=>x.id===id)).filter(Boolean),tfirst=tdl.map(d=>apStart(d.ap)).filter(x=>x!==9999).sort((a,b)=>a-b)[0];
 $('view').innerHTML=banner()+`<button class="card tq" data-tgo="1"><span class="tqi">📅</span><span class="sp"><b>زيارات اليوم</b><div class="mu">${tdl.length?tdl.length+' دكتور'+(tfirst!=null?' · أول ميعاد '+hmm(tfirst):''):'القايمة فاضية، اضغط تضيف دكاترة'}</div></span>${tdl.length?`<span class="tqn">${tdl.length}</span>`:''}${IC.go}</button><div class="card tgt"><svg class="tg-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="4"/><circle id="rg" cx="18" cy="18" r="15.9" fill="none" stroke="var(--pr2)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="sp"><b class="tg-t">هدف الزيارات الشهري</b><div class="mu">${vm} من ${S.target} زيارة · ${pc}%</div></div><button class="btn" data-tg="1">تغيير</button></div>${(nAbs+nClo+nUnk)?`<div class="vsum"><span><i class="vdot met"></i>${vm} اتقابل</span>${nAbs?`<span><i class="vdot absent"></i>${nAbs} غايب</span>`:''}${nClo?`<span><i class="vdot closed"></i>${nClo} قافل</span>`:''}${nUnk?`<span><i class="vdot"></i>${nUnk} غير محدد</span>`:''}</div>`:''}<div class="stats">
 <div class="st"><b data-n="${S.pharmacies.length}">0</b><span>صيدلية</span></div>
 <div class="st"><b data-n="${S.doctors.length}">0</b><span>دكتور</span></div>
@@ -590,17 +611,19 @@ if(d.tgl!==undefined)return applyTheme(curTheme()==='dark'?'light':'dark',true);
 if(d.af!==undefined){af=d.af;t.parentNode.querySelectorAll('[data-af]').forEach(b=>b.classList.toggle('on',b===t));list(1);return}
 if(d.add)return addMenu();
 if(d.pickopen)return pickDoc();
-if(d.fb)return fbSheet(d.fb);
-if(d.fbsave){const o=S.doctors.find(x=>x.id===d.fbsave),t=($('fbt').value||'').trim();if(!t){toast('اكتب الفيدباك الأول');return}o.fb=o.fb||[];o.fb.push({id:uid(),d:today(),t});save();closeM();draw();toast('اتسجل الفيدباك ✅');return}
+if(d.fb){const pz=String(d.fb).split('|');return fbSheet(pz[0],pz[1]||today())}
+if(d.fbsave){const pz=String(d.fbsave).split('|'),o=S.doctors.find(x=>x.id===pz[0]),t=($('fbt').value||'').trim();if(!t){toast('اكتب الفيدباك الأول');return}o.fb=o.fb||[];o.fb.push({id:uid(),d:pz[1]||today(),t});save();closeM();draw();toast('اتسجل الفيدباك ✅');return}
 if(d.fbdel){const pz=d.fbdel.split('|'),o=S.doctors.find(x=>x.id===pz[0]);o.fb=(o.fb||[]).filter(x=>x.id!==pz[1]);save();fbSheet(pz[0]);draw();return}
-if(d.tpdf)return printToday();
-if(d.pick){if(addToday(d.pick)){pickList();if(tab==='today')drawToday();toast('اتضاف لزيارات اليوم ✓')}return}
+if(d.tpdf)return printToday(curDay());
+if(d.pick){const dv=curDay();if(addDay(dv,d.pick)){pickList();if(tab==='today')drawToday();toast(dv===today()?'اتضاف لزيارات اليوم ✓':'اتضاف لزيارات '+fmtD(dv))}return}
 if(d.addtoday){if(addToday(d.addtoday)){t.classList.add('on');t.innerHTML=IC.chk;toast('اتضاف لزيارات اليوم ✓')}else toast('موجود في زيارات اليوم');return}
 if(d.tgo)return go('today');
-if(d.tdel){const t2=tdy();t2.ids=t2.ids.filter(x=>x!==d.tdel);save();draw();toast('اتشال من زيارات اليوم');return}
-if(d.tclear){modal(`<h2>مسح زيارات اليوم</h2><div class="mu">هتتشال ${tdy().ids.length} دكتور من قايمة النهارده. بيانات الدكاترة نفسها مش هتتأثر خالص.</div><div class="row"><button class="btn d" data-tdoclear="1">أيوه امسح</button><button class="btn" data-x="1">لأ</button></div>`);return}
-if(d.tdoclear){const t2=tdy();t2.ids=[];t2.d=today();save();closeM();draw();toast('القايمة اتفرغت، جاهزة ليوم جديد');return}
-if(d.tnewday){const t2=tdy();t2.ids=[];t2.d=today();save();draw();toast('يوم جديد ✅');return}
+if(d.dday){setDay(d.dday);drawToday();return}
+if(d.dtoday){setDay(today());drawToday();return}
+if(d.tdel){const pz=String(d.tdel).split('|'),dv=pz[1]||curDay(),D=daysObj();D[dv]=(D[dv]||[]).filter(x=>x!==pz[0]);save();draw();toast('اتشال من زيارات '+fmtD(dv));return}
+if(d.tclear){const dv=curDay();modal(`<h2>مسح زيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="mu">هتتشال ${dayIds(dv).length} دكتور من قايمة ${fmtD(dv)} بس. باقي الأيام وبيانات الدكاترة نفسها مش هتتأثر.</div><div class="row"><button class="btn d" data-tdoclear="${dv}">أيوه امسح</button><button class="btn" data-x="1">لأ</button></div>`);return}
+if(d.tdoclear){const dv=d.tdoclear||curDay(),D=daysObj();D[dv]=[];save();closeM();draw();toast('قايمة '+fmtD(dv)+' اتفرغت');return}
+if(d.tnewday){setDay(today());save();draw();toast('يوم جديد ✅');return}
 if(d.dp!==undefined){const hid=document.querySelector('#fm [name=ap]');if(!hid)return;const cur=(hid.value||'').split(',').filter(x=>x!==''),v=String(d.dp),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);hid.value=cur.join(',');const box=t.closest('.dps');if(box)box.querySelectorAll('[data-dp]').forEach(x=>x.classList.toggle('on',cur.indexOf(x.dataset.dp)>=0));return}
 if(d.new)return form(d.new);
 if(d.oc){const k=tab+':'+d.oc,c=t.closest('.ex');OP.has(k)?OP.delete(k):OP.add(k);if(c)c.classList.toggle('open',OP.has(k));return}
@@ -631,7 +654,7 @@ if(d.bk)return bk();
 if(d.bc){const el=$('bt');el.select();S.lastBk=Date.now();save();try{navigator.clipboard.writeText(el.value).then(()=>toast('تم النسخ 📋'),()=>toast('حدد النص وانسخه يدويًا'))}catch(x){toast('حدد النص وانسخه يدويًا')}return}
 if(d.br){try{const j=JSON.parse($('bt').value);if(!j||typeof j!=='object'||!Array.isArray(j.pharmacies))throw 0;S=Object.assign({calls:[],products:[],pharmacies:[],doctors:[]},j);initAreas();closeM();draw();toast('تم الاسترجاع ✅')}catch(x){toast('النص غير صالح')}return}
 });
-function initAreas(){const MG='قرى الحامول وبلطيم';if(!Array.isArray(S.areas)||!S.areas.length){S.areas=['الحامول','بلطيم','بيلا','كفر الشيخ (المركز)','مسير',MG];S.mg=1}if(!S.mg){S.areas=S.areas.filter(a=>a!=='قرى الحامول'&&a!=='قرى بلطيم');S.areas.push(MG);S.mg=1}['pharmacies','doctors'].forEach(k=>S[k].forEach(o=>{if(o.area==='قرى الحامول'||o.area==='قرى بلطيم')o.area=MG}));AREAS=S.areas;if(!S.target)S.target=60;save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
+function initAreas(){const MG='قرى الحامول وبلطيم';if(!Array.isArray(S.areas)||!S.areas.length){S.areas=['الحامول','بلطيم','بيلا','كفر الشيخ (المركز)','مسير',MG];S.mg=1}if(!S.mg){S.areas=S.areas.filter(a=>a!=='قرى الحامول'&&a!=='قرى بلطيم');S.areas.push(MG);S.mg=1}['pharmacies','doctors'].forEach(k=>S[k].forEach(o=>{if(o.area==='قرى الحامول'||o.area==='قرى بلطيم')o.area=MG}));AREAS=S.areas;if(!S.target)S.target=60;migrateDays();S.dday=today();save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 applyTheme(document.documentElement.dataset.theme||'dark',false);
 $('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
 initAreas();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw(1);
