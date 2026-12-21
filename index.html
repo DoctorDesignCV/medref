@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-21.4">
+<meta name="app-version" content="2026-12-21.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -382,6 +382,34 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 @media(prefers-reduced-motion:reduce){
 *,*:before,*:after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
 }
+
+.pwk{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.pwk b{flex:1;text-align:center;font-size:13px;font-weight:700}
+.pnav{width:34px;height:34px;flex:none;border-radius:11px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:16px;font-weight:700;display:grid;place-items:center;cursor:pointer}
+.pcard{padding:12px 13px}
+.phd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.phd b{font-size:15px;font-weight:800}
+.pdt{color:var(--mu);font-size:12px}
+.parea{margin:0 0 6px}
+.prow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--bd);font-size:13.5px}
+.ptxt{display:flex;flex-wrap:wrap;gap:5px;align-items:baseline;min-width:0}
+.prow .pn{font-weight:700}
+.prow .ps{color:var(--mu);font-size:11.5px}
+.pacts{display:flex;gap:4px}
+.pacts button{width:28px;height:28px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--mu);font:inherit;font-size:12px;font-weight:700;display:grid;place-items:center;cursor:pointer}
+.pacts button[disabled]{opacity:.28}
+.padd{width:100%;margin-top:8px}
+.pnote{min-height:44px;margin-top:8px;font-size:13.5px}
+.hint{font-size:10px;font-weight:700;border-radius:7px;padding:1px 6px;white-space:nowrap}
+.hint.r{background:rgba(225,29,72,.14);color:var(--rd)}
+.hint.w{background:rgba(245,158,11,.18);color:#b45309}
+.pitem{display:flex;align-items:center;gap:7px;width:100%;padding:11px 10px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-size:13.5px;margin-bottom:7px;text-align:start;cursor:pointer}
+.pitem.on{border-color:var(--pr2)}
+.pitem .pn{font-weight:700}
+.pitem .ps{color:var(--mu);font-size:11.5px}
+.pitem .pck{margin-inline-start:auto;color:var(--pr);font-weight:800}
+body[data-tab=plan]{--phg:linear-gradient(150deg,#0b3f66,#1d6fd8 58%,#082e4d)}
+:root[data-theme=dark] body[data-tab=plan]{--phg:linear-gradient(160deg,#04182b,#0a2f57 55%,#02090f)}
 </style>
 </head>
 <body>
@@ -506,9 +534,9 @@ function iconBtns(cls){return`<button class="${cls} addbtn" data-add="1" aria-la
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
 function stats(p){let g=0,s=0;(p.log||[]).forEach(l=>{l.type==='given'?g+=+l.qty:s+=+l.qty});return{g,s,l:g-s}}
 function wa(n){n=String(n||'').replace(/\D/g,'');if(n[0]==='0')n='20'+n.slice(1);return'https://wa.me/'+n}
-function nav(){const n=$('nav'),i=TABS.findIndex(t=>t[0]===tab);
+function nav(){const n=$('nav'),nT=(tab==='plan'?'today':tab),i=TABS.findIndex(t=>t[0]===nT);
 if(!n.firstChild)n.innerHTML='<span class="ind"></span>'+TABS.map(t=>`<button data-tab="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('');
-n.style.setProperty('--i',i);n.querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
+n.style.setProperty('--i',i);n.querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===nT;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
 function swap(dir,fn){const v=$('view'),k=++sw;if(RM||!v.firstElementChild){fn();return}
 v.dataset.dir=dir>0?'n':'p';v.classList.add('out');setTimeout(()=>{if(k===sw)fn()},140)}
 function stag(){[...$('view').children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,12)))}
@@ -584,7 +612,7 @@ try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — ال
 catch(e){}
 showDayText(txt,title);
 }
-const AVMETA='2026-12-21.4';
+const AVMETA='2026-12-21.5';
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
@@ -703,12 +731,170 @@ const fa=(($('pa')||{}).value||''),fs=(($('ps')||{}).value||'');
 const rows=S.doctors.filter(d=>{if(fa&&d.area!==fa)return false;if(fs){const sp=(d.spec||'').trim();if(fs==='#none'?sp!=='':sp!==fs)return false}return !s||JSON.stringify(d).toLowerCase().includes(s)});
 el.innerHTML=rows.length?rows.map(d=>{const on=cur.indexOf(d.id)>=0,ap=apText(d.ap);return`<div class="pk"><div class="sp"><b>${E(d.name)}</b><div class="mu">${E([d.spec,d.area].filter(Boolean).join(' · '))}${ap?' · '+E(ap):''}</div></div><button class="tadd${on?' on':''}" data-pick="${d.id}" aria-label="ضيف" ${on?'disabled':''}>${on?IC.chk:IC.add}</button></div>`}).join(''):'<div class="mu" style="padding:14px 2px">مفيش نتايج</div>';
 }
+
+/* ================= خطة الأسبوع ================= */
+function dAdd(ds,n){const p=String(ds).split('-'),t=new Date(+p[0],+p[1]-1,+p[2]);t.setDate(t.getDate()+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+function wkStart(ds){const off=(wdOf(ds)+1)%7;return dAdd(ds,-off)}
+function wkDays(ws){return [0,1,2,3,4,5].map(i=>dAdd(ws,i))}
+function fmtShort(d){const p=String(d).split('-');if(p.length!==3)return String(d);return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}
+function weekLabel(ws){const a=wkDays(ws);return 'من السبت '+fmtShort(a[0])+' لـ الخميس '+fmtShort(a[5])}
+let pwk=null;
+function planWeek(){if(!pwk)pwk=wkStart(today());return pwk}
+function planObj(){if(!S.plan||typeof S.plan!=='object'||Array.isArray(S.plan))S.plan={};return S.plan}
+function pGet(d){const v=planObj()[d];return(v&&typeof v==='object')?v:null}
+function pEnsure(d){const P=planObj();if(!P[d]||typeof P[d]!=='object')P[d]={a:'',d:[],n:''};if(!Array.isArray(P[d].d))P[d].d=[];return P[d]}
+function pTidy(d){const P=planObj(),v=P[d];if(v&&!v.a&&!(v.d||[]).length&&!String(v.n||'').trim())delete P[d]}
+function pAddr(o){return String((o.clinic||'')||(o.loc||'')).trim()}
+function pWeekDocs(d){const p=pGet(d);return((p&&p.d)||[]).filter(id=>S.doctors.some(o=>o.id===id))}
+function planDayCard(d){
+const p=pGet(d)||{a:'',d:[],n:''},ids=pWeekDocs(d),ws=wkStart(d),days=wkDays(ws);
+const rows=ids.map((id,i)=>{const o=S.doctors.find(x=>x.id===id);const last=(o.vis||[]).slice(-1)[0]||{};
+ const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]);
+ return `<div class="prow"><span class="ptxt"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار</span>':''}</span><span class="pacts"><button data-pup="${d}|${i}"${i?'':' disabled'} aria-label="فوق">↑</button><button data-pdn="${d}|${i}"${i<ids.length-1?'':' disabled'} aria-label="تحت">↓</button><button data-pmv="${d}|${i}" aria-label="نقل ليوم تاني">⇄</button><button data-prm="${d}|${i}" aria-label="شيل">✕</button></span></div>`}).join('');
+return `<div class="card pcard"><div class="phd"><b>${DNL[wdOf(d)]}</b><span class="pdt">${fmtShort(d)}</span></div><select class="parea" data-parea="${d}"><option value="">اختار المنطقة</option>${AREAS.map(a=>`<option value="${E(a)}"${p.a===a?' selected':''}>${E(a)}</option>`).join('')}</select>${rows}<button class="btn sm padd" data-padd="${d}">➕ ضيف دكتور</button><textarea class="pnote" data-pnote="${d}" placeholder="ملاحظة اليوم (اختياري)">${E(p.n||'')}</textarea></div>`;
+}
+function drawPlan(a){
+const ws=planWeek(),days=wkDays(ws),isNow=ws===wkStart(today());
+$('phw').innerHTML=`<div class="phero tp"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools"><button class="ib" data-tgo="today" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)">${IC.chev.replace(/<\/?svg[^>]*>/g,'')}</svg></button><button class="ib" data-tgl="1" aria-label="تبديل المظهر">${curTheme()==='dark'?IC.moon:IC.sun}</button><button class="ib" data-bk="1" data-bki="1" aria-label="نسخة احتياطية" title="نسخة احتياطية">${IC.bk}<span class="dot"></span></button></div></div><div class="hcontent"><div class="hlogo">🗓️</div><h1>خطة الأسبوع</h1></div></div>`;
+let h='';
+h+=`<div class="pwk"><button class="pnav" data-pwk="-1" aria-label="الأسبوع اللي فات">›</button><b>${weekLabel(ws)}</b><button class="pnav" data-pwk="1" aria-label="الأسبوع الجاي">‹</button></div>`;
+if(!isNow)h+=`<div class="row" style="margin-bottom:8px"><button class="btn sm" data-pwnow="1" style="flex:1">↩ الأسبوع الحالي</button></div>`;
+h+=`<div class="row" style="margin-bottom:10px"><button class="btn p sm" data-wpdf="1" style="flex:1">📄 PDF</button><button class="btn sm" data-wsend="1" style="flex:1">📤 ابعت للـ Instinct</button></div>`;
+h+=days.map(d=>planDayCard(d)).join('');
+h+=`<div class="row" style="margin:4px 0 16px"><button class="btn sm" data-wcopy="1" style="flex:1">📋 انسخ خطة الأسبوع اللي فات</button><button class="btn sm d" data-wclear="1" style="flex:none">🗑</button></div>`;
+$('view').innerHTML=h;stag();
+$('view').querySelectorAll('[data-parea]').forEach(sel=>{sel.onchange=()=>{const d=sel.dataset.parea,pr=pEnsure(d);pr.a=sel.value;pTidy(d);save();drawPlan()}});
+$('view').querySelectorAll('[data-pnote]').forEach(t=>{let tm=null;t.oninput=()=>{const d=t.dataset.pnote;clearTimeout(tm);tm=setTimeout(()=>{const pr=pEnsure(d);pr.n=t.value;pTidy(d);save()},350)}});
+}
+function planPick(d){
+const p=pGet(d)||{},area=p.a||'';
+modal(`<div class="frmhd"><h2>ضيف دكتور — ${DNL[wdOf(d)]} ${fmtShort(d)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb">${area?'<div class="mu">المنطقة: '+E(area)+'</div>':'<div class="mu">اختار المنطقة من كارت اليوم الأول.</div>'}<input class="srch" id="ppq" placeholder="🔍 دوّر باسم الدكتور"><div id="pplist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
+const inp=$('ppq');if(inp)inp.oninput=()=>ppList(d);
+ppList(d);
+}
+function ppList(d){
+const p=pGet(d)||{},ids=p.d||[],ws=wkStart(d),days=wkDays(ws);
+const term=(($('ppq')||{}).value||'').trim().toLowerCase();
+let arr=S.doctors.filter(o=>!p.a||o.area===p.a);
+if(term)arr=arr.filter(o=>JSON.stringify(o).toLowerCase().includes(term));
+arr.sort((x,y)=>String(x.name||'').localeCompare(String(y.name||''),'ar'));
+$('pplist').innerHTML=arr.length?arr.map(o=>{
+ const on=ids.indexOf(o.id)>=0,last=(o.vis||[]).slice(-1)[0]||{};
+ const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]);
+ return `<button class="pitem${on?' on':''}" data-paddd="${d}|${o.id}"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار الأسبوع ده</span>':''}<span class="pck">${on?'✓':''}</span></button>`}).join(''):'<div class="mu">مفيش دكاترة في المنطقة دي.</div>';
+}
+function planMove(d,i){
+const p=pGet(d);if(!p||!p.d[i])return;
+const ws=wkStart(d),days=wkDays(ws).filter(x=>x!==d);
+modal(`<div class="frmhd"><h2>انقل الدكتور ليوم تاني</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb">${days.map(x=>`<button class="btn" style="width:100%;margin-bottom:8px" data-pmvt="${d}|${i}|${x}">${DNL[wdOf(x)]} ${fmtShort(x)}</button>`).join('')}</div>`,'frm');
+}
+function planCopyPrev(){
+const ws=planWeek(),prev=dAdd(ws,-7),pd=wkDays(prev),cd=wkDays(ws);let n=0;
+pd.forEach((src,i)=>{const s2=pGet(src);if(!s2)return;const dst=cd[i],cur=pGet(dst);
+ if(cur&&(cur.a||(cur.d||[]).length||String(cur.n||'').trim()))return;
+ const P=planObj();P[dst]={a:s2.a||'',d:(s2.d||[]).slice(),n:s2.n||''};n++});
+save();drawPlan();toast(n?('اتنسخت خطة '+n+' يوم — عدّلها زي ما تحب'):'مفيش أيام فاضية تنسخ فيها');
+}
+function planClear(){
+const ws=planWeek();
+modal(`<h2>مسح خطة الأسبوع</h2><div class="mu">هتتشال خطة ${weekLabel(ws)} بس. زياراتك المسجلة وبيانات الدكاترة مش هتتأثر خالص.</div><div class="row"><button class="btn d" data-wclear2="1">أيوه امسح</button><button class="btn" data-x="1">لأ</button></div>`);
+}
+function weekPayload(ws){
+ws=ws||planWeek();const days=wkDays(ws),areas=[];
+const blocks=days.map(d=>{
+ const p=pGet(d);if(!p)return'';
+ const ids=pWeekDocs(d),note=String(p.n||'').trim();
+ if(!p.a&&!ids.length&&!note)return'';
+ const b=[];
+ b.push(DNL[wdOf(d)]+' '+fmtShort(d));
+ if(p.a){b.push('المنطقة: '+p.a);if(areas.indexOf(p.a)<0)areas.push(p.a)}
+ ids.forEach(id=>{const o=S.doctors.find(x=>x.id===id);const ad=pAddr(o);
+  b.push('- '+o.name+(o.spec?' · '+o.spec:'')+(ad?' · '+ad:''))});
+ if(note){b.push('ملاحظة:');String(p.n).replace(/\r/g,'').split('\n').forEach((ln,j)=>{ln=ln.trim();if(ln)b.push((j?'   ':'   • ')+ln)})}
+ return b.join('\n');
+}).filter(Boolean);
+const h=[];
+h.push('خطة الأسبوع — '+weekLabel(ws));
+h.push('د أحمد التركي');
+if(areas.length)h.push('المناطق: '+areas.join('، '));
+h.push('');
+h.push(blocks.length?blocks.join('\n\n'):'مفيش خطة مسجلة للأسبوع ده');
+return h.join('\n');
+}
+function pdfWeekBuild(ws){
+ws=ws||planWeek();
+const W=1190,H=1684,M=72,LW=W-M*2;
+let pages=[],cv,cx,y=0;
+function start(){cv=document.createElement('canvas');cv.width=W;cv.height=H;cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.direction='rtl';cx.textAlign='right';y=M}
+function need(h){if(y+h>H-M){pages.push(cv);start()}}
+function text(t,size,weight,color,gap){
+ cx.font=weight+' '+size+'px "Cairo",Tahoma,Arial,sans-serif';cx.fillStyle=color||'#111';
+ const words=String(t==null?'':t).split(/\s+/).filter(Boolean),lines=[];let line='';
+ for(const w of words){const t2=line?line+' '+w:w;if(cx.measureText(t2).width>LW&&line){lines.push(line);line=w}else line=t2}
+ if(line)lines.push(line);
+ lines.forEach(ln=>{need(size*1.7);cx.fillText(ln,W-M,y+size);y+=Math.round(size*1.6)});
+ y+=gap||0;
+}
+start();
+const days=wkDays(ws),areas=[];
+const rows=days.map(d=>{const p=pGet(d);if(!p)return null;
+ const ids=pWeekDocs(d),note=String(p.n||'').trim();
+ if(!p.a&&!ids.length&&!note)return null;
+ if(p.a&&areas.indexOf(p.a)<0)areas.push(p.a);
+ return {d,p,ids,note}}).filter(Boolean);
+text('خطة الأسبوع',44,'800','#111',2);
+text('د أحمد التركي · '+weekLabel(ws),22,'600','#555',8);
+if(areas.length)text('المناطق: '+areas.join('، '),20,'700','#333',6);
+need(14);cx.fillStyle='#111';cx.fillRect(M,y,W-M*2,2);y+=22;
+if(!rows.length)text('مفيش خطة مسجلة للأسبوع ده',20,'400','#999',4);
+rows.forEach(r=>{
+ text(DNL[wdOf(r.d)]+' '+fmtShort(r.d),26,'800','#111',1);
+ if(r.p.a)text('المنطقة: '+r.p.a,19,'600','#555',3);
+ r.ids.forEach(id=>{const o=S.doctors.find(x=>x.id===id);const ad=pAddr(o);
+  text('• '+o.name+(o.spec?' · '+o.spec:'')+(ad?' · '+ad:''),19,'400','#222',2)});
+ if(r.note)String(r.note).replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean).forEach((ln,j)=>text((j?'':'ملاحظة: ')+ln,18,'400','#666',j?1:2));
+ y+=12;
+});
+pages.push(cv);
+return pages;
+}
+async function exportWeekPdf(ws){
+ws=ws||planWeek();
+try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+let pages;try{pages=pdfWeekBuild(ws)}catch(e){toast('تعذر تجهيز التقرير');return}
+const imgs=pages.map(c=>({b:pdfBytes(c.toDataURL('image/jpeg',.82)),w:c.width,h:c.height}));
+const blob=makePdf(imgs),name='khitat-'+ws+'.pdf';
+const file=(typeof File!=='undefined')?new File([blob],name,{type:'application/pdf'}):null;
+if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+ try{await navigator.share({files:[file],title:'خطة الأسبوع'});return}catch(e){if(e&&e.name==='AbortError')return}
+}
+try{
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),6000);
+ toast('الخطة جاهزة — احفظها PDF من التنزيل');
+ return;
+}catch(e){}
+showDayText(weekPayload(ws),'خطة الأسبوع');
+}
+async function sendWeek(ws){
+ws=ws||planWeek();
+const txt=weekPayload(ws),title='خطة الأسبوع';
+if(navigator.share){
+ try{await navigator.share({title:title,text:txt});toast('اتفتح شيت المشاركة ✓');return}
+ catch(e){if(e&&e.name==='AbortError')return}
+}
+try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — الصقه في الشات عند Instinct');return}
+catch(e){}
+showDayText(txt,title);
+}
 function draw(a){
 bkSync();document.body.dataset.tab=tab;
 const v=$('view');v.classList.remove('out');v.classList.toggle('noa',!a);if(a){v.style.animation='none';v.offsetHeight;v.style.animation=''}
 const fw=$('fabw');if(fw.firstChild)fw.innerHTML='';
 if(tab==='home'){$('phw').innerHTML='';return home(a)}
 if(tab==='today')return drawToday(a);
+if(tab==='plan')return drawPlan(a);
 const c=CFG[tab];
 $('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">${c.ic}</div><h1>${c.t}</h1></div></div>`;
 let h=`<div class="ph"><div class="pht"><span class="phc" id="phc">${(S[tab]||[]).length} ${c.one}</span><div class="sp"></div></div><input class="srch" id="q" placeholder="🔍 بحث في ${c.t}" value="${E(q)}"></div>`;
@@ -764,7 +950,7 @@ const sts=S.doctors.map(mstat),vm=sts.filter(x=>x==='met').length,nAbs=sts.filte
 const due=S.doctors.filter(d=>d.next&&d.next<=today());
 const ph=S.pharmacies.filter(p=>stats(p).l>0).sort((a,b)=>stats(b).l-stats(a).l);
 const tdl=dayIds(today()).map(id=>S.doctors.find(x=>x.id===id)).filter(Boolean),tfirst=tdl.map(d=>apStart(d.ap)).filter(x=>x!==9999).sort((a,b)=>a-b)[0];
-$('view').innerHTML=banner()+`<button class="card tq" data-tgo="1"><span class="tqi">📅</span><span class="sp"><b>زيارات اليوم</b><div class="mu">${tdl.length?tdl.length+' دكتور'+(tfirst!=null?' · أول ميعاد '+hmm(tfirst):''):'القايمة فاضية، اضغط تضيف دكاترة'}</div></span>${tdl.length?`<span class="tqn">${tdl.length}</span>`:''}${IC.go}</button><div class="card tgt"><svg class="tg-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="4"/><circle id="rg" cx="18" cy="18" r="15.9" fill="none" stroke="var(--pr2)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="sp"><b class="tg-t">هدف الزيارات الشهري</b><div class="mu">${vm} من ${S.target} زيارة · ${pc}%</div></div><button class="btn" data-tg="1">تغيير</button></div>${(nAbs+nClo+nUnk)?`<div class="vsum"><span><i class="vdot met"></i>${vm} اتقابل</span>${nAbs?`<span><i class="vdot absent"></i>${nAbs} غايب</span>`:''}${nClo?`<span><i class="vdot closed"></i>${nClo} قافل</span>`:''}${nUnk?`<span><i class="vdot"></i>${nUnk} غير محدد</span>`:''}</div>`:''}<div class="stats">
+$('view').innerHTML=banner()+`<button class="card tq" data-tplan="1"><span class="tqi">🗓️</span><span class="sp"><b>خطة الأسبوع</b><div class="mu">${(()=>{const ws=wkStart(today()),dd=wkDays(ws).filter(x=>{const p=pGet(x);return p&&(p.a||(p.d||[]).length)});return dd.length?('مخططة '+dd.length+' أيام من 6'):'لسه فاضية — خطط أسبوعك من هنا'})()}</div></span>${IC.go}</button>`+`<button class="card tq" data-tgo="1"><span class="tqi">📅</span><span class="sp"><b>زيارات اليوم</b><div class="mu">${tdl.length?tdl.length+' دكتور'+(tfirst!=null?' · أول ميعاد '+hmm(tfirst):''):'القايمة فاضية، اضغط تضيف دكاترة'}</div></span>${tdl.length?`<span class="tqn">${tdl.length}</span>`:''}${IC.go}</button><div class="card tgt"><svg class="tg-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="4"/><circle id="rg" cx="18" cy="18" r="15.9" fill="none" stroke="var(--pr2)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="sp"><b class="tg-t">هدف الزيارات الشهري</b><div class="mu">${vm} من ${S.target} زيارة · ${pc}%</div></div><button class="btn" data-tg="1">تغيير</button></div>${(nAbs+nClo+nUnk)?`<div class="vsum"><span><i class="vdot met"></i>${vm} اتقابل</span>${nAbs?`<span><i class="vdot absent"></i>${nAbs} غايب</span>`:''}${nClo?`<span><i class="vdot closed"></i>${nClo} قافل</span>`:''}${nUnk?`<span><i class="vdot"></i>${nUnk} غير محدد</span>`:''}</div>`:''}<div class="stats">
 <div class="st"><b data-n="${S.pharmacies.length}">0</b><span>صيدلية</span></div>
 <div class="st"><b data-n="${S.doctors.length}">0</b><span>دكتور</span></div>
 <div class="st"><b data-n="${left}">0</b><span>عبوة تحت التصريف</span></div>
@@ -841,6 +1027,20 @@ if(d.af!==undefined){af=d.af;t.parentNode.querySelectorAll('[data-af]').forEach(
 if(d.sf!==undefined){sf=d.sf;t.parentNode.querySelectorAll('[data-sf]').forEach(b=>b.classList.toggle('on',b===t));list(1);return}
 if(d.add)return addMenu();
 if(d.pickopen)return pickDoc();
+if(d.tplan)return go('plan');
+if(d.pwk!==undefined){pwk=dAdd(planWeek(),(+d.pwk)*7);drawPlan();return}
+if(d.pwnow){pwk=wkStart(today());drawPlan();return}
+if(d.wpdf){exportWeekPdf(planWeek());return}
+if(d.wsend){sendWeek(planWeek());return}
+if(d.wcopy){planCopyPrev();return}
+if(d.wclear){planClear();return}
+if(d.wclear2){const P=planObj();wkDays(planWeek()).forEach(x=>{delete P[x]});save();closeM();drawPlan();toast('خطة الأسبوع اتشالت');return}
+if(d.padd){const dd=d.padd;if(!(pGet(dd)||{}).a){toast('اختار المنطقة الأول');return}planPick(dd);return}
+if(d.paddd){const[dd,id]=String(d.paddd).split('|'),pr=pEnsure(dd),i=pr.d.indexOf(id);if(i>=0)pr.d.splice(i,1);else pr.d.push(id);pTidy(dd);save();ppList(dd);drawPlan();return}
+if(d.prm){const[dd,i]=String(d.prm).split('|'),pr=pEnsure(dd);pr.d.splice(+i,1);pTidy(dd);save();drawPlan();return}
+if(d.pup||d.pdn){const key=d.pup||d.pdn,[dd,i]=String(key).split('|'),pr=pEnsure(dd),j=+i,k=d.pup?j-1:j+1;if(k>=0&&k<pr.d.length){const t=pr.d[j];pr.d[j]=pr.d[k];pr.d[k]=t;save();drawPlan()}return}
+if(d.pmv){const[dd,i]=String(d.pmv).split('|');planMove(dd,+i);return}
+if(d.pmvt){const[dd,i,tx]=String(d.pmvt).split('|'),src=pEnsure(dd),id=src.d[+i];if(id){src.d.splice(+i,1);const dst=pEnsure(tx);if(dst.d.indexOf(id)<0)dst.d.push(id);pTidy(dd);save()}closeM();drawPlan();toast('اتنقل');return}
 if(d.tpdf){exportPdf(curDay());return}
 if(d.tsend){sendDay(curDay());return}
 if(d.dpcopy){const t=$('dpt');if(t){try{t.focus();t.select();document.execCommand('copy');toast('اتنسخ ✓')}catch(e){toast('حدد النص وانسخه بإيدك')}}return}
