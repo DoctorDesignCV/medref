@@ -480,10 +480,10 @@ const sub=[dDone?VST[lv]:'',(d.spec||''),(d.area||'')].filter(Boolean).join(' ·
 return`<div class="card tcard" style="animation-delay:${(Math.min(i,8)*.03).toFixed(2)}s"><div class="row">${lv?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b>${tr?`<span class="tchip${isNow&&!dDone?' now':''}">${isNow&&!dDone?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}<button class="xdel" data-tdel="${d.id}|${dv}" aria-label="شيل" title="شيل">✕</button></div><div class="mu tsub">${E(sub)}${ds?' · '+E(ds):''}${inDay?'':' · '}<span class="warn">${inDay?'':'ميعاده مش النهارده'}</span></div>${ns.length?`<div class="fbl">📝 ${E(ns[ns.length-1].n)}</div>`:''}<div class="row" style="margin-top:8px"><button class="btn p" data-visit="${d.id}">✔ سجّل زيارة</button><button class="btn" data-hist="${d.id}">📜 السجل</button><button class="btn" data-edit="${d.id}">تعديل</button></div></div>`}
 function pickDoc(){
 const dv=curDay(),sp=specsIn('');
-modal(`<div class="frmhd"><h2>ضيف دكتور لزيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="pkf"><select id="pa"><option value="">كل المناطق</option>${AREAS.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select><select id="ps"><option value="">كل التخصصات</option>${sp.map(s=>`<option value="${E(s)}">${s?E(s):'غير محدد'}</option>`).join('')}</select></div><input class="srch" id="pq" placeholder="🔍 دوّر باسم الدكتور"><div id="plist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
+modal(`<div class="frmhd"><h2>ضيف دكتور لزيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="pkf"><select id="pa"><option value="">كل المناطق</option>${AREAS.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select><select id="ps"><option value="">كل التخصصات</option>${sp.map(x=>x===''?'#none':x).map(v=>`<option value="${E(v)}">${v==='#none'?'غير محدد':E(v)}</option>`).join('')}</select></div><input class="srch" id="pq" placeholder="🔍 دوّر باسم الدكتور"><div id="plist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
 pickList();
 const a=$('pa'),b2=$('ps'),qq=$('pq');
-if(a)a.onchange=()=>{const cur=b2.value;b2.innerHTML='<option value="">كل التخصصات</option>'+specsIn(a.value).map(x=>`<option value="${E(x)}">${x?E(x):'غير محدد'}</option>`).join('');b2.value=[...b2.options].some(o=>o.value===cur)?cur:'';pickList()};
+if(a)a.onchange=()=>{const cur=b2.value;b2.innerHTML='<option value="">كل التخصصات</option>'+specsIn(a.value).map(x=>x===''?'#none':x).map(v=>`<option value="${E(v)}">${v==='#none'?'غير محدد':E(v)}</option>`).join('');b2.value=[...b2.options].some(o=>o.value===cur)?cur:'';pickList()};
 if(b2)b2.onchange=()=>pickList();
 if(qq)qq.oninput=()=>pickList();
 }
@@ -510,7 +510,7 @@ $('q').oninput=e=>{q=e.target.value;clearTimeout(sT);sT=setTimeout(()=>list(0),9
 }
 function specOK(o){if(!sf)return true;const sp=(o.spec||'').trim();return sf==='#none'?sp==='':sp===sf}
 function match(o){const s=q.trim().toLowerCase();if(af&&o.area!==af)return false;if(!specOK(o))return false;return!s||JSON.stringify(o).toLowerCase().includes(s)}
-function specRow(){const list=specsIn(af);if(!list.length)return '';return '<div class="chips" id="specrow">'+['',...list].map(v=>{const lab=v===''?'كل التخصصات':(v==='#none'?'غير محدد':v);return `<button class="f ${sf===v?'on':''}" data-sf="${E(v)}">${E(lab)}</button>`}).join('')+'</div>'}
+function specRow(){const list=specsIn(af).map(x=>x===''?'#none':x);return '<div class="chips" id="specrow">'+['',...list].map(v=>`<button class="f ${sf===v?'on':''}" data-sf="${E(v)}">${v===''?'كل التخصصات':(v==='#none'?'غير محدد':E(v))}</button>`).join('')+'</div>'}
 function list(an){
 const a=S[tab].filter(match),c=CFG[tab],pc=$('phc');$('list').className=an?'':'na';if(pc)pc.textContent=a.length+' '+c.one;
 if(!a.length){$('list').innerHTML=`<div class="emp"><i>${c.ic}</i>مفيش ${c.t} هنا لسه<br>اضغط + عشان تضيف ${c.one}</div>`;return}
@@ -627,7 +627,7 @@ if(d.close&&e.target===t&&t.classList.contains('ov'))return closeM();
 if(d.x)return closeM();
 if(d.tab)return go(d.tab);
 if(d.tgl!==undefined)return applyTheme(curTheme()==='dark'?'light':'dark',true);
-if(d.af!==undefined){af=d.af;t.parentNode.querySelectorAll('[data-af]').forEach(b=>b.classList.toggle('on',b===t));const sp=specsIn(af);if(sf&&sf!=='#none'&&sp.indexOf(sf)<0)sf='';const sr=$('specrow');if(sr)sr.outerHTML=specRow();list(1);return}
+if(d.af!==undefined){af=d.af;t.parentNode.querySelectorAll('[data-af]').forEach(b=>b.classList.toggle('on',b===t));if(sf&&specsIn(af).map(x=>x===''?'#none':x).indexOf(sf)<0)sf='';const sr=$('specrow');if(sr)sr.outerHTML=specRow();list(1);return}
 if(d.sf!==undefined){sf=d.sf;t.parentNode.querySelectorAll('[data-sf]').forEach(b=>b.classList.toggle('on',b===t));list(1);return}
 if(d.add)return addMenu();
 if(d.pickopen)return pickDoc();
