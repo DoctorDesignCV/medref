@@ -321,6 +321,26 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .dchip.on{border-color:rgba(20,184,166,.55);background:rgba(20,184,166,.14)}
 .dchip.on b,.dchip.on span{color:var(--pr)}
 
+/* ===== v25: شريط اليوم والكارت العلوي أصغر ===== */
+.phero.tp{padding-bottom:30px}
+.phero.tp .hcontent{margin:6px 0 0;gap:11px}
+.phero.tp .hlogo{width:50px;height:50px;border-radius:16px;font-size:24px}
+.phero.tp h1{font-size:clamp(22px,6.2vw,29px)}
+.phero.tp .ecg{bottom:7px;height:20px}
+.dstrip{gap:7px;padding:2px 2px 8px}
+.dchip{min-width:46px;padding:6px 7px 5px;border-radius:13px;margin-top:6px}
+.dchip b{font-size:14px}
+.dchip span{font-size:9.5px}
+.dchip i{min-width:16px;height:16px;font-size:9px;top:-6px;inset-inline-start:-5px;padding:0 3px}
+.tmore{display:none}
+@media(max-width:360px){.tcard .tchip{display:none}.tmore{display:inline}}
+.tbar{padding:9px 11px}
+.tba{gap:6px;flex-wrap:nowrap}
+.tba .phc{flex:none;font-size:11.5px;padding:1px 8px}
+@media(max-width:360px){.tba .phc{display:none}}
+.btn.sm{padding:8px 10px;font-size:12.5px;min-height:38px;line-height:1.1}
+.tba .btn{flex:1;min-width:0;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tba .btn.p{flex:1.5}
 /* ===== v23: كروت زيارات أصغر + فلاتر ===== */
 .tcard{padding:11px 13px}
 .tcard .row{gap:7px}
@@ -461,12 +481,12 @@ try{window.print()}catch(e){toast('المتصفح منع الطباعة، جرّ
 }
 function drawToday(a){
 const dv=curDay(),isT=dv===today(),docs=tDocs(),now=new Date(),nm=now.getHours()*60+now.getMinutes(),wd=wdOf(dv);
-$('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib').replace('data-add="1"','data-pickopen="1"')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">📅</div><h1>${isT?'زيارات اليوم':'زيارات '+DNL[wd]}</h1></div></div>`;
+$('phw').innerHTML=`<div class="phero tp"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib').replace('data-add="1"','data-pickopen="1"')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">📅</div><h1>${isT?'زيارات اليوم':'زيارات '+DNL[wd]}</h1></div></div>`;
 const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
 docs.sort((x,y)=>off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
 const done=docs.filter(d=>{const l=(d.vis||[]).slice(-1)[0]||{};return l.d===dv&&l.v}).length;
 let h='<div class="dstrip">'+dayList().map(d=>{const n=dayIds(d).length,on=d===dv;return`<button class="dchip${on?' on':''}" data-dday="${d}"><b>${+String(d).slice(8)}</b><span>${DNL[wdOf(d)]}</span>${n?`<i>${n}</i>`:''}</button>`}).join('')+'</div>';
-h+=`<div class="card"><div class="row"><span class="phc">${docs.length} دكتور</span>${done?`<span class="chip">${done} خلص</span>`:''}<div class="sp"></div><span class="mu" style="margin:0">${fmtD(dv)}</span></div><div class="row" style="margin-top:10px"><button class="btn p" data-pickopen="1">➕ ضيف دكتور</button>${docs.length?`<button class="btn" data-tpdf="1">🖨 تقرير PDF</button><button class="btn d" data-tclear="1">🗑 مسح الكل</button>`:''}</div>${isT?'':`<div class="row" style="margin-top:8px"><button class="btn" data-dtoday="1">↩ ارجع لزيارات اليوم</button></div>`}</div>`;
+let bar='<div class="card tbar"><div class="row tba"><span class="phc">'+docs.length+' دكتور</span>'+'<button class="btn p sm" data-pickopen="1">➕ ضيف</button>'+(docs.length?'<button class="btn sm" data-tpdf="1">🖨 PDF</button><button class="btn d sm" data-tclear="1">🗑 مسح</button>':'')+(isT?'':'<button class="btn sm" data-dtoday="1">↩ اليوم</button>')+'</div></div>';h+=bar;
 h+=docs.length?docs.map((d,i)=>tcard(d,i,nm,wd,dv)).join(''):`<div class="emp"><i>📅</i>${isT?'القايمة فاضية<br>ضيف الدكاترة اللي هتزورهم النهارده':'مفيش زيارات مسجلة في اليوم ده'}</div>`;
 $('view').innerHTML=h;stag();
 }
@@ -477,7 +497,7 @@ const isNow=dv===today()&&st!==9999&&nm>=st&&(en==null||nm<=en);
 const l=(d.vis||[]).slice(-1)[0]||{},dDone=l.d===dv&&l.v;
 const ds=apDays(ap),f=hm(ap.from),to=hm(ap.to),tr=(f||to)?((f||'')+(to?' – '+to:'')):'',ns=dayNotes(d,dv);
 const sub=[dDone?VST[lv]:'',(d.spec||''),(d.area||'')].filter(Boolean).join(' · ');
-return`<div class="card tcard" style="animation-delay:${(Math.min(i,8)*.03).toFixed(2)}s"><div class="row">${lv?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b>${tr?`<span class="tchip${isNow&&!dDone?' now':''}">${isNow&&!dDone?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}<button class="xdel" data-tdel="${d.id}|${dv}" aria-label="شيل" title="شيل">✕</button></div><div class="mu tsub">${E(sub)}${ds?' · '+E(ds):''}${inDay?'':' · '}<span class="warn">${inDay?'':'ميعاده مش النهارده'}</span></div>${ns.length?`<div class="fbl">📝 ${E(ns[ns.length-1].n)}</div>`:''}<div class="row" style="margin-top:8px"><button class="btn p" data-visit="${d.id}">✔ سجّل زيارة</button><button class="btn" data-hist="${d.id}">📜 السجل</button><button class="btn" data-edit="${d.id}">تعديل</button></div></div>`}
+return`<div class="card tcard" style="animation-delay:${(Math.min(i,8)*.03).toFixed(2)}s"><div class="row">${lv?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b>${tr?`<span class="tchip${isNow&&!dDone?' now':''}">${isNow&&!dDone?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}<button class="xdel" data-tdel="${d.id}|${dv}" aria-label="شيل" title="شيل">✕</button></div><div class="mu tsub">${tr?`<span class="tmore">${E(tr)} · </span>`:''}${E(sub)}${ds?' · '+E(ds):''}${inDay?'':' · '}<span class="warn">${inDay?'':'ميعاده مش النهارده'}</span></div>${ns.length?`<div class="fbl">📝 ${E(ns[ns.length-1].n)}</div>`:''}<div class="row" style="margin-top:8px"><button class="btn p" data-visit="${d.id}">✔ سجّل زيارة</button><button class="btn" data-hist="${d.id}">📜 السجل</button><button class="btn" data-edit="${d.id}">تعديل</button></div></div>`}
 function pickDoc(){
 const dv=curDay(),sp=specsIn('');
 modal(`<div class="frmhd"><h2>ضيف دكتور لزيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="pkf"><select id="pa"><option value="">كل المناطق</option>${AREAS.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select><select id="ps"><option value="">كل التخصصات</option>${sp.map(x=>x===''?'#none':x).map(v=>`<option value="${E(v)}">${v==='#none'?'غير محدد':E(v)}</option>`).join('')}</select></div><input class="srch" id="pq" placeholder="🔍 دوّر باسم الدكتور"><div id="plist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
