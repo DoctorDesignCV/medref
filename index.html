@@ -332,6 +332,23 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .dchip b{font-size:14px}
 .dchip span{font-size:9.5px}
 .dchip i{min-width:16px;height:16px;font-size:9px;top:-6px;inset-inline-start:-5px;padding:0 3px}
+.drow{display:flex;align-items:center;gap:8px;padding:2px 2px 8px}
+.drow .dstrip{flex:1;min-width:0;padding:0}
+.dcal{flex:none;width:48px;height:48px;padding:0;margin-top:6px;border-radius:15px;border:1px solid var(--bd);background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dcal:active{background:rgba(20,184,166,.14)}
+.dcal b{font-size:19px;line-height:1}
+.calh{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.calh b{flex:1;text-align:center;font-size:14.5px;font-weight:800}
+.calnav{flex:none;width:38px;height:38px;padding:0;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:17px;font-weight:800;line-height:1;cursor:pointer}
+.calw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.calw span{text-align:center;font-size:9.5px;font-weight:700;color:var(--mu);white-space:nowrap;overflow:hidden}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cald{position:relative;min-height:40px;border-radius:11px;border:1px solid transparent;background:transparent;color:var(--tx);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.cald.has{background:var(--bg);border-color:var(--bd);padding-bottom:11px}
+.cald.on{background:rgba(20,184,166,.18);border-color:rgba(20,184,166,.6);color:var(--pr)}
+.cald.td{box-shadow:inset 0 0 0 1.5px var(--pr2)}
+.cald i{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);min-width:13px;height:13px;border-radius:7px;background:var(--pr);color:#fff;font-size:9px;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.cald.empty{pointer-events:none;border:0;background:none}
 .tmore{display:none}
 @media(max-width:360px){.tcard .tchip{display:none}.tmore{display:inline}}
 .tbar{padding:9px 11px}
@@ -410,6 +427,19 @@ if(ch)save()}
 function dayIds(d){const D=daysObj();return Array.isArray(D[d])?D[d]:[]}
 function curDay(){const d=S.dday;return(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))?d:today()}
 function setDay(d){S.dday=d;save()}
+function stripDays(){const all=dayList(),keep=all.slice(0,7),cd=curDay();if(keep.indexOf(cd)<0)keep.push(cd);return keep}
+let cym='';
+function calShift(n){const p=cym.split('-').map(Number),d=new Date(p[0],p[1]-1+n,1);cym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function calSheet(){cym=curDay().slice(0,7);calRender()}
+function calRender(){
+const p=cym.split('-').map(Number),first=new Date(p[0],p[1]-1,1),title=first.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+const col=(first.getDay()+1)%7,nd=new Date(p[0],p[1],0).getDate(),cd=curDay(),td=today();
+let cells='';
+for(let i=0;i<col;i++)cells+='<span class="cald empty"></span>';
+for(let d=1;d<=nd;d++){const k=p[0]+'-'+String(p[1]).padStart(2,'0')+'-'+String(d).padStart(2,'0'),n=dayIds(k).length;
+cells+=`<button class="cald${n?' has':''}${k===cd?' on':''}${k===td?' td':''}" data-cald="${k}">${d}${n?`<i>${n}</i>`:''}</button>`}
+modal(`<div class="frmhd"><h2>كل الأيام</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="calh"><button class="calnav" data-calmv="-1" aria-label="الشهر السابق">›</button><b>${title}</b><button class="calnav" data-calmv="1" aria-label="الشهر الجاي">‹</button></div><div class="calw">${DAYS.map(d=>`<span>${d[1]}</span>`).join('')}</div><div class="calg">${cells}</div><div class="row" style="margin-top:12px"><button class="btn p" data-caltoday="1">روح لليوم</button></div></div>`,'frm');
+}
 function dayList(){const D=daysObj(),t=today(),st={};st[t]=1;Object.keys(D).forEach(k=>{if((D[k]||[]).length)st[k]=1});return Object.keys(st).sort().reverse()}
 function inToday(id){return dayIds(today()).indexOf(id)>=0}
 function addDay(d,id){const D=daysObj();if(!Array.isArray(D[d]))D[d]=[];if(D[d].indexOf(id)>=0)return false;D[d].push(id);save();return true}
@@ -485,7 +515,7 @@ $('phw').innerHTML=`<div class="phero tp"><div class="mesh"></div><svg class="ec
 const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
 docs.sort((x,y)=>off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
 const done=docs.filter(d=>{const l=(d.vis||[]).slice(-1)[0]||{};return l.d===dv&&l.v}).length;
-let h='<div class="dstrip">'+dayList().map(d=>{const n=dayIds(d).length,on=d===dv;return`<button class="dchip${on?' on':''}" data-dday="${d}"><b>${+String(d).slice(8)}</b><span>${DNL[wdOf(d)]}</span>${n?`<i>${n}</i>`:''}</button>`}).join('')+'</div>';
+let h='<div class="drow"><div class="dstrip">'+stripDays().map(d=>{const n=dayIds(d).length,on=d===dv;return`<button class="dchip${on?' on':''}" data-dday="${d}"><b>${+String(d).slice(8)}</b><span>${DNL[wdOf(d)]}</span>${n?`<i>${n}</i>`:''}</button>`}).join('')+'</div><button class="dcal" data-dcal="1" aria-label="كل الأيام" title="كل الأيام"><b>📅</b></button></div>';
 let bar='<div class="card tbar"><div class="row tba"><span class="phc">'+docs.length+' دكتور</span>'+'<button class="btn p sm" data-pickopen="1">➕ ضيف</button>'+(docs.length?'<button class="btn sm" data-tpdf="1">🖨 PDF</button><button class="btn d sm" data-tclear="1">🗑 مسح</button>':'')+(isT?'':'<button class="btn sm" data-dtoday="1">↩ اليوم</button>')+'</div></div>';h+=bar;
 h+=docs.length?docs.map((d,i)=>tcard(d,i,nm,wd,dv)).join(''):`<div class="emp"><i>📅</i>${isT?'القايمة فاضية<br>ضيف الدكاترة اللي هتزورهم النهارده':'مفيش زيارات مسجلة في اليوم ده'}</div>`;
 $('view').innerHTML=h;stag();
@@ -656,6 +686,10 @@ if(d.pick){const dv=curDay();if(addDay(dv,d.pick)){pickList();if(tab==='today')d
 if(d.addtoday){if(addToday(d.addtoday)){t.classList.add('on');t.innerHTML=IC.chk;toast('اتضاف لزيارات اليوم ✓')}else toast('موجود في زيارات اليوم');return}
 if(d.tgo)return go('today');
 if(d.dday){setDay(d.dday);drawToday();return}
+if(d.dcal)return calSheet();
+if(d.calmv!==undefined){calShift(+d.calmv);calRender();return}
+if(d.cald){setDay(d.cald);closeM();drawToday();toast('زيارات '+fmtD(d.cald));return}
+if(d.caltoday){setDay(today());closeM();drawToday();return}
 if(d.dtoday){setDay(today());drawToday();return}
 if(d.tdel){const pz=String(d.tdel).split('|'),dv=pz[1]||curDay(),D=daysObj();D[dv]=(D[dv]||[]).filter(x=>x!==pz[0]);save();draw();toast('اتشال من زيارات '+fmtD(dv));return}
 if(d.tclear){const dv=curDay();modal(`<h2>مسح زيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="mu">هتتشال ${dayIds(dv).length} دكتور من قايمة ${fmtD(dv)} بس. باقي الأيام وبيانات الدكاترة نفسها مش هتتأثر.</div><div class="row"><button class="btn d" data-tdoclear="${dv}">أيوه امسح</button><button class="btn" data-x="1">لأ</button></div>`);return}
