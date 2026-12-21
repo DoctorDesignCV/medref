@@ -344,7 +344,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const today=()=>new Date().toISOString().slice(0,10);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
 const VST={met:'اتقابل',absent:'غايب',closed:'قافل'};
 const DAYS=[[6,'السبت'],[0,'الأحد'],[1,'الاتنين'],[2,'التلات'],[3,'الأربع'],[4,'الخميس'],[5,'الجمعة']];
 const DNL={0:'الأحد',1:'الاتنين',2:'التلات',3:'الأربع',4:'الخميس',5:'الجمعة',6:'السبت'};
@@ -616,7 +617,7 @@ if(!(qn>0)||!pr){toast('اكتب المنتج والعدد');return}
 const s=stats(p);if($('lt').value==='sold'&&qn>s.l){toast('التصريف أكبر من المتبقي ('+s.l+')');return}
 p.log=p.log||[];p.log.push({id:uid(),type:$('lt').value,prod:pr,qty:qn,date:today()});save();ph(p.id);draw();toast('تمت الإضافة ✅');return}
 if(d.dl){const[pi,li]=d.dl.split('|'),p=S.pharmacies.find(x=>x.id===pi);p.log=p.log.filter(l=>l.id!==li);save();ph(pi);draw();return}
-if(d.visit){const o=S.doctors.find(x=>x.id===d.visit),n=new Date(Date.now()+14*864e5).toISOString().slice(0,10);modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm" data-vs="${o.id}|met">اتقابل</button><button class="va" data-vs="${o.id}|absent">غايب</button><button class="vc" data-vs="${o.id}|closed">قافل</button></div><label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات..."></textarea><label>الزيارة الجاية</label><input id="vx" type="date" value="${n}"><button class="btn" data-x="1" style="width:100%;justify-content:center">إلغاء</button>`);return}
+if(d.visit){const o=S.doctors.find(x=>x.id===d.visit),n=ymd(new Date(Date.now()+14*864e5));modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm" data-vs="${o.id}|met">اتقابل</button><button class="va" data-vs="${o.id}|absent">غايب</button><button class="vc" data-vs="${o.id}|closed">قافل</button></div><label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات..."></textarea><label>الزيارة الجاية</label><input id="vx" type="date" value="${n}"><button class="btn" data-x="1" style="width:100%;justify-content:center">إلغاء</button>`);return}
 if(d.vs){const pz=d.vs.split('|'),o=S.doctors.find(x=>x.id===pz[0]),st=pz[1];o.vis=o.vis||[];o.vis.push({d:today(),n:($('vn').value||'').trim(),v:st});o.last=today();o.next=$('vx').value;save();closeM();draw();boom();toast(st==='met'?'تم تسجيل زيارة ✅':st==='absent'?'تم تسجيل إنه كان غايب':'تم تسجيل إنه كان قافل');return}
 if(d.hist){const o=S.doctors.find(x=>x.id===d.hist);modal(`<h2>📜 ${E(o.name)}</h2>${(o.vis||[]).length?[...o.vis].reverse().map(v=>`<div class="card" style="padding:10px"><b>${E(v.d)}</b>${v.v?` <span class="vchip ${v.v}">${VST[v.v]}</span>`:''}<div class="pre">${E(v.n)||'—'}</div></div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1">إغلاق</button>`);return}
 if(d.gps){const i=document.querySelector('#fm [name=loc]');try{navigator.geolocation.getCurrentPosition(p=>{i.value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);toast('تم التقاط الموقع 📍')},()=>toast('الموقع غير متاح، الصق رابط الخريطة'),{enableHighAccuracy:true,timeout:10000})}catch(x){toast('الموقع غير متاح، الصق رابط الخريطة')}return}
