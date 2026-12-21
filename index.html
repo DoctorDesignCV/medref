@@ -228,6 +228,26 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .gsub span{opacity:.9}
 .gsub b{font-size:10.5px;font-weight:800;color:var(--pr);background:rgba(20,184,166,.14);border-radius:10px;padding:1px 7px}
 .fspec{flex:none;max-width:44%;font-size:11.5px;font-weight:600;color:var(--mu);opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ===== v6: visit status ===== */
+.vdot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;background:var(--mu);opacity:.45}
+.vdot.met{background:#10b981;opacity:1}
+.vdot.absent{background:#f59e0b;opacity:1}
+.vdot.closed{background:#e11d48;opacity:1}
+.vchip{display:inline-block;border-radius:20px;padding:2px 10px;font-size:11.5px;font-weight:700}
+.vchip.met{background:rgba(16,185,129,.15);color:#0f9d76}
+.vchip.absent{background:rgba(245,158,11,.18);color:#b45309}
+.vchip.closed{background:rgba(225,29,72,.14);color:var(--rd)}
+:root[data-theme=dark] .vchip.met{color:#34d399}
+:root[data-theme=dark] .vchip.absent{color:#f5b942}
+.vst3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 16px}
+.vst3 button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:14px;padding:15px 6px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.vst3 .vm{border-color:rgba(16,185,129,.5);color:#0f9d76;background:rgba(16,185,129,.10)}
+.vst3 .va{border-color:rgba(245,158,11,.5);color:#b45309;background:rgba(245,158,11,.10)}
+.vst3 .vc{border-color:rgba(225,29,72,.45);color:var(--rd);background:rgba(225,29,72,.09)}
+:root[data-theme=dark] .vst3 .vm{color:#34d399}
+:root[data-theme=dark] .vst3 .va{color:#f5b942}
+.vsum{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:12px 6px 0;font-size:12px;font-weight:600;color:var(--mu)}
+.vsum span{display:inline-flex;align-items:center;gap:6px}
 </style>
 </head>
 <body>
@@ -263,6 +283,7 @@ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>new Date().toISOString().slice(0,10);
+const VST={met:'اتقابل',absent:'غايب',closed:'قافل'};
 const IC={
 moon:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
 sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>',
@@ -275,7 +296,7 @@ const CFG={
 calls:{t:'الكول',ic:'📞',one:'كول',f:[['title','عنوان الكول','text'],['tag','التصنيف (دكتور / صيدلية / ...)','text'],['text','نص الكول','area']]},
 products:{t:'المنتجات',ic:'💊',one:'منتج',f:[['name','اسم المنتج','text'],['price','السعر','text'],['url','رابط المنتج في الموقع الأصلي','url'],['desc','الوصف والمميزات','area']]},
 pharmacies:{t:'الصيدليات',ic:'🏥',one:'صيدلية',f:[['name','اسم الصيدلية','text'],['area','المنطقة','sel'],['phone','التليفون','tel'],['loc','الموقع (رابط خرائط)','loc'],['due','المبلغ المستحق للتحصيل (ج.م)','num'],['notes','ملاحظات','area']]},
-doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','اسم الدكتور','text'],['area','المنطقة','sel'],['spec','التخصص','text'],['cls','تصنيف الدكتور (A / B / C)','cls'],['clinic','العيادة / العنوان','text'],['loc','الموقع (رابط خرائط)','loc'],['phone','التليفون','tel'],['last','آخر زيارة','date'],['next','الزيارة الجاية','date'],['notes','ملاحظات','area']]}
+doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','اسم الدكتور','text'],['area','المنطقة','sel'],['spec','التخصص','text'],['cls','تصنيف الدكتور (A / B / C)','cls'],['clinic','العيادة / العنوان','text'],['loc','الموقع (رابط خرائط)','loc'],['phone','التليفون','tel'],['last','آخر زيارة','date'],['vst','حالة آخر زيارة','vst'],['next','الزيارة الجاية','date'],['notes','ملاحظات','area']]}
 };
 /* ألوان كل منتج مأخوذة من صورة العلبة نفسها */
 const PAL={tatsho:['#d21f26','#7d0f14'],floreen:['#1b4bc4','#0c2563'],joblo:['#0f80d6','#083a6b'],mazenger:['#e8801f','#7a3d05'],omega:['#0aa6c4','#04465e'],folid:['#d62a25','#1b3f9e']};
@@ -348,19 +369,22 @@ if(tab==='pharmacies'){const s=stats(o);return`<div class="card ex${op}" style="
 <div class="bar"><div style="width:${s.g?Math.round(s.s/s.g*100):0}%"></div></div>
 ${o.notes?`<div class="mu" style="margin-top:8px">${E(o.notes)}</div>`:''}
 <div class="row" style="margin-top:10px"><button class="btn p" data-ph="${o.id}">📦 التصريف</button>${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`}
-return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh" data-oc="${o.id}"><span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}<span class="chip">${E(o.area)}</span>${IC.chev}</button><div class="exb">${o.cls?`<div class="row"><span class="chip w">${E(o.cls)}</span></div>`:''}<div class="mu">${E([o.spec,o.clinic].filter(Boolean).join(' · '))}</div><div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${o.notes?`<div class="pre">${E(o.notes)}</div>`:''}
+const lv=((o.vis||[]).slice(-1)[0]||{}).v||'';
+return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh" data-oc="${o.id}">${lv?`<span class="vdot ${lv}"></span>`:''}<span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}<span class="chip">${E(o.area)}</span>${IC.chev}</button><div class="exb">${(lv||o.cls)?`<div class="row">${lv?`<span class="vchip ${lv}">${VST[lv]}</span>`:''}${o.cls?`<span class="chip w">${E(o.cls)}</span>`:''}</div>`:''}<div class="mu">${E([o.spec,o.clinic].filter(Boolean).join(' · '))}</div><div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${o.notes?`<div class="pre">${E(o.notes)}</div>`:''}
 <div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-hist="${o.id}">📜 السجل</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`;
 }
 function home(a){
 const left=S.pharmacies.reduce((n,p)=>n+stats(p).l,0);
-const due$=S.pharmacies.reduce((n,p)=>n+(+p.due||0),0),mo=today().slice(0,7),vm=S.doctors.reduce((n,d)=>n+(d.vis||[]).filter(v=>v.d.startsWith(mo)).length,0),pc=Math.min(100,Math.round(vm/S.target*100));
+const due$=S.pharmacies.reduce((n,p)=>n+(+p.due||0),0),mo=today().slice(0,7);
+const mstat=d=>{const vs=(d.vis||[]).filter(v=>(v.d||'').startsWith(mo));return vs.length?(vs[vs.length-1].v||''):null};
+const sts=S.doctors.map(mstat),vm=sts.filter(x=>x==='met').length,nAbs=sts.filter(x=>x==='absent').length,nClo=sts.filter(x=>x==='closed').length,nUnk=sts.filter(x=>x==='').length,pc=Math.min(100,Math.round(vm/S.target*100));
 const due=S.doctors.filter(d=>d.next&&d.next<=today());
 const ph=S.pharmacies.filter(p=>stats(p).l>0).sort((a,b)=>stats(b).l-stats(a).l);
-$('view').innerHTML=banner()+`<div class="card tgt"><svg class="tg-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="4"/><circle id="rg" cx="18" cy="18" r="15.9" fill="none" stroke="var(--pr2)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="sp"><b class="tg-t">هدف الزيارات الشهري</b><div class="mu">${vm} من ${S.target} زيارة · ${pc}%</div></div><button class="btn" data-tg="1">تغيير</button></div><div class="stats">
+$('view').innerHTML=banner()+`<div class="card tgt"><svg class="tg-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="4"/><circle id="rg" cx="18" cy="18" r="15.9" fill="none" stroke="var(--pr2)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="sp"><b class="tg-t">هدف الزيارات الشهري</b><div class="mu">${vm} من ${S.target} زيارة · ${pc}%</div></div><button class="btn" data-tg="1">تغيير</button></div>${(nAbs+nClo+nUnk)?`<div class="vsum"><span><i class="vdot met"></i>${vm} اتقابل</span>${nAbs?`<span><i class="vdot absent"></i>${nAbs} غايب</span>`:''}${nClo?`<span><i class="vdot closed"></i>${nClo} قافل</span>`:''}${nUnk?`<span><i class="vdot"></i>${nUnk} غير محدد</span>`:''}</div>`:''}<div class="stats">
 <div class="st"><b data-n="${S.pharmacies.length}">0</b><span>صيدلية</span></div>
 <div class="st"><b data-n="${S.doctors.length}">0</b><span>دكتور</span></div>
 <div class="st"><b data-n="${left}">0</b><span>عبوة تحت التصريف</span></div>
-<div class="st"><b data-n="${S.products.length}">0</b><span>منتج</span></div><div class="st"><b data-n="${due$}">0</b><span>ج مستحق للتحصيل</span></div><div class="st"><b data-n="${vm}">0</b><span>زيارة هذا الشهر</span></div></div>
+<div class="st"><b data-n="${S.products.length}">0</b><span>منتج</span></div><div class="st"><b data-n="${due$}">0</b><span>ج مستحق للتحصيل</span></div><div class="st"><b data-n="${vm}">0</b><span>زيارة فعلية</span></div></div>
 <h2>⏰ زيارات دكاترة مستحقة</h2>${due.length?due.map(d=>`<div class="card"><div class="row"><h3 class="sp">${E(d.name)}</h3><span class="chip r">${E(d.next)}</span></div><div class="mu">${E(d.area)}</div></div>`).join(''):'<div class="mu" style="padding:0 6px">مفيش زيارات مستحقة ✅</div>'}
 <h2>📦 صيدليات محتاجة متابعة</h2>${ph.length?ph.slice(0,8).map(p=>`<div class="card"><div class="row"><h3 class="sp">${E(p.name)}</h3><span class="chip r">${stats(p).l} عبوة</span></div><div class="mu">${E(p.area)}</div></div>`).join(''):'<div class="mu" style="padding:0 6px">مفيش عبوات متبقية حاليًا</div>'}
 <h2>🗂️ نسخة احتياطية</h2><div class="card"><div class="mu">بياناتك محفوظة على جهازك فقط. خد نسخة احتياطية من وقت للتاني.</div><button class="btn p" data-bk="1">نسخ / استرجاع البيانات</button></div>`;
@@ -383,10 +407,11 @@ function pdetail(id){const p=S.products.find(x=>x.id===id);if(!p)return;const[c1
 modal(`<div class="pdh" style="--c1:${c1};--c2:${c2}">${p.img?`<img src="${E(p.img)}" alt="${E(p.name)}">`:''}</div><div class="pdb" style="--c1:${c1};--c2:${c2}"><h2>${E(p.name)}</h2>${p.price?`<span class="pdprice">${E(p.price)}</span>`:''}<div class="pre">${E(p.desc)}</div><div class="row">${p.url?`<a class="btn p" target="_blank" rel="noopener" href="${E(p.url)}">🌐 الموقع الأصلي</a>`:''}<button class="btn p" data-pde="${p.id}">تعديل</button><button class="btn" data-x="1">إغلاق</button></div></div>`,'pdm')}
 function form(kind,id){
 const c=CFG[kind],o=S[kind].find(x=>x.id===id)||{};
-const fs=c.f.map(f=>{const[k,l,t]=f,v=o[k]||'';let i;
+const fs=c.f.map(f=>{const[k,l,t]=f,v=t==='vst'?(((o.vis||[]).slice(-1)[0]||{}).v||''):(o[k]||'');let i;
 if(t==='area')i=`<textarea name="${k}">${E(v)}</textarea>`;
 else if(t==='sel')i=`<select name="${k}">${AREAS.map(a=>`<option ${a===(v||af)?'selected':''}>${a}</option>`).join('')}</select>`;
 else if(t==='cls')i=`<select name="${k}">${['','A','B','C'].map(a=>`<option ${a===v?'selected':''}>${a}</option>`).join('')}</select>`;
+else if(t==='vst')i=`<select name="${k}">${[['','غير محدد'],['met','اتقابل'],['absent','غايب'],['closed','قافل']].map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
 else if(t==='loc')i=`<input name="${k}" value="${E(v)}" placeholder="الصق رابط خرائط جوجل"><button type="button" class="btn" data-gps="1" style="margin:-4px 0 10px">📍 استخدم موقعي الحالي</button>`;
 else i=`<input name="${k}" type="${t==='num'?'number':t==='tel'?'tel':t==='date'?'date':t==='url'?'url':'text'}" value="${E(v)}">`;
 return`<label>${l}</label>${i}`}).join('');
@@ -397,7 +422,10 @@ const c=CFG[kind],fm=$('fm'),d={};
 c.f.forEach(f=>{d[f[0]]=(fm.elements[f[0]].value||'').trim()});
 const key=c.f[0][0];
 if(!d[key]){toast('اكتب '+c.f[0][1]+' الأول');return}
-if(id){Object.assign(S[kind].find(x=>x.id===id),d)}else{S[kind].unshift(Object.assign({id:uid(),log:[]},d))}
+const vst=d.vst;delete d.vst;let rec;
+if(id){rec=S[kind].find(x=>x.id===id);Object.assign(rec,d)}
+else{rec=Object.assign({id:uid()},kind==='doctors'?{vis:[]}:{log:[]},d);S[kind].unshift(rec)}
+if(kind==='doctors'&&vst!==undefined){rec.vis=rec.vis||[];if(rec.vis.length)rec.vis[rec.vis.length-1].v=vst;else if(vst&&rec.last)rec.vis.push({d:rec.last,n:'',v:vst})}
 save();closeM();draw();if(!id)boom();toast('تم الحفظ ✅');
 }
 function ph(id){
@@ -438,9 +466,9 @@ if(!(qn>0)||!pr){toast('اكتب المنتج والعدد');return}
 const s=stats(p);if($('lt').value==='sold'&&qn>s.l){toast('التصريف أكبر من المتبقي ('+s.l+')');return}
 p.log=p.log||[];p.log.push({id:uid(),type:$('lt').value,prod:pr,qty:qn,date:today()});save();ph(p.id);draw();toast('تمت الإضافة ✅');return}
 if(d.dl){const[pi,li]=d.dl.split('|'),p=S.pharmacies.find(x=>x.id===pi);p.log=p.log.filter(l=>l.id!==li);save();ph(pi);draw();return}
-if(d.visit){const o=S.doctors.find(x=>x.id===d.visit),n=new Date(Date.now()+14*864e5).toISOString().slice(0,10);modal(`<h2>✔ زيارة ${E(o.name)}</h2><label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات..."></textarea><label>الزيارة الجاية</label><input id="vx" type="date" value="${n}"><div class="row"><button class="btn p sp" data-vs="${o.id}">حفظ الزيارة</button><button class="btn" data-x="1">إلغاء</button></div>`);return}
-if(d.vs){const o=S.doctors.find(x=>x.id===d.vs);o.vis=o.vis||[];o.vis.push({d:today(),n:($('vn').value||'').trim()});o.last=today();o.next=$('vx').value;save();closeM();draw();boom();toast('تم تسجيل الزيارة 🎉');return}
-if(d.hist){const o=S.doctors.find(x=>x.id===d.hist);modal(`<h2>📜 ${E(o.name)}</h2>${(o.vis||[]).length?[...o.vis].reverse().map(v=>`<div class="card" style="padding:10px"><b>${E(v.d)}</b><div class="pre">${E(v.n)||'—'}</div></div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1">إغلاق</button>`);return}
+if(d.visit){const o=S.doctors.find(x=>x.id===d.visit),n=new Date(Date.now()+14*864e5).toISOString().slice(0,10);modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm" data-vs="${o.id}|met">اتقابل</button><button class="va" data-vs="${o.id}|absent">غايب</button><button class="vc" data-vs="${o.id}|closed">قافل</button></div><label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات..."></textarea><label>الزيارة الجاية</label><input id="vx" type="date" value="${n}"><button class="btn" data-x="1" style="width:100%;justify-content:center">إلغاء</button>`);return}
+if(d.vs){const pz=d.vs.split('|'),o=S.doctors.find(x=>x.id===pz[0]),st=pz[1];o.vis=o.vis||[];o.vis.push({d:today(),n:($('vn').value||'').trim(),v:st});o.last=today();o.next=$('vx').value;save();closeM();draw();boom();toast(st==='met'?'تم تسجيل زيارة ✅':st==='absent'?'تم تسجيل إنه كان غايب':'تم تسجيل إنه كان قافل');return}
+if(d.hist){const o=S.doctors.find(x=>x.id===d.hist);modal(`<h2>📜 ${E(o.name)}</h2>${(o.vis||[]).length?[...o.vis].reverse().map(v=>`<div class="card" style="padding:10px"><b>${E(v.d)}</b>${v.v?` <span class="vchip ${v.v}">${VST[v.v]}</span>`:''}<div class="pre">${E(v.n)||'—'}</div></div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1">إغلاق</button>`);return}
 if(d.gps){const i=document.querySelector('#fm [name=loc]');try{navigator.geolocation.getCurrentPosition(p=>{i.value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);toast('تم التقاط الموقع 📍')},()=>toast('الموقع غير متاح، الصق رابط الخريطة'),{enableHighAccuracy:true,timeout:10000})}catch(x){toast('الموقع غير متاح، الصق رابط الخريطة')}return}
 if(d.am)return am();
 if(d.aa){const v=($('na').value||'').trim();if(!v)return;if(AREAS.includes(v)){toast('المنطقة موجودة بالفعل');return}AREAS.push(v);save();am();draw();toast('تمت إضافة المنطقة ✅');return}
