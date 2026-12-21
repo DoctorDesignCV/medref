@@ -782,7 +782,7 @@ ${S.products.length?`<select id="lp">${opts}</select>`:'<input id="lp" placehold
 <div class="row" style="margin-top:12px"><button class="btn sp" data-x="1">إغلاق</button></div>`);
 }
 function bk(){
-modal(`<h2>🗂️ نسخة احتياطية</h2><div class="mu" style="font-size:11.5px;opacity:.75">الإصدار ${AVMETA}</div><div class="mu">انسخ النص ده واحفظه في مكان آمن (ملاحظات أو واتساب). للاسترجاع الصقه هنا واضغط استرجاع.</div><textarea id="bt" style="min-height:160px;direction:ltr">${E(JSON.stringify(S))}</textarea><div class="row"><button class="btn p" data-bc="1">📋 نسخ</button><button class="btn d" data-br="1">استرجاع من النص</button><button class="btn" data-x="1">إغلاق</button></div>`);
+modal(`<h2>🗂️ نسخة احتياطية</h2><div class="mu" style="font-size:11.5px;opacity:.75">الإصدار <bdi dir="ltr">${AVMETA}</bdi></div><div class="mu">انسخ النص ده واحفظه في مكان آمن (ملاحظات أو واتساب). للاسترجاع الصقه هنا واضغط استرجاع.</div><textarea id="bt" style="min-height:160px;direction:ltr">${E(JSON.stringify(S))}</textarea><div class="row"><button class="btn p" data-bc="1">📋 نسخ</button><button class="btn d" data-br="1">استرجاع من النص</button><button class="btn" data-x="1">إغلاق</button></div>`);
 }
 document.addEventListener('click',e=>{
 const t=e.target.closest('button,[data-close]');if(!t)return;const d=t.dataset;
