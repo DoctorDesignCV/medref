@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-21.2">
+<meta name="app-version" content="2026-12-21.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -525,14 +525,12 @@ dv=dv||curDay();
 const docs=tDocs().slice(),wd=wdOf(dv);
 const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
 docs.sort((x,y)=>off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
-let met=0,abs=0,clo=0,fbn=0;
+const phs=phToday(dv);
 const rows=docs.map((d,i)=>{
- const l=(d.vis||[]).slice(-1)[0]||{},st=l.d===dv?l.v:'';
- if(st==='met')met++;else if(st==='absent')abs++;else if(st==='closed')clo++;
- const ns=dayNotes(d,dv);fbn+=ns.length;
- const ap=apText(d.ap);
- return `<div class="pr"><div class="prh"><b>${i+1}. ${E(d.name)}</b><span>${E([d.spec,d.area].filter(Boolean).join(' · '))}</span></div><div class="prm">${ap?'ميعاد الزيارة: '+E(ap):'من غير ميعاد محدد'}${st?' · '+VST[st]:' · الحالة مش مسجلة'}</div>${ns.length?ns.map(v=>`<div class="prf">${E(v.n)}</div>`).join(''):'<div class="prf em">مفيش ملاحظات مسجلة</div>'}</div>`}).join('');
-return `<div class="prt-h"><div class="prt-t">تقرير زيارات اليوم</div><div class="prt-d">د أحمد التركي · ${fmtD(dv)}</div></div><div class="prt-s"><span>${docs.length} دكتور</span><span>${met} اتقابل</span>${abs?`<span>${abs} غايب</span>`:''}${clo?`<span>${clo} قافل</span>`:''}<span>${fbn} ملاحظة</span></div>${rows||'<div class="prf em">القايمة فاضية</div>'}`;
+ const ns=dayNotes(d,dv);
+ const addr=(d.clinic||'').trim()||(d.loc||'').trim();
+ return `<div class="pr"><div class="prh"><b>${i+1}. ${E(d.name)}</b>${d.spec?`<span>${E(d.spec)}</span>`:''}</div>${addr?`<div class="prm">${E(addr)}</div>`:''}${ns.length?ns.map(v=>`<div class="prf">${E(v.n)}</div>`).join(''):'<div class="prf em">مفيش ملاحظات مسجلة</div>'}</div>`}).join('');
+return `<div class="prt-h"><div class="prt-t">تقرير زيارات اليوم</div><div class="prt-d">د أحمد التركي · ${fmtD(dv)}</div></div><div class="prt-s"><span>${docs.length} دكتور</span>${phs.length?`<span>${phs.length} صيدلية</span>`:''}</div>${rows||'<div class="prf em">القايمة فاضية</div>'}`;
 }
 function phToday(dv){return S.pharmacies.filter(p=>(p.log||[]).some(l=>l.date===dv))}
 function oneLine(t){return String(t==null?'':t).replace(/\r/g,'').replace(/\n+/g,' — ').trim()}
@@ -541,21 +539,17 @@ dv=dv||curDay();
 const docs=tDocs().slice(),wd=wdOf(dv);
 const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
 docs.sort((x,y)=>off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
-const areas=[];let met=0,abs=0,clo=0,nn=0;
+const areas=[];
 const blocks=docs.map((d,i)=>{
- const l=(d.vis||[]).slice(-1)[0]||{},st=l.d===dv?l.v:'';
- if(st==='met')met++;else if(st==='absent')abs++;else if(st==='closed')clo++;
- const ns=dayNotes(d,dv);nn+=ns.length;
+ const ns=dayNotes(d,dv);
  if(d.area&&areas.indexOf(d.area)<0)areas.push(d.area);
  const b=[];
  b.push((i+1)+') '+(d.name||'دكتور من غير اسم'));
- b.push('التخصص: '+(d.spec||'غير محدد')+' · المنطقة: '+(d.area||'غير محدد'));
- b.push('الحالة: '+(st?VST[st]:'غير محدد'));
- b.push('الميعاد: '+(apText(d.ap)||'من غير ميعاد محدد'));
- if(d.clinic)b.push('العيادة/المكان: '+oneLine(d.clinic));
- if(d.cls)b.push('التصنيف: '+oneLine(d.cls));
+ if(d.spec)b.push('التخصص: '+oneLine(d.spec));
+ const addr=(d.clinic||'').trim()||(d.loc||'').trim();
+ if(addr)b.push('العنوان: '+oneLine(addr));
  if(ns.length){b.push('الملاحظات:');ns.forEach(v=>{String(v.n||'').replace(/\r/g,'').split('\n').forEach((ln,j)=>{ln=ln.trim();if(ln)b.push((j?'   ':'   • ')+ln)})})}
- if(String(d.notes||'').trim())b.push('ملاحظة عن الدكتور / الخطوة الجاية: '+oneLine(d.notes));
+ else b.push('الملاحظات: مفيش ملاحظات مسجلة');
  return b.join('\n');
 });
 const phs=phToday(dv).map(p=>{
@@ -569,7 +563,7 @@ const h=[];
 h.push('تقرير زيارات — '+fmtD(dv)+' ('+dv+')');
 h.push('د أحمد التركي');
 if(areas.length)h.push('المناطق: '+areas.join('، '));
-h.push('الملخص: '+docs.length+' دكتور · '+met+' اتقابل'+(abs?' · '+abs+' غايب':'')+(clo?' · '+clo+' قافل':'')+' · '+nn+' ملاحظة');
+h.push('الملخص: '+docs.length+' دكتور'+(phs.length?' · '+phs.length+' صيدلية':''));
 h.push('');
 h.push(docs.length?blocks.join('\n\n'):'مفيش دكاترة مسجلين في اليوم ده');
 if(phs.length){h.push('');h.push('الصيدليات:');h.push(phs.join('\n'))}
@@ -590,7 +584,7 @@ try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — ال
 catch(e){}
 showDayText(txt,title);
 }
-const AVMETA='2026-12-21.2';
+const AVMETA='2026-12-21.3';
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
@@ -631,23 +625,20 @@ start();
 const docs=tDocs().slice(),wd=wdOf(dv);
 const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
 docs.sort((x1,y1)=>off(x1)-off(y1)||apStart(x1.ap)-apStart(y1.ap)||String(x1.name||'').localeCompare(String(y1.name||''),'ar'));
-let met=0,abs=0,clo=0,notes=0;
+const phs=phToday(dv);
 text('تقرير زيارات اليوم',44,'800','#111',2);
 text('د أحمد التركي · '+fmtD(dv),22,'600','#555',8);
-const rows=docs.map(d=>{const l=(d.vis||[]).slice(-1)[0]||{},st=l.d===dv?l.v:'';
- if(st==='met')met++;else if(st==='absent')abs++;else if(st==='closed')clo++;
- const ns=dayNotes(d,dv);notes+=ns.length;
- return {d,st,ns,ap:apText(d.ap)}});
-text(docs.length+' دكتور · '+met+' اتقابل'+(abs?' · '+abs+' غايب':'')+(clo?' · '+clo+' قافل':'')+' · '+notes+' ملاحظة',20,'700','#333',6);
+const rows=docs.map(d=>({d,ns:dayNotes(d,dv)}));
+text(docs.length+' دكتور'+(phs.length?' · '+phs.length+' صيدلية':''),20,'700','#333',6);
 need(14);cx.fillStyle='#111';cx.fillRect(M,y,W-M*2,2);y+=20;
 rows.forEach((r,i)=>{
- const head=(i+1)+'. '+r.d.name;
- text(head,26,'800','#111',1);
- const meta=[r.d.spec,r.d.area].filter(Boolean).join(' · ');
- text((meta?meta+' — ':'')+(r.ap?'ميعاد: '+r.ap:'من غير ميعاد')+(r.st?' — '+VST[r.st]:' — الحالة مش مسجلة'),18,'600','#666',3);
- if(r.ns.length)r.ns.forEach(v=>text('• '+v.n,20,'400','#222',2));
+ text((i+1)+'. '+r.d.name,26,'800','#111',1);
+ if(r.d.spec)text(oneLine(r.d.spec),19,'600','#555',2);
+ const addr=(r.d.clinic||'').trim()||(r.d.loc||'').trim();
+ if(addr)text(oneLine(addr),18,'400','#777',3);
+ if(r.ns.length)r.ns.forEach(v=>{const ln=String(v.n||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);ln.forEach((x,j)=>text((j?'':'• ')+x,20,'400','#222',j?1:2))});
  else text('مفيش ملاحظات مسجلة',18,'400','#999',2);
- y+=8;
+ y+=10;
 });
 pages.push(cv);
 return pages;
