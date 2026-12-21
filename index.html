@@ -213,6 +213,21 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .frmf .btn{flex:1;min-width:0}
 .frmf .btn.p{flex:1.5}
 body.kb .md.frm{max-height:calc(100dvh - 6px)}
+/* ===== v5: sheet width guard + doctor grouping ===== */
+.ov{overflow:hidden}
+.md{min-width:0}
+.md.frm form,.frmb{min-width:0;max-width:100%}
+.frmb input,.frmb select,.frmb textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;min-height:46px;line-height:1.35;text-align:start;background:var(--inp);color:var(--tx)}
+.frmhd h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frmf .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp{display:flex;align-items:center;gap:10px;margin:16px 4px 8px;font-size:13px;font-weight:800;color:var(--mu)}
+.grp:after{content:"";flex:1;height:1px;background:var(--bd)}
+.grp:first-child{margin-top:4px}
+.gsub{display:flex;align-items:center;gap:8px;margin:10px 4px 7px;font-size:12px;font-weight:700;color:var(--mu)}
+.gsub span{opacity:.9}
+.gsub b{font-size:10.5px;font-weight:800;color:var(--pr);background:rgba(20,184,166,.14);border-radius:10px;padding:1px 7px}
+.fspec{flex:none;max-width:44%;font-size:11.5px;font-weight:600;color:var(--mu);opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -304,8 +319,26 @@ function match(o){const s=q.trim().toLowerCase();if(af&&o.area!==af)return false
 function list(an){
 const a=S[tab].filter(match),c=CFG[tab],pc=$('phc');$('list').className=an?'':'na';if(pc)pc.textContent=a.length+' '+c.one;
 if(!a.length){$('list').innerHTML=`<div class="emp"><i>${c.ic}</i>مفيش ${c.t} هنا لسه<br>اضغط + عشان تضيف ${c.one}</div>`;return}
+if(tab==='doctors'){$('list').innerHTML=docGroups(a);return}
 $('list').innerHTML=a.map((o,i)=>card(o,i)).join('');
 }
+function docGroups(a){
+const byArea=new Map();
+a.forEach(o=>{const k=(o.area||'').trim()||'غير محدد';if(!byArea.has(k))byArea.set(k,[]);byArea.get(k).push(o)});
+const areas=[...byArea.keys()].sort((x,y)=>{const ix=AREAS.indexOf(x),iy=AREAS.indexOf(y);return(ix<0?99:ix)-(iy<0?99:iy)});
+let n=0,out='';
+areas.forEach(ak=>{
+ if(!af)out+=`<div class="grp">${E(ak)}</div>`;
+ const g=new Map();
+ byArea.get(ak).forEach(o=>{const k=(o.spec||'').trim();if(!g.has(k))g.set(k,[]);g.get(k).push(o)});
+ const specs=[...g.keys()].sort((x,y)=>{if(!x)return 1;if(!y)return -1;return x.localeCompare(y,'ar')});
+ specs.forEach(sk=>{
+  const rows=g.get(sk);
+  out+=`<div class="gsub"><span>${sk?E(sk):'غير محدد'}</span><b>${rows.length}</b></div>`;
+  out+=rows.map(o=>card(o,n++)).join('');
+ });
+});
+return out}
 function card(o,i){
 const d=(Math.min(i,8)*.04).toFixed(2),op=OP.has(tab+':'+o.id)?' open':'';
 if(tab==='calls')return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh" data-oc="${o.id}"><span class="t">${E(o.title)}</span>${o.tag?`<span class="chip">${E(o.tag)}</span>`:''}${IC.chev}</button><div class="exb"><div class="pre">${E(o.text)}</div><div class="row"><button class="btn p" data-copy="${o.id}">📋 نسخ</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`;
@@ -315,7 +348,7 @@ if(tab==='pharmacies'){const s=stats(o);return`<div class="card ex${op}" style="
 <div class="bar"><div style="width:${s.g?Math.round(s.s/s.g*100):0}%"></div></div>
 ${o.notes?`<div class="mu" style="margin-top:8px">${E(o.notes)}</div>`:''}
 <div class="row" style="margin-top:10px"><button class="btn p" data-ph="${o.id}">📦 التصريف</button>${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`}
-return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh" data-oc="${o.id}"><span class="t">${E(o.name)}</span><span class="chip">${E(o.area)}</span>${IC.chev}</button><div class="exb">${o.cls?`<div class="row"><span class="chip w">${E(o.cls)}</span></div>`:''}<div class="mu">${E([o.spec,o.clinic].filter(Boolean).join(' · '))}</div><div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${o.notes?`<div class="pre">${E(o.notes)}</div>`:''}
+return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh" data-oc="${o.id}"><span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}<span class="chip">${E(o.area)}</span>${IC.chev}</button><div class="exb">${o.cls?`<div class="row"><span class="chip w">${E(o.cls)}</span></div>`:''}<div class="mu">${E([o.spec,o.clinic].filter(Boolean).join(' · '))}</div><div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${o.notes?`<div class="pre">${E(o.notes)}</div>`:''}
 <div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-hist="${o.id}">📜 السجل</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`;
 }
 function home(a){
