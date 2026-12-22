@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.9">
+<meta name="app-version" content="2026-12-22.10">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -48,6 +48,7 @@ h2{font-size:16px;margin:20px 4px 8px;font-weight:800}
 .card h3{margin:0;font-size:16px;font-weight:800}.mu{color:var(--mu);font-size:13px;margin:4px 0}
 .pre{white-space:pre-wrap;font-size:14px;line-height:1.85;margin:8px 0}
 .chip{display:inline-block;background:rgba(20,184,166,.15);color:var(--pr);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+.chip.areac{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.w{background:rgba(245,158,11,.18);color:#b45309}.chip.r{background:rgba(225,29,72,.14);color:var(--rd)}
 :root[data-theme=dark] .chip.w{color:#f5b942}
 .btn{border:0;border-radius:12px;padding:9px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--tx);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:transform .15s}
@@ -230,7 +231,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .gsub{display:flex;align-items:center;gap:8px;margin:10px 4px 7px;font-size:12px;font-weight:700;color:var(--mu)}
 .gsub span{opacity:.9}
 .gsub b{font-size:10.5px;font-weight:800;color:var(--pr);background:rgba(20,184,166,.14);border-radius:10px;padding:1px 7px}
-.fspec{flex:none;max-width:44%;font-size:11.5px;font-weight:600;color:var(--mu);opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fspec{flex:none;max-width:40%;font-size:11.5px;font-weight:700;color:var(--pr);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ===== v6: visit status ===== */
 .vdot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;background:var(--mu);opacity:.45}
 .vdot.met{background:#10b981;opacity:1}
@@ -260,7 +261,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 :root[data-theme=dark] .warn{color:#f5b942}
 .drow{display:flex;align-items:center;gap:0;min-width:0}
 .drow .exh{flex:1;min-width:0}
-@media(max-width:360px){.drow .exh .chip{display:none}.tadd{width:36px;height:36px;margin-inline-end:6px}}
+@media(max-width:379px){.tadd{width:36px;height:36px;margin-inline-end:6px}.drow .exh{flex-wrap:wrap;row-gap:1px}.drow .exh .t{flex:1 1 100%;order:2}.drow .exh .vdot{order:1}.drow .exh .fspec{order:3;max-width:none;font-size:11px}.drow .exh .chip.areac{order:4;max-width:none;font-size:10.5px;padding:2px 8px}.drow .exh .chev{order:5;margin-inline-start:auto}}
 .tadd{flex:none;width:40px;height:40px;padding:0;margin-inline-end:8px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:var(--mu);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,background .2s,color .2s,border-color .2s}
 .tadd:active{transform:scale(.9)}
 .tadd svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -698,7 +699,7 @@ try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — ال
 catch(e){}
 showDayText(txt,title);
 }
-const AVMETA='2026-12-22.9';
+const AVMETA='2026-12-22.10';
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
@@ -1031,7 +1032,7 @@ if(tab==='pharmacies'){const s=stats(o);return`<div class="card ex${op}" style="
 ${o.notes?`<div class="mu" style="margin-top:8px">${E(o.notes)}</div>`:''}
 <div class="row" style="margin-top:10px"><button class="btn p" data-ph="${o.id}">📦 التصريف</button>${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`}
 const lv=((o.vis||[]).slice(-1)[0]||{}).v||'',apt=apText(o.ap),inT=inToday(o.id),fbl=(o.vis||[]).filter(v=>(v.n||'').trim()).slice(-1)[0];
-return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}">${lv?`<span class="vdot ${lv}"></span>`:''}<span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${af?`<span class="chip">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div>${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${(lv||o.cls)?`<div class="row">${lv?`<span class="vchip ${lv}">${VST[lv]}</span>`:''}${o.cls?`<span class="chip w">${E(o.cls)}</span>`:''}</div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}<div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${noteLine(o)}
+return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}">${lv?`<span class="vdot ${lv}"></span>`:''}<span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${o.area?`<span class="chip areac">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div>${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${(lv||o.cls)?`<div class="row">${lv?`<span class="vchip ${lv}">${VST[lv]}</span>`:''}${o.cls?`<span class="chip w">${E(o.cls)}</span>`:''}</div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}<div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${noteLine(o)}
 <div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-edit="${o.id}">تعديل</button><button class="btn" data-nadd="${o.id}">📝 أضف ملاحظة</button></div></div></div>`;
 }
 function home(a){
@@ -1273,7 +1274,17 @@ kbApply();
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.f,nav button,.fab,.exh');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span'),z=Math.max(r.width,r.height)*2;s.className='rip';s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650);if(b.matches('nav button,.fab'))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}});
 let tx=0,ty=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if($('mw').innerHTML||e.target.closest('.chips,input,textarea,.md'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)<80||Math.abs(dy)>50)return;const i=TABS.findIndex(x=>x[0]===tab),n=i+(dx>0?1:-1);if(n>=0&&n<TABS.length)go(TABS[n][0])},{passive:true});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){
+let __swHad=!!navigator.serviceWorker.controller,__swRl=false;
+try{if(sessionStorage.getItem('medref_sw_rl')==='1')__swRl=true}catch(e){}
+const swReload=()=>{if(!__swHad||__swRl)return;__swRl=true;try{sessionStorage.setItem('medref_sw_rl','1');setTimeout(()=>{try{sessionStorage.removeItem('medref_sw_rl')}catch(e){}},20000)}catch(e){}location.reload()};
+navigator.serviceWorker.addEventListener('controllerchange',swReload);
+navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='sw-activated')swReload()});
+const swUpd=()=>{try{navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update().catch(()=>{})}).catch(()=>{})}catch(e){}};
+window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>setTimeout(swUpd,600)).catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')swUpd()});
+addEventListener('pageshow',()=>swUpd());
+}
 </script>
 </body>
 </html>
