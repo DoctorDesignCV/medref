@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.7">
+<meta name="app-version" content="2026-12-22.8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -433,6 +433,18 @@ body.kb nav{-webkit-backdrop-filter:none;backdrop-filter:none}
 body.kb header .mesh{animation-play-state:paused}
 .fbl.nbtn{display:block;width:100%;text-align:start;border:0;background:transparent;padding:0;font:inherit;cursor:pointer;color:var(--mu)}
 .nd{font-size:11.5px;color:var(--mu);font-weight:700}
+.ntsbtn{display:block;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--bd);background:rgba(20,184,166,.06);border-radius:14px;padding:10px 12px;margin:9px 0 4px}
+.ntsbtn .nt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.75;white-space:pre-wrap}
+.ntsbtn .nt.empty{color:var(--mu)}
+.ntsbtn .nd{display:block;margin:0 0 3px}
+.ntsbtn .nt+.nd{margin:5px 0 0}
+.tqgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.tqgrid .tq{flex-direction:column;align-items:stretch;gap:5px;padding:12px;margin:0;position:relative;min-height:104px}
+.tqgrid .tq .tqi{font-size:19px;line-height:1}
+.tqgrid .tq b{font-size:14px;line-height:1.35;display:block}
+.tqgrid .tq .mu{font-size:11.5px;line-height:1.55;margin-top:2px}
+.tqgrid .tq .chev{display:none}
+.tqgrid .tqn{position:absolute;top:9px;left:9px;min-width:22px;height:22px;border-radius:11px;font-size:11.5px;padding:0 6px}
 .frmb .card .row .btn.sm{width:auto;flex:none;min-height:34px;padding:6px 12px;font-size:12px}
 .frmb .card .row{flex-wrap:nowrap}
 .nrow .pre{margin:2px 0 0;font-size:13.5px;line-height:1.75}
@@ -615,6 +627,11 @@ function fmtNote(t,ts,multi){if(!t)return'';const p=String(t).split('-');if(p.le
 let s=new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
 if(multi&&ts)s+=' · '+new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
 return s}
+function noteBlock(o){
+const L=nlog(o).slice().sort((a,b)=>nkey(b).localeCompare(nkey(a)));
+if(!L.length)return `<button class="ntsbtn" data-notes="${o.id}"><span class="nt empty">📝 مفيش ملاحظات — اضغط تضيف</span></button>`;
+const n=L[0],more=L.length>1?`<span class="nd">و${L.length-1} ملاحظات قبل كده · اضغط تشوفها كلها</span>`:'';
+return `<button class="ntsbtn" data-notes="${o.id}">${n.t?`<span class="nd">${E(fmtNote(n.t))}</span>`:''}<span class="nt">${E(n.n)}</span>${more}</button>`}
 function noteLine(o){const L=nlog(o),nt=L.slice().sort((a,b)=>nkey(b).localeCompare(nkey(a)))[0];
 return `<button class="fbl nbtn" data-notes="${o.id}">📝 ${nt?E(nt.n)+(nt.t?' · '+E(fmtNote(nt.t)):''):'مفيش ملاحظات — اضغط تضيف'}</button>`}
 function todayReport(dv){
@@ -681,7 +698,7 @@ try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — ال
 catch(e){}
 showDayText(txt,title);
 }
-const AVMETA='2026-12-22.7';
+const AVMETA='2026-12-22.8';
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
@@ -1013,8 +1030,8 @@ if(tab==='pharmacies'){const s=stats(o);return`<div class="card ex${op}" style="
 <div class="bar"><div style="width:${s.g?Math.round(s.s/s.g*100):0}%"></div></div>
 ${o.notes?`<div class="mu" style="margin-top:8px">${E(o.notes)}</div>`:''}
 <div class="row" style="margin-top:10px"><button class="btn p" data-ph="${o.id}">📦 التصريف</button>${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`}
-const lv=((o.vis||[]).slice(-1)[0]||{}).v||'',apt=apText(o.ap),inT=inToday(o.id),fbl=(o.vis||[]).filter(v=>(v.n||'').trim()).slice(-1)[0];
-return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}">${lv?`<span class="vdot ${lv}"></span>`:''}<span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${af?`<span class="chip">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div>${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${(lv||o.cls)?`<div class="row">${lv?`<span class="vchip ${lv}">${VST[lv]}</span>`:''}${o.cls?`<span class="chip w">${E(o.cls)}</span>`:''}</div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}<div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${noteLine(o)}
+const apt=apText(o.ap);
+return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}"><span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${af?`<span class="chip">${E(o.area)}</span>`:''}${IC.chev}</button></div>${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${o.cls?`<div class="row"><span class="chip w">${E(o.cls)}</span></div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}${noteBlock(o)}
 <div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`;
 }
 function home(a){
@@ -1025,7 +1042,7 @@ const sts=S.doctors.map(mstat),vm=sts.filter(x=>x==='met').length,nAbs=sts.filte
 const due=S.doctors.filter(d=>d.next&&d.next<=today());
 const ph=S.pharmacies.filter(p=>stats(p).l>0).sort((a,b)=>stats(b).l-stats(a).l);
 const tdl=dayIds(today()).map(id=>S.doctors.find(x=>x.id===id)).filter(Boolean),tfirst=tdl.map(d=>apStart(d.ap)).filter(x=>x!==9999).sort((a,b)=>a-b)[0];
-$('view').innerHTML=banner()+`<button class="card tq" data-tplan="1"><span class="tqi">🗓️</span><span class="sp"><b>خطة الأسبوع</b><div class="mu">${(()=>{const ws=wkStart(today()),dd=wkDays(ws).filter(x=>{const p=pGet(x);return p&&(p.a||(p.d||[]).length)});return dd.length?('مخططة '+dd.length+' أيام من 6'):'لسه فاضية — خطط أسبوعك من هنا'})()}</div></span>${IC.go}</button>`+`<button class="card tq" data-tgo="1"><span class="tqi">📅</span><span class="sp"><b>زيارات اليوم</b><div class="mu">${tdl.length?tdl.length+' دكتور'+(tfirst!=null?' · أول ميعاد '+hmm(tfirst):''):'القايمة فاضية، اضغط تضيف دكاترة'}</div></span>${tdl.length?`<span class="tqn">${tdl.length}</span>`:''}${IC.go}</button><div class="card tgt"><svg class="tg-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="4"/><circle id="rg" cx="18" cy="18" r="15.9" fill="none" stroke="var(--pr2)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="sp"><b class="tg-t">هدف الزيارات الشهري</b><div class="mu">${vm} من ${S.target} زيارة · ${pc}%</div></div><button class="btn" data-tg="1">تغيير</button></div>${(nAbs+nClo+nUnk)?`<div class="vsum"><span><i class="vdot met"></i>${vm} اتقابل</span>${nAbs?`<span><i class="vdot absent"></i>${nAbs} غايب</span>`:''}${nClo?`<span><i class="vdot closed"></i>${nClo} قافل</span>`:''}${nUnk?`<span><i class="vdot"></i>${nUnk} غير محدد</span>`:''}</div>`:''}<div class="stats">
+$('view').innerHTML=banner()+`<div class="tqgrid"><button class="card tq" data-tplan="1"><span class="tqi">🗓️</span><span class="sp"><b>خطة الأسبوع</b><div class="mu">${(()=>{const ws=wkStart(today()),dd=wkDays(ws).filter(x=>{const p=pGet(x);return p&&(p.a||(p.d||[]).length)});return dd.length?('مخططة '+dd.length+' أيام من 6'):'لسه فاضية — خطط أسبوعك من هنا'})()}</div></span>${IC.go}</button>`+`<button class="card tq" data-tgo="1"><span class="tqi">📅</span><span class="sp"><b>زيارات اليوم</b><div class="mu">${tdl.length?tdl.length+' دكتور'+(tfirst!=null?' · أول ميعاد '+hmm(tfirst):''):'القايمة فاضية، اضغط تضيف دكاترة'}</div></span>${tdl.length?`<span class="tqn">${tdl.length}</span>`:''}${IC.go}</button></div><div class="card tgt"><svg class="tg-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="4"/><circle id="rg" cx="18" cy="18" r="15.9" fill="none" stroke="var(--pr2)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="sp"><b class="tg-t">هدف الزيارات الشهري</b><div class="mu">${vm} من ${S.target} زيارة · ${pc}%</div></div><button class="btn" data-tg="1">تغيير</button></div>${(nAbs+nClo+nUnk)?`<div class="vsum"><span><i class="vdot met"></i>${vm} اتقابل</span>${nAbs?`<span><i class="vdot absent"></i>${nAbs} غايب</span>`:''}${nClo?`<span><i class="vdot closed"></i>${nClo} قافل</span>`:''}${nUnk?`<span><i class="vdot"></i>${nUnk} غير محدد</span>`:''}</div>`:''}<div class="stats">
 <div class="st"><b data-n="${S.pharmacies.length}">0</b><span>صيدلية</span></div>
 <div class="st"><b data-n="${S.doctors.length}">0</b><span>دكتور</span></div>
 <div class="st"><b data-n="${left}">0</b><span>عبوة تحت التصريف</span></div>
