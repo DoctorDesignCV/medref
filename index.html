@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.24">
+<meta name="app-version" content="2026-12-22.25">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -1308,11 +1308,14 @@ if(d.ned){const[a,b]=d.ned.split('|');return noteEd(a,b)}
 if(d.nsave){const[a,b]=d.nsave.split('|'),o=S.doctors.find(x=>x.id===a),v=(($('nn')||{}).value||'').trim();
 if(!o)return;if(!v){toast('اكتب الملاحظة الأول');return}
 const L=nlog(o);
-if(b){const n=L.find(x=>x.id===b);if(n)n.n=v}
+if(b){const n=L.find(x=>x.id===b);if(n){const old=String(n.n||'').trim();n.n=v;
+ if(old&&old!==v){const mt=(o.vis||[]).filter(x=>String(x.d||'')===String(n.t||'')&&String(x.n||'').trim()===old);if(mt.length)mt[mt.length-1].n=v}}}
 else L.push({id:uid(),t:today(),ts:Date.now(),n:v});
 save();draw();docNotes(a);toast(b?'الملاحظة اتعدلت ✓':'الملاحظة اتضافت ✓');return}
 if(d.ndel){const[a,b]=d.ndel.split('|');modal(`<h2>تأكيد الحذف</h2><div class="mu">الملاحظة هتتشال نهائيًا.</div><div class="row"><button class="btn d" data-ndely="${a}|${b}">أيوه احذف</button><button class="btn" data-x="1">لأ</button></div>`);return}
-if(d.ndely){const[a,b]=d.ndely.split('|'),o=S.doctors.find(x=>x.id===a);if(o){o.nlog=(o.nlog||[]).filter(x=>x.id!==b);save()}draw();docNotes(a);toast('الملاحظة اتشالت');return}
+if(d.ndely){const[a,b]=d.ndely.split('|'),o=S.doctors.find(x=>x.id===a);if(o){const n=(o.nlog||[]).find(x=>x.id===b);
+ if(n){const t=String(n.n||'').trim();(o.vis||[]).forEach(x=>{if(String(x.d||'')===String(n.t||'')&&String(x.n||'').trim()===t)x.n=''})}
+ o.nlog=(o.nlog||[]).filter(x=>x.id!==b);save()}draw();docNotes(a);toast('الملاحظة اتشالت');return}
 if(d.visit){openVisit(d.visit);return}
 if(d.pvisit){const[id,dv2]=String(d.pvisit).split('|');addDay(dv2,id);save();drawToday();openVisit(id,dv2);return}
 if(d.pdel){const[id,dv2]=String(d.pdel).split('|'),pp=pGet(dv2);if(pp){pp.d=(pp.d||[]).filter(x=>x!==id);pTidy(dv2);save()}drawToday();toast('اتشال من الخطة');return}
