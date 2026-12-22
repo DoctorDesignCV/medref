@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.30">
+<meta name="app-version" content="2026-12-22.31">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -550,7 +550,7 @@ nav::after{content:'';position:absolute;left:0;right:0;top:100%;height:calc(80px
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-22.30';
+const APP_V='2026-12-22.31';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1208,7 +1208,7 @@ $('view').innerHTML=banner()+`<div class="tqgrid"><button class="card tq" data-t
 <div class="st"><b data-n="${S.products.length}">0</b><span>منتج</span></div><div class="st"><b data-n="${due$}">0</b><span>ج مستحق للتحصيل</span></div><div class="st"><b data-n="${vm}">0</b><span>زيارة فعلية</span></div></div>
 <h2>⏰ زيارات دكاترة مستحقة</h2>${due.length?due.map(d=>`<div class="card"><div class="row"><h3 class="sp">${E(d.name)}</h3><span class="chip r">${E(d.next)}</span></div><div class="mu">${E(d.area)}</div></div>`).join(''):'<div class="mu" style="padding:0 6px">مفيش زيارات مستحقة ✅</div>'}
 <h2>📦 صيدليات محتاجة متابعة</h2>${ph.length?ph.slice(0,8).map(p=>`<div class="card"><div class="row"><h3 class="sp">${E(p.name)}</h3><span class="chip r">${stats(p).l} عبوة</span></div><div class="mu">${E(p.area)}</div></div>`).join(''):'<div class="mu" style="padding:0 6px">مفيش عبوات متبقية حاليًا</div>'}
-<h2>🗂️ نسخة احتياطية</h2><div class="card"><div class="mu">بياناتك محفوظة على جهازك فقط. خد نسخة احتياطية من وقت للتاني.</div><button class="btn p" data-bk="1">نسخ / استرجاع البيانات</button></div><div class="verstamp">الإصدار ${APP_V}</div>`;
+<h2>🗂️ نسخة احتياطية</h2><div class="card"><div class="mu">بياناتك محفوظة على جهازك فقط. خد نسخة احتياطية من وقت للتاني.</div><button class="btn p" data-bk="1">نسخ / استرجاع البيانات</button></div><div class="verstamp">الإصدار <span dir="ltr">${APP_V}</span></div>`;
 const rg=$('rg');if(rg){if(a&&!RM)setTimeout(()=>{rg.style.strokeDasharray=pc+' 100'},350);else{rg.style.transition='none';rg.style.strokeDasharray=pc+' 100'}}
 countUp(a&&__drew>0);stag();__drew=1;
 }
