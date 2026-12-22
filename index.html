@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.26">
+<meta name="app-version" content="2026-12-22.27">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -493,6 +493,11 @@ nav{position:fixed;z-index:30;left:0;right:0;top:auto;bottom:0;max-width:760px;m
 nav .ind{top:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));border-radius:20px}
 body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 body.kb nav{transform:none;opacity:0;pointer-events:none;visibility:hidden}
+/* ===== v55: the doctors card never lets its last line hug the bottom edge ===== */
+.card.ex .exb{padding:0 14px 16px}
+.card.ex:not(.open) .fap{margin-bottom:14px}
+.card.ex:not(.open):not(:has(.fap)) .drow{padding-bottom:6px}
+@media(max-width:359px){.card.ex .fap{align-items:flex-start}.card.ex .fap svg{margin-top:2px}.card.ex .fap span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4}}
 </style>
 </head>
 <body>
