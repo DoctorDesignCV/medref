@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.48">
+<meta name="app-version" content="2026-12-23.49">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.48';
+const APP_V='2026-12-23.49';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1924,11 +1924,17 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
      hide-on-scroll transform keeps working */
   if(nav){
     nav.classList.add('m-in');
+    var dockDone=false;
+    function dockOut(){if(dockDone)return;dockDone=true;nav.classList.remove('m-in')}
     nav.addEventListener('animationend',function h(e){
       if(e.animationName!=='v48dock')return;
-      nav.classList.remove('m-in');
       nav.removeEventListener('animationend',h);
+      dockOut();
     });
+    /* belt and braces: if animationend never fires (iOS pauses animations in some
+       states) the dock would stay parked 20px low and lose its hide-on-scroll
+       transform, so drop the class on a timer regardless */
+    setTimeout(dockOut,900);
   }
 
   /* ---------- 3. scroll reveal: the page fills in as you move through it --- */
