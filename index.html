@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.44">
+<meta name="app-version" content="2026-12-22.45">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-22.44';
+const APP_V='2026-12-22.45';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1745,7 +1745,6 @@ if(document.body.dataset.tab==='home')setTimeout(arm,0);
 html body{position:fixed;left:0;right:0;top:0;bottom:auto;height:100vh;height:100dvh}
 html body.kb{top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
 html body nav#nav{bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 12px))}
-html[data-mode=app] body{height:100vh;top:0;bottom:auto}
 html[data-mode=app] body nav#nav{bottom:max(2px,calc(env(safe-area-inset-bottom,0px) - 26px))}
 html[data-mode=app] #scr{padding-bottom:84px!important}
 </style>
@@ -1765,7 +1764,6 @@ d.setAttribute('data-mode',M);
 if(!v||!b)return;
 function fit(){
   if(b.classList.contains('kb'))return;
-  if(M==='app'){if(b.style.height)b.style.height='';return}
   var h=Math.round(v.height+v.offsetTop);
   if(h>0&&Math.abs((parseFloat(b.style.height)||0)-h)>1)b.style.height=h+'px';
 }
@@ -1774,6 +1772,23 @@ addEventListener('resize',fit);addEventListener('pageshow',fit);
 addEventListener('orientationchange',function(){setTimeout(fit,300)});
 document.addEventListener('focusout',function(){setTimeout(fit,140)});
 [0,150,500,1200].forEach(function(ms){setTimeout(fit,ms)});
+})();
+</script>
+<style id="v45-diag">
+html[data-mode=app] body{background:#3b0d0d!important}
+#dbg{position:fixed;left:0;right:0;bottom:6px;z-index:99999;background:#22d3ee;color:#000;font:700 10px/1.4 ui-monospace,Menlo,monospace;direction:ltr;text-align:center;padding:2px 2px;letter-spacing:-.2px}
+#dbgline{position:fixed;left:0;right:0;bottom:0;height:6px;background:#22c55e;z-index:99998;pointer-events:none}
+</style>
+<script>
+(function(){
+function paint(){
+ var v=window.visualViewport,d=document.documentElement,el=document.getElementById('dbg');
+ if(!el){el=document.createElement('div');el.id='dbg';document.body.appendChild(el);
+  var l=document.createElement('div');l.id='dbgline';document.body.appendChild(l);}
+ el.textContent='ih '+innerHeight+' | vv '+(v?Math.round(v.height):'-')+' | vt '+(v?Math.round(v.offsetTop):'-')+
+  ' | dch '+d.clientHeight+' | scr '+screen.height+' | mode '+d.getAttribute('data-mode');
+}
+setInterval(paint,600);paint();
 })();
 </script>
 </body>
