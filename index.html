@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.20">
+<meta name="app-version" content="2026-12-22.21">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -1222,7 +1222,7 @@ L.forEach(n=>{if(used[n.id])return;const txt=String(n.n||'').trim();if(!txt)retu
 rows.sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts);
 const cnt={};rows.forEach(r=>{if(r.d)cnt[r.d]=(cnt[r.d]||0)+1});
 const body=rows.map(r=>`<div class="card nrow" style="padding:10px;margin-bottom:8px"><div class="row"><span class="nd">${r.d?E(fmtNote(r.d,r.ts,cnt[r.d]>1)):'بدون تاريخ'}</span>${r.st?`<span class="vchip ${r.st}">${VST[r.st]}</span>`:''}<span class="sp"></span>${r.nid?`<button class="btn sm" data-ned="${o.id}|${r.nid}">تعديل</button><button class="btn sm d" data-ndel="${o.id}|${r.nid}">✕</button>`:''}</div>${r.txt?`<div class="pre" style="margin:4px 0 0">${E(r.txt)}</div>`:''}</div>`).join('');
-modal(`<div class="frmhd"><h2>📝 ${E(o.name)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="mu" style="margin:0 0 10px">زيارات ${E(o.name)} وملاحظاته — كلها بتاريخها</div><button class="btn p" data-nadd="${o.id}" style="width:100%;margin-bottom:12px">➕ أضف ملاحظة</button>${body||'<div class="mu" style="padding:6px 2px 14px">مفيش زيارات أو ملاحظات لسه</div>'}</div><div class="frmf"><button class="btn" data-x="1">إغلاق</button></div>`,'frm')}
+modal(`<div class="frmhd"><h2>📝 ${E(o.name)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="mu" style="margin:0 0 10px">الزيارات والملاحظات — كلها بتاريخها</div><button class="btn p" data-nadd="${o.id}" style="width:100%;margin-bottom:12px">➕ أضف ملاحظة</button>${body||'<div class="mu" style="padding:6px 2px 14px">مفيش زيارات أو ملاحظات لسه</div>'}</div><div class="frmf"><button class="btn" data-x="1">إغلاق</button></div>`,'frm')}
 function noteEd(id,nid){const o=S.doctors.find(x=>x.id===id);if(!o)return;
 const n=nid?nlog(o).find(x=>x.id===nid):null;
 modal(`<div class="frmhd"><h2>${nid?'تعديل ملاحظة':'ملاحظة جديدة'}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><form id="nf" onsubmit="return false"><div class="frmb"><div class="mu" style="margin:0 0 10px">${E(o.name)}</div><label>الملاحظة</label><textarea id="nn" style="min-height:130px" placeholder="اكتب الملاحظة...">${E(n?n.n:'')}</textarea>${n?(n.t?`<div class="mu">تاريخها: ${E(fmtNote(n.t,n.ts,false))}</div>`:'<div class="mu">الملاحظة دي بدون تاريخ</div>'):'<div class="mu">التاريخ هيتسجل لوحده</div>'}</div><div class="frmf"><button type="button" class="btn p" data-nsave="${id}|${nid||''}">حفظ</button><button type="button" class="btn" data-x="1">إلغاء</button></div></form>`,'frm');
