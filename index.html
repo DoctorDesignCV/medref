@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.27">
+<meta name="app-version" content="2026-12-22.28">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -498,6 +498,24 @@ body.kb nav{transform:none;opacity:0;pointer-events:none;visibility:hidden}
 .card.ex:not(.open) .fap{margin-bottom:14px}
 .card.ex:not(.open):not(:has(.fap)) .drow{padding-bottom:6px}
 @media(max-width:359px){.card.ex .fap{align-items:flex-start}.card.ex .fap svg{margin-top:2px}.card.ex .fap span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4}}
+/* ===== v56: one vertical rhythm inside every card (no two text rows touching) ===== */
+.card.ex .fap{line-height:1.45}
+.card.ex.open .fap{margin-bottom:10px}
+.card.ex .exb>*+*{margin-top:10px}
+.card.ex .exb>.row:last-child{margin-top:12px}
+.card.ex .exb>.mu{line-height:1.5}
+.card.ex .exb>.pre{line-height:1.9;margin-bottom:2px}
+.card.ex .exb>.bar{margin:9px 0 4px}
+.tcard>.row+.mu{margin-top:7px}
+.tcard .tsub{line-height:1.6}
+.tcard .fbl{margin-top:8px}
+.tcard .vrow{margin:10px 0 0}
+.tcard>.row:last-child{margin-top:12px!important}
+.card>.row+.mu{margin-top:7px}
+.card>.mu+.btn{margin-top:10px}
+/* the visits + plan pages use the very same fixed bar, pinned explicitly */
+body[data-tab=today] nav,body[data-tab=plan] nav{position:fixed;left:0;right:0;bottom:0;margin:0 auto;transform:none;transition:none}
+body[data-tab=today],body[data-tab=plan]{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
