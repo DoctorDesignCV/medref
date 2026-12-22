@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.6">
+<meta name="app-version" content="2026-12-22.7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -147,7 +147,7 @@ body[data-tab=home] .view:not(.noa)>*{animation:rise .6s cubic-bezier(.22,1,.36,
 .view.noa,.view.noa>*,.view.noa .card,.view.noa .st,#list.na .card{animation:none!important}
 .view.out{animation:vout .14s ease-in forwards!important;pointer-events:none}
 .view.out[data-dir=n]{--ox:24px}.view.out[data-dir=p]{--ox:-24px}
-#list>.card{content-visibility:auto;contain-intrinsic-size:auto 64px}
+#list>.card{content-visibility:auto;contain-intrinsic-size:auto 64px;animation:none!important}
 
 /* bottom nav (phone-first floating bar) */
 nav{position:fixed;z-index:20;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:540px;margin:0 auto;display:flex;padding:6px;border-radius:26px;background:var(--card);background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--bd);box-shadow:0 14px 34px rgba(0,0,0,.30);transition:transform .3s,opacity .25s}
@@ -681,7 +681,7 @@ try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — ال
 catch(e){}
 showDayText(txt,title);
 }
-const AVMETA='2026-12-22.6';
+const AVMETA='2026-12-22.7';
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
