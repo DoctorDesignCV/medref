@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.36">
+<meta name="app-version" content="2026-12-22.37">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-22.36';
+const APP_V='2026-12-22.37';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1568,6 +1568,30 @@ window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{up
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')swUpd()});
 addEventListener('pageshow',()=>swUpd());
 }
+</script>
+
+<style>
+/* v37: floating dock over the content, hides on scroll down, returns on scroll up */
+#scr{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+html body nav#nav{position:absolute;left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 20px));max-width:none;margin:0;padding:6px;border-radius:26px;border:1px solid var(--bd);border-bottom:1px solid var(--bd);box-shadow:0 10px 30px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.3);transform:translateX(-50%);transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .22s ease;will-change:transform}
+html body nav#nav.dock-hide{transform:translateX(-50%) translateY(calc(100% + 28px));opacity:0;pointer-events:none}
+html body nav#nav::after{display:none}
+</style>
+<script>
+(function(){
+var s=document.getElementById('scr'),n=document.getElementById('nav');
+if(!s||!n)return;
+var last=s.scrollTop||0,acc=0,queued=false;
+function apply(){
+  queued=false;
+  var y=s.scrollTop||0,d=y-last;last=y;
+  if(y<50){n.classList.remove('dock-hide');acc=0;return}
+  if((d>0&&acc>0)||(d<0&&acc<0))acc+=d;else acc=d;
+  if(acc>20){n.classList.add('dock-hide');acc=0}
+  else if(acc<-14){n.classList.remove('dock-hide');acc=0}
+}
+s.addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(apply)}},{passive:true});
+})();
 </script>
 </body>
 </html>
