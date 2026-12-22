@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.29">
+<meta name="app-version" content="2026-12-22.30">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -526,6 +526,8 @@ html{overflow-x:clip}
 /* the bar paints its own colour into the safe-area band: even if the box ever lands above the
    home indicator, the strip below reads as part of the bar instead of a black gap */
 nav::after{content:'';position:absolute;left:0;right:0;top:100%;height:calc(80px + env(safe-area-inset-bottom,0px));background:var(--card);pointer-events:none}
+/* ===== v58: a quiet build stamp at the very bottom of الرئيسية ===== */
+.verstamp{text-align:center;color:var(--mu);font-size:11.5px;font-weight:600;letter-spacing:.2px;line-height:1.6;margin:20px 0 2px;opacity:.8}
 </style>
 </head>
 <body>
@@ -548,6 +550,7 @@ nav::after{content:'';position:absolute;left:0;right:0;top:100%;height:calc(80px
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
+const APP_V='2026-12-22.30';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1205,7 +1208,7 @@ $('view').innerHTML=banner()+`<div class="tqgrid"><button class="card tq" data-t
 <div class="st"><b data-n="${S.products.length}">0</b><span>منتج</span></div><div class="st"><b data-n="${due$}">0</b><span>ج مستحق للتحصيل</span></div><div class="st"><b data-n="${vm}">0</b><span>زيارة فعلية</span></div></div>
 <h2>⏰ زيارات دكاترة مستحقة</h2>${due.length?due.map(d=>`<div class="card"><div class="row"><h3 class="sp">${E(d.name)}</h3><span class="chip r">${E(d.next)}</span></div><div class="mu">${E(d.area)}</div></div>`).join(''):'<div class="mu" style="padding:0 6px">مفيش زيارات مستحقة ✅</div>'}
 <h2>📦 صيدليات محتاجة متابعة</h2>${ph.length?ph.slice(0,8).map(p=>`<div class="card"><div class="row"><h3 class="sp">${E(p.name)}</h3><span class="chip r">${stats(p).l} عبوة</span></div><div class="mu">${E(p.area)}</div></div>`).join(''):'<div class="mu" style="padding:0 6px">مفيش عبوات متبقية حاليًا</div>'}
-<h2>🗂️ نسخة احتياطية</h2><div class="card"><div class="mu">بياناتك محفوظة على جهازك فقط. خد نسخة احتياطية من وقت للتاني.</div><button class="btn p" data-bk="1">نسخ / استرجاع البيانات</button></div>`;
+<h2>🗂️ نسخة احتياطية</h2><div class="card"><div class="mu">بياناتك محفوظة على جهازك فقط. خد نسخة احتياطية من وقت للتاني.</div><button class="btn p" data-bk="1">نسخ / استرجاع البيانات</button></div><div class="verstamp">الإصدار ${APP_V}</div>`;
 const rg=$('rg');if(rg){if(a&&!RM)setTimeout(()=>{rg.style.strokeDasharray=pc+' 100'},350);else{rg.style.transition='none';rg.style.strokeDasharray=pc+' 100'}}
 countUp(a&&__drew>0);stag();__drew=1;
 }
@@ -1463,7 +1466,7 @@ let tx=0,ty=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX
 document.addEventListener('touchend',e=>{if($('mw').innerHTML||e.target.closest('.chips,input,textarea,.md'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)<80||Math.abs(dy)>50)return;const i=TABS.findIndex(x=>x[0]===tab),n=i+(dx>0?1:-1);if(n>=0&&n<TABS.length)go(TABS[n][0])},{passive:true});
 /* iOS resumes an installed app instead of reloading it, so a stale cached build can stay on screen
    for days. Ask for the deployed version and reload once if this page is not it. */
-const __AV=(document.querySelector('meta[name="app-version"]')||{}).content||'';
+const __AV=(document.querySelector('meta[name="app-version"]')||{}).content||APP_V||'';
 const __fresh=()=>{if(!__AV)return;fetch('version.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===__AV)return;
   try{if(sessionStorage.getItem('medref_fr_'+j.v))return;sessionStorage.setItem('medref_fr_'+j.v,'1')}catch(e){}
