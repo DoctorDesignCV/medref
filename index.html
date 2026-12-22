@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.33">
+<meta name="app-version" content="2026-12-22.34">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -535,12 +535,14 @@ nav::after{content:'';position:absolute;left:0;right:0;top:100%;height:calc(80px
 
 /* ===== v33: app shell + floating dock nav ===== */
 html{height:100%;overflow:hidden;background:var(--bg)}
-html body{position:fixed;left:0;right:0;top:var(--at,0px);height:var(--ah,100vh);height:var(--ah,100dvh);margin:0;padding:0!important;display:flex;flex-direction:column;overflow:hidden}
+html body{position:fixed;left:0;right:0;top:0;bottom:0;margin:0;padding:0!important;display:flex;flex-direction:column;overflow:hidden}
 #scr{flex:1 1 auto;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:none;padding-bottom:20px}
 #scr::-webkit-scrollbar{display:none}
 #scr{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
 body.mo #scr{overflow:hidden}
-html body nav#nav{position:relative;inset:auto;flex:none;z-index:5;align-self:center;width:min(520px,calc(100% - 24px));max-width:none;margin:4px 0 calc(8px + env(safe-area-inset-bottom,0px));padding:6px;gap:2px;display:flex;align-items:center;border-radius:26px;border:1px solid var(--bd);background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 26px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.12);transform:none;opacity:1;visibility:visible;transition:none}
+/* only while the keyboard is up does the shell follow the visual viewport */
+html body.kb{top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
+html body nav#nav{position:relative;inset:auto;flex:none;z-index:5;align-self:center;width:min(520px,calc(100% - 24px));max-width:none;margin:4px 0 max(8px,calc(env(safe-area-inset-bottom,0px) - 16px));padding:6px;gap:2px;display:flex;align-items:center;border-radius:26px;border:1px solid var(--bd);background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 26px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.12);transform:none;opacity:1;visibility:visible;transition:none}
 html body nav#nav::after{display:none}
 html body nav#nav .ind{display:none}
 html body nav#nav button{flex:1 1 0;min-width:0;height:50px;padding:0 4px;flex-direction:row;justify-content:center;align-items:center;gap:0;border-radius:20px;font-size:12.5px;font-weight:800;background:transparent;box-shadow:none;transition:flex-grow .42s cubic-bezier(.34,1.2,.5,1),background .3s,color .25s;-webkit-tap-highlight-color:transparent}
@@ -597,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-22.33';
+const APP_V='2026-12-22.34';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
