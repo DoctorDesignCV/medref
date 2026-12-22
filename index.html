@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.19">
+<meta name="app-version" content="2026-12-22.20">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -83,6 +83,11 @@ textarea{min-height:96px;resize:vertical}label{font-size:13px;color:var(--mu);di
 .exh .chev{width:18px;height:18px;flex:none;color:var(--mu);stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .ex.open .exh .chev{transform:rotate(180deg)}
 .exb{display:none;padding:0 14px 14px}
+.ex .fap{margin:-5px 14px 6px}
+.ex .exb>.mu{margin:2px 0}
+.ex .exb>.row{margin:0}
+.ex .exb>.row:last-child{margin-top:8px;gap:6px}
+.ex .exb>.row .btn{min-height:32px;padding:6px 10px;font-size:12px;border-radius:10px;gap:4px}
 .ex.open .exb{display:block;animation:in .25s ease both}
 .exh.col{flex-direction:column;align-items:center;gap:3px;padding:13px 14px 9px;text-align:center}
 .exh.col .t{flex:none}
@@ -1139,8 +1144,8 @@ if(tab==='pharmacies'){const s=stats(o);return`<div class="card ex${op}" style="
 ${o.notes?`<div class="mu" style="margin-top:8px">${E(o.notes)}</div>`:''}
 <div class="row" style="margin-top:10px"><button class="btn p" data-ph="${o.id}">📦 التصريف</button>${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`}
 const lv=((o.vis||[]).slice(-1)[0]||{}).v||'',apt=apText(o.ap),inT=inToday(o.id),fbl=(o.vis||[]).filter(v=>(v.n||'').trim()).slice(-1)[0];
-return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}">${lv?`<span class="vdot ${lv}"></span>`:''}<span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${o.area?`<span class="chip areac">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div>${o.geo?`<a class="geol" href="${geoHref(o)}" target="_blank" rel="noopener">📍 المكان المحفوظ<span class="sp2">افتح في الخرائط ›</span></a>`:''}${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${(lv||o.cls)?`<div class="row">${lv?`<span class="vchip ${lv}">${VST[lv]}</span>`:''}${o.cls?`<span class="chip w">${E(o.cls)}</span>`:''}</div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}<div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${noteLine(o)}
-<div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-share="${o.id}" aria-label="ابعت الزيارة للجروب" title="ابعت الزيارة للجروب">📤</button><button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-edit="${o.id}">تعديل</button><button class="btn" data-nadd="${o.id}">📝 أضف ملاحظة</button></div></div></div>`;
+return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}">${lv?`<span class="vdot ${lv}"></span>`:''}<span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${o.area?`<span class="chip areac">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div>${o.geo?`<a class="geol" href="${geoHref(o)}" target="_blank" rel="noopener">📍 المكان المحفوظ<span class="sp2">افتح في الخرائط ›</span></a>`:''}${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${(lv||o.cls)?`<div class="row">${lv?`<span class="vchip ${lv}">${VST[lv]}</span>`:''}${o.cls?`<span class="chip w">${E(o.cls)}</span>`:''}</div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}<div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>
+<div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-share="${o.id}" aria-label="ابعت الزيارة للجروب" title="ابعت الزيارة للجروب">📤</button><button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-edit="${o.id}">تعديل</button><button class="btn" data-notes="${o.id}">📝 الملاحظات</button></div></div></div>`;
 }
 function home(a){
 const left=S.pharmacies.reduce((n,p)=>n+stats(p).l,0);
@@ -1207,10 +1212,17 @@ if(vst!==undefined){rec.vis=rec.vis||[];if(rec.vis.length)rec.vis[rec.vis.length
 save();closeM();draw();if(!id)boom();toast('تم الحفظ ✅');
 }
 function docNotes(id){const o=S.doctors.find(x=>x.id===id);if(!o)return;
-const L=nlog(o).slice().sort((a,b)=>nkey(b).localeCompare(nkey(a)));
-const cnt={};L.forEach(n=>{if(n.t)cnt[n.t]=(cnt[n.t]||0)+1});
-const rows=L.map(n=>`<div class="card nrow" style="padding:10px;margin-bottom:8px"><div class="row"><span class="nd">${n.t?E(fmtNote(n.t,n.ts,cnt[n.t]>1)):'بدون تاريخ'}</span><span class="sp"></span><button class="btn sm" data-ned="${o.id}|${n.id}">تعديل</button><button class="btn sm d" data-ndel="${o.id}|${n.id}">✕</button></div><div class="pre" style="margin:4px 0 0">${E(n.n)}</div></div>`).join('');
-modal(`<div class="frmhd"><h2>📝 ملاحظات ${E(o.name)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><button class="btn p" data-nadd="${o.id}" style="width:100%;margin-bottom:12px">➕ أضف ملاحظة</button>${rows||'<div class="mu" style="padding:6px 2px 14px">مفيش ملاحظات لسه</div>'}</div><div class="frmf"><button class="btn" data-x="1">إغلاق</button></div>`,'frm')}
+const L=nlog(o).slice(),used={},rows=[];
+(o.vis||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).forEach(v=>{
+ const txt=String(v.n||'').trim();let m=null;
+ if(txt)m=L.find(n=>!used[n.id]&&String(n.n||'').trim()===txt&&String(n.t||'')===String(v.d||''));
+ if(m)used[m.id]=1;
+ rows.push({d:String(v.d||''),ts:m?(+m.ts||0):0,txt:txt,nid:m?m.id:null,st:v.v||''})});
+L.forEach(n=>{if(used[n.id])return;const txt=String(n.n||'').trim();if(!txt)return;rows.push({d:String(n.t||''),ts:+n.ts||0,txt:txt,nid:n.id,st:''})});
+rows.sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts);
+const cnt={};rows.forEach(r=>{if(r.d)cnt[r.d]=(cnt[r.d]||0)+1});
+const body=rows.map(r=>`<div class="card nrow" style="padding:10px;margin-bottom:8px"><div class="row"><span class="nd">${r.d?E(fmtNote(r.d,r.ts,cnt[r.d]>1)):'بدون تاريخ'}</span>${r.st?`<span class="vchip ${r.st}">${VST[r.st]}</span>`:''}<span class="sp"></span>${r.nid?`<button class="btn sm" data-ned="${o.id}|${r.nid}">تعديل</button><button class="btn sm d" data-ndel="${o.id}|${r.nid}">✕</button>`:''}</div>${r.txt?`<div class="pre" style="margin:4px 0 0">${E(r.txt)}</div>`:''}</div>`).join('');
+modal(`<div class="frmhd"><h2>📝 ${E(o.name)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="mu" style="margin:0 0 10px">زيارات ${E(o.name)} وملاحظاته — كلها بتاريخها</div><button class="btn p" data-nadd="${o.id}" style="width:100%;margin-bottom:12px">➕ أضف ملاحظة</button>${body||'<div class="mu" style="padding:6px 2px 14px">مفيش زيارات أو ملاحظات لسه</div>'}</div><div class="frmf"><button class="btn" data-x="1">إغلاق</button></div>`,'frm')}
 function noteEd(id,nid){const o=S.doctors.find(x=>x.id===id);if(!o)return;
 const n=nid?nlog(o).find(x=>x.id===nid):null;
 modal(`<div class="frmhd"><h2>${nid?'تعديل ملاحظة':'ملاحظة جديدة'}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><form id="nf" onsubmit="return false"><div class="frmb"><div class="mu" style="margin:0 0 10px">${E(o.name)}</div><label>الملاحظة</label><textarea id="nn" style="min-height:130px" placeholder="اكتب الملاحظة...">${E(n?n.n:'')}</textarea>${n?(n.t?`<div class="mu">تاريخها: ${E(fmtNote(n.t,n.ts,false))}</div>`:'<div class="mu">الملاحظة دي بدون تاريخ</div>'):'<div class="mu">التاريخ هيتسجل لوحده</div>'}</div><div class="frmf"><button type="button" class="btn p" data-nsave="${id}|${nid||''}">حفظ</button><button type="button" class="btn" data-x="1">إلغاء</button></div></form>`,'frm');
