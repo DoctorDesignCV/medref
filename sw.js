@@ -1,4 +1,4 @@
-const V='2026-12-22.10',C='medref-v43';
+const V='2026-12-22.11',C='medref-v44';
 const F=['./','index.html','data.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','img/tatsho.webp','img/floreen.webp','img/joblo.webp','img/mazenger.webp','img/omega.webp','img/folid.webp'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(C);
