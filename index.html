@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.49">
+<meta name="app-version" content="2026-12-23.50">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.49';
+const APP_V='2026-12-23.50';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2054,6 +2054,160 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
       e.stopPropagation();e.preventDefault();
     },true);
   }
+})();
+</script>
+<style id="v50-search">
+/* ===== v50: البحث رجع أيقونة =====
+   الحقل اللي كان واخد صف كامل تحت الهيدر اتشال من الصفحة، وبقى مكانه زرار صغير
+   في آخر صف العدد (على الشمال)، فالصفحة كسبت الصف ده.
+   الضغط عليه بيفتح كارت بحث فوق عند النوتش، مش من تحت، عشان الكيبورد ما يغطيهوش.
+   مفيش أي سطر من كود التطبيق اتعدل: نفس الـ input القديم لسه في الصفحة، مخفي،
+   والكارت بيكتب فيه ويبعتله نفس الـ input event، فالفلترة ماشية على نفس الهاندلر. */
+#q{display:none!important}
+.ph .pht{gap:10px}
+.sbtn{flex:none;width:36px;height:36px;padding:0;margin:0;border:1px solid var(--bd);border-radius:12px;
+  background:var(--card);color:var(--mu);display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 1px 2px rgba(13,148,136,.07)}
+.sbtn svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sbtn.on{color:var(--pr);background:rgba(20,184,166,.13);border-color:rgba(20,184,166,.34)}
+
+/* الكارت: طبقة واحدة فوق عند النوتش، والكيبورد تحت ما بيلمسهاش */
+#mw .ov.schov{align-items:flex-start;background:rgba(0,0,0,.36)}
+#mw .ov.schov .md.sch{
+  width:calc(100% - 20px);max-width:440px;
+  margin:calc(env(safe-area-inset-top,0px) + 10px) 10px 0;
+  padding:12px;border:1px solid var(--bd);border-radius:20px;
+  box-shadow:0 18px 46px rgba(0,0,0,.5);overflow:hidden}
+#mw .ov.schov .md.sch::before{display:none}
+.schh{display:flex;align-items:center;gap:8px;padding:0 3px 10px}
+.schh b{font-size:14.5px;font-weight:800;color:var(--tx)}
+.schh i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--pr);opacity:0}
+.schh i.show{opacity:1}
+.schh i.z{color:var(--mu)}
+.schx{width:30px;height:30px;flex:none;border-radius:10px;border:1px solid var(--bd);background:var(--bg);
+  color:var(--mu);font:inherit;font-size:13px;font-weight:700;display:grid;place-items:center;cursor:pointer}
+.schf{display:flex;align-items:center;gap:9px;height:46px;padding:0 12px;border-radius:14px;
+  background:var(--inp);border:1px solid var(--bd)}
+.schf>svg{width:18px;height:18px;flex:none;stroke:var(--mu);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.schf input{flex:1;min-width:0;width:auto;height:44px;margin:0;padding:0;border:0;background:none;
+  font-size:16px;color:var(--tx);outline:none;box-shadow:none}
+.schf input::placeholder{color:var(--mu);opacity:.75}
+.schf input::-webkit-search-cancel-button,.schf input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.schc{display:none;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:50%;
+  background:var(--bd);color:var(--mu);place-items:center;cursor:pointer}
+.schc svg{width:11px;height:11px;display:block;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round}
+.schf.has .schc{display:grid}
+
+@media (prefers-reduced-motion: no-preference){
+.sbtn{transition:transform var(--m-2) var(--m-spring),background var(--m-2) linear,color var(--m-2) linear,border-color var(--m-2) linear}
+.sbtn:active{transform:scale(.92)}
+.schf{transition:border-color var(--m-2) linear,box-shadow var(--m-2) linear}
+.schf:focus-within{border-color:var(--pr2);box-shadow:0 0 0 3px rgba(20,184,166,.13)}
+.schh i{transition:opacity var(--m-2) linear}
+/* حركة واحدة بس: الكارت بينزل ويقف. المحتوى اللي جواه مش بيرقص وراه */
+#mw .ov.schov .md{animation:v50pop var(--m-3) var(--m-out) both}
+#mw .ov.schov .md>*{animation:none}
+#mw .ov.bye.schov .md{animation:v50out 150ms var(--m-in) both}
+@keyframes v50pop{from{opacity:0;transform:translate3d(0,-10px,0) scale(.985)}to{opacity:1;transform:none}}
+@keyframes v50out{to{opacity:0;transform:translate3d(0,-8px,0) scale(.99)}}
+}
+/* مع تقليل الحركة: الكارت يظهر ويختفي على طول، بدون أي انزلاق */
+@media (prefers-reduced-motion: reduce){
+#mw .ov.schov .md,#mw .ov.bye.schov .md{animation:none!important}
+}
+</style>
+<script>
+/* v50: النص التاني للبحث. زي كل طبقة قبله: بيقرا الماركب ويضيف حواليه، وما بيلمسش
+   أي سطر من كود التطبيق. الزرار بيتزرع في صف العدد، والكارت بيكتب في نفس الـ input
+   المخفي (#q) عشان الفلترة تفضل هي هي بالحرف. */
+(function(){
+  var view=document.getElementById('view');
+  if(!view)return;
+  var MAG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.5"/><path d="M20 20l-4.4-4.4"/></svg>';
+  var XSV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var btn=null,ct=0;
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function qEl(){return document.getElementById('q')}
+
+  function syncBtn(){
+    if(!btn)return;
+    var e=qEl();
+    btn.classList.toggle('on',!!(e&&String(e.value||'').trim()));
+  }
+
+  /* الزرار بيتحط في صف العدد كآخر عنصر (يعني أقصى الشمال في RTL)، وبيتعاد بناؤه مع كل صفحة */
+  function ensure(){
+    var pht=view.querySelector('.ph .pht');
+    if(!pht){btn=null;return}
+    var b=pht.querySelector('.sbtn');
+    if(!b){
+      b=document.createElement('button');
+      b.type='button';b.className='sbtn';
+      b.setAttribute('aria-label','بحث');b.title='بحث';
+      b.innerHTML=MAG;
+      pht.appendChild(b);
+    }
+    btn=b;syncBtn();
+  }
+  if('MutationObserver' in window)new MutationObserver(ensure).observe(view,{childList:true});
+  ensure();
+
+  /* التوصيل: بنكتب في #q وبنبعتله input، فالكود بتاعه هو اللي بيفلتر */
+  function drive(v){
+    var e=qEl();
+    if(e){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}
+    else{try{q=v;list(0)}catch(x){}}
+    var f=document.getElementById('schf');
+    if(f)f.classList.toggle('has',!!String(v||''));
+    syncBtn();
+    clearTimeout(ct);ct=setTimeout(count,150);
+  }
+  /* العدد في الكارت بيتقري من نفس البِل اللي التطبيق بيحدّثه، مش من حساب تاني */
+  function count(){
+    var out=document.getElementById('qcnt');
+    if(!out)return;
+    var e=qEl(),on=!!(e&&String(e.value||'').trim());
+    if(!on){out.textContent='';out.className='';return}
+    var pill=document.getElementById('phc'),txt=pill?String(pill.textContent||'').trim():'';
+    var zero=/^0(\s|$)/.test(txt);
+    out.textContent=zero?'مفيش نتيجة':txt;
+    out.className=zero?'show z':'show';
+  }
+
+  function open(){
+    var c=(typeof CFG!=='undefined')?CFG[tab]:null;
+    if(!c||typeof modal!=='function')return;
+    if(document.querySelector('#mw .md.sch'))return;   /* دبل تاب ما يفتحش مرتين */
+    var cur=String((qEl()||{}).value||'');
+    modal('<div class="schh"><b>بحث في '+esc(c.t)+'</b><i id="qcnt"></i><div class="sp"></div>'+
+      '<button class="schx" type="button" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div>'+
+      '<div class="schf'+(cur?' has':'')+'" id="schf">'+MAG+
+      '<input id="qo" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" '+
+      'autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="اكتب اسم أو كلمة">'+
+      '<button class="schc" id="schc" type="button" aria-label="مسح البحث" title="مسح">'+XSV+'</button></div>','sch');
+    var ov=document.querySelector('#mw .ov');
+    if(ov)ov.classList.add('schov');
+    var i=document.getElementById('qo');
+    if(!i)return;
+    i.value=cur;
+    count();
+    i.addEventListener('input',function(){drive(i.value)});
+    i.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){e.preventDefault();try{i.blur()}catch(x){};closeM()}
+    });
+    var cl=document.getElementById('schc');
+    if(cl)cl.addEventListener('click',function(){i.value='';drive('');try{i.focus()}catch(x){}});
+    try{i.focus();i.setSelectionRange(cur.length,cur.length)}catch(x){}
+  }
+
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.sbtn'):null;
+    if(!b)return;
+    e.preventDefault();
+    open();
+  },true);
 })();
 </script>
 </body>
