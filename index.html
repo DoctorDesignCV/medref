@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.42">
+<meta name="app-version" content="2026-12-22.43">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-22.42';
+const APP_V='2026-12-22.43';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1745,8 +1745,8 @@ if(document.body.dataset.tab==='home')setTimeout(arm,0);
 html body{position:fixed;left:0;right:0;top:0;bottom:auto;height:100vh;height:100dvh}
 html body.kb{top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
 html body nav#nav{bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 12px))}
-html[data-mode=app] body nav#nav{bottom:0;padding-bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 4px));border-radius:26px 26px 0 0;border-bottom:0}
-html[data-mode=app] #scr{padding-bottom:96px!important}
+html[data-mode=app] body nav#nav{bottom:max(2px,calc(env(safe-area-inset-bottom,0px) - 26px))}
+html[data-mode=app] #scr{padding-bottom:84px!important}
 </style>
 <script>
 /* v40: tell the two cases apart. Standalone (home-screen icon) gets the whole screen and the dock
