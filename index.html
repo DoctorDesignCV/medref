@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.32">
+<meta name="app-version" content="2026-12-22.33">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -532,9 +532,51 @@ nav::after{content:'';position:absolute;left:0;right:0;top:100%;height:calc(80px
    bar's own bottom edge lands on the visible bottom. It stays 0px everywhere else. */
 /* ===== v58: a quiet build stamp at the very bottom of الرئيسية ===== */
 .verstamp{text-align:center;color:var(--mu);font-size:11.5px;font-weight:600;letter-spacing:.2px;line-height:1.6;margin:20px 0 2px;opacity:.8}
+
+/* ===== v33: app shell + floating dock nav ===== */
+html{height:100%;overflow:hidden;background:var(--bg)}
+html body{position:fixed;left:0;right:0;top:var(--at,0px);height:var(--ah,100vh);height:var(--ah,100dvh);margin:0;padding:0!important;display:flex;flex-direction:column;overflow:hidden}
+#scr{flex:1 1 auto;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:none;padding-bottom:20px}
+#scr::-webkit-scrollbar{display:none}
+#scr{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
+body.mo #scr{overflow:hidden}
+html body nav#nav{position:relative;inset:auto;flex:none;z-index:5;align-self:center;width:min(520px,calc(100% - 24px));max-width:none;margin:4px 0 calc(8px + env(safe-area-inset-bottom,0px));padding:6px;gap:2px;display:flex;align-items:center;border-radius:26px;border:1px solid var(--bd);background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 26px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.12);transform:none;opacity:1;visibility:visible;transition:none}
+html body nav#nav::after{display:none}
+html body nav#nav .ind{display:none}
+html body nav#nav button{flex:1 1 0;min-width:0;height:50px;padding:0 4px;flex-direction:row;justify-content:center;align-items:center;gap:0;border-radius:20px;font-size:12.5px;font-weight:800;background:transparent;box-shadow:none;transition:flex-grow .42s cubic-bezier(.34,1.2,.5,1),background .3s,color .25s;-webkit-tap-highlight-color:transparent}
+html body nav#nav button.on{flex-grow:2.7;gap:6px;color:var(--pr);background:rgba(20,184,166,.16);box-shadow:inset 0 0 0 1px rgba(20,184,166,.36)}
+html body nav#nav button i{font-size:23px;line-height:1;flex:none;transform:none;filter:grayscale(.65);opacity:.8}
+html body nav#nav button.on i{filter:none;opacity:1;animation:navpop .42s cubic-bezier(.34,1.7,.5,1)}
+html body nav#nav button span{display:block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:max-width .42s cubic-bezier(.34,1.2,.5,1),opacity .22s}
+html body nav#nav button.on span{max-width:86px;opacity:1;transition-delay:0s,.08s}
+html body nav#nav button:active:not(.on){background:rgba(127,127,127,.12)}
+@keyframes navpop{0%{transform:scale(.6) rotate(-12deg)}100%{transform:none}}
+nav .bdg{position:absolute;top:4px;inset-inline-start:calc(50% + 3px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--card);pointer-events:none}
+nav .bdg[hidden]{display:none}
+nav button.on .bdg{inset-inline-start:auto;inset-inline-end:7px;transform:scale(.9)}
+nav .bdg.pp{animation:bdgpop .4s cubic-bezier(.34,1.8,.5,1)}
+@keyframes bdgpop{from{transform:scale(.3)}}
+html body.kb nav#nav{display:none}
+body.kb{--nb:0px}
+html body .fab{position:absolute;left:16px;bottom:calc(var(--nb,76px) + 14px)}
+html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);animation:tin2 .32s cubic-bezier(.22,1,.36,1) both,tout2 .3s 2.1s ease forwards}
+@keyframes tin2{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes tout2{to{opacity:0;transform:translate(-50%,8px)}}
+@media(max-width:340px){html body nav#nav button i{font-size:21px}html body nav#nav button.on span{max-width:66px;font-size:11.5px}}
+/* motion touches */
+#hero .mesh,#hero #fx,.phero .mesh{translate:0 calc(var(--sy,0)*.25px)}
+#hero .hcontent,.phero .hcontent{translate:0 calc(var(--sy,0)*.16px)}
+.md{position:relative}
+.md::before{content:"";position:absolute;top:6px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:rgba(127,127,127,.4);pointer-events:none;z-index:3}
+.tcard.gone{overflow:hidden;pointer-events:none;animation:gone .24s ease forwards!important}
+@keyframes gone{from{max-height:var(--h,200px);opacity:1}to{max-height:0;opacity:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;translate:-26px 0}}
+.tadd.just svg{animation:tpop .45s cubic-bezier(.34,1.8,.5,1)}
+@keyframes tpop{from{transform:scale(.3) rotate(-30deg)}}
+@media print{html,html body{position:static!important;height:auto!important;overflow:visible!important;display:block!important}}
 </style>
 </head>
 <body>
+<div id="scr">
 <header id="hero">
 <div class="mesh"></div><canvas id="fx" aria-hidden="true"></canvas>
 <svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg>
@@ -548,13 +590,14 @@ nav::after{content:'';position:absolute;left:0;right:0;top:100%;height:calc(80px
 </header>
 <div id="phw"></div>
 <main><div id="view" class="view"></div></main>
+</div>
 <nav id="nav"></nav>
 <div id="fabw"></div><div id="mw"></div>
 <script src="data.js"></script>
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-22.32';
+const APP_V='2026-12-22.33';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -705,8 +748,8 @@ function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());con
 function stats(p){let g=0,s=0;(p.log||[]).forEach(l=>{l.type==='given'?g+=+l.qty:s+=+l.qty});return{g,s,l:g-s}}
 function wa(n){n=String(n||'').replace(/\D/g,'');if(n[0]==='0')n='20'+n.slice(1);return'https://wa.me/'+n}
 function nav(){const n=$('nav'),nT=(tab==='plan'?'today':tab),i=TABS.findIndex(t=>t[0]===nT);
-if(!n.firstChild)n.innerHTML='<span class="ind"></span>'+TABS.map(t=>`<button data-tab="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('');
-n.style.setProperty('--i',i);n.querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===nT;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
+if(!n.firstChild)n.innerHTML='<span class="ind"></span>'+TABS.map(t=>`<button data-tab="${t[0]}" aria-label="${t[2]}"><i>${t[1]}</i><span>${t[2]}</span>${t[0]==='today'?'<b class="bdg" id="nbdg" hidden></b>':''}</button>`).join('');
+n.style.setProperty('--i',i);n.querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===nT;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});navBadge()}
 function swap(dir,fn){const v=$('view'),k=++sw;if(RM||!v.firstElementChild){fn();return}
 v.dataset.dir=dir>0?'n':'p';v.classList.add('out');setTimeout(()=>{if(k===sw)fn()},140)}
 function stag(){[...$('view').children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,12)))}
@@ -714,13 +757,13 @@ function countUp(a){const els=[...document.querySelectorAll('[data-n]')];if(!els
 if(!a||RM){els.forEach(e=>e.textContent=e.dataset.n);return}
 const t0=performance.now(),D=900;(function f(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);els.forEach(el=>{el.textContent=Math.round(+el.dataset.n*e)});if(p<1&&document.body.contains(els[0]))requestAnimationFrame(f)})(t0)}
 
-function go(t){if(t==='plan'&&tab!=='plan')pFrom=tab;if(t===tab){q='';af='';sf='';draw();window.scrollTo({top:0,behavior:'smooth'});return}
-SCROLL[tab]=window.scrollY;
+function go(t){if(t==='plan'&&tab!=='plan')pFrom=tab;if(t===tab){q='';af='';sf='';draw();scrEl().scrollTo({top:0,behavior:'smooth'});return}
+SCROLL[tab]=scrEl().scrollTop;
 const dir=TABS.findIndex(x=>x[0]===t)-TABS.findIndex(x=>x[0]===tab);tab=t;q='';af='';sf='';nav();
 const hit=PGC.has(pgKey());
-if(!hit){$('view').dataset.dir=dir>0?'n':'p';window.scrollTo(0,0)}
+if(!hit){$('view').dataset.dir=dir>0?'n':'p';scrEl().scrollTop=0}
 draw(hit?0:1);
-if(hit)window.scrollTo(0,SCROLL[t]||0);try{kbApply()}catch(_){}}
+if(hit)scrEl().scrollTop=SCROLL[t]||0;try{kbApply()}catch(_){}}
 function dayNotes(d,dv){
 const out=[],seen={};
 const add=v=>{const t=String((v&&v.n)||'').trim();if(!t)return;const k=arN(t);if(seen[k])return;seen[k]=1;out.push({n:t})};
@@ -1220,7 +1263,7 @@ function boom(){for(let i=0;i<28;i++){const s=document.createElement('span');s.t
 function am(){modal(`<h2>⚙️ المناطق</h2>${AREAS.map((a,i)=>`<div class="card" style="padding:10px"><div class="row"><b class="sp">${E(a)}</b><button class="btn d" data-da="${i}">حذف</button></div></div>`).join('')}<input id="na" placeholder="اسم منطقة جديدة"><div class="row"><button class="btn p sp" data-aa="1">➕ إضافة منطقة</button><button class="btn" data-x="1">إغلاق</button></div>`)}
 function stOK(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true}catch(e){return false}}
 function bkDue(){const n=S.pharmacies.length+S.doctors.length+S.calls.length+S.products.length,d=S.lastBk?Math.floor((Date.now()-S.lastBk)/864e5):999;return!!n&&d>=7}
-function bkSync(){document.querySelectorAll('[data-bki]').forEach(b=>b.classList.toggle('due',bkDue()))}
+function bkSync(){navBadge();document.querySelectorAll('[data-bki]').forEach(b=>b.classList.toggle('due',bkDue()))}
 function banner(){let h='';if(!stOK())h+='<div class="card wn">⚠️ التخزين مش شغال في المتصفح ده (غالبًا تصفح خفي أو داخل تطبيق). البيانات مش هتتحفظ! افتح التطبيق في نافذة عادية.</div>';
 const n=S.pharmacies.length+S.doctors.length+S.calls.length+S.products.length;
 if(n&&window.PERSIST===false)h+='<div class="card wn" style="border-color:var(--ac)">ℹ️ المتصفح لم يؤكد التخزين الدائم. ثبّت التطبيق على الشاشة الرئيسية وخد نسخ احتياطية.</div>';return h}
@@ -1320,7 +1363,7 @@ if(d.tpdf){exportPdf(curDay());return}
 if(d.tsend){sendDay(curDay());return}
 if(d.dpcopy){const t=$('dpt');if(t){try{t.focus();t.select();document.execCommand('copy');toast('اتنسخ ✓')}catch(e){toast('حدد النص وانسخه بإيدك')}}return}
 if(d.pick){const dv=curDay();if(addDay(dv,d.pick)){pickList();if(tab==='today')drawToday();toast(dv===today()?'اتضاف لزيارات اليوم ✓':'اتضاف لزيارات '+fmtD(dv))}return}
-if(d.addtoday){if(addToday(d.addtoday)){t.classList.add('on');t.innerHTML=IC.chk;toast('اتضاف لزيارات اليوم ✓')}else toast('موجود في زيارات اليوم');return}
+if(d.addtoday){if(addToday(d.addtoday)){t.classList.add('on','just');t.innerHTML=IC.chk;toast('اتضاف لزيارات اليوم ✓')}else toast('موجود في زيارات اليوم');return}
 if(d.tgo)return go('today');
 if(d.dday){setDay(d.dday);drawToday();return}
 if(d.dcal)return calSheet();
@@ -1328,7 +1371,8 @@ if(d.calmv!==undefined){calShift(+d.calmv);calRender();return}
 if(d.cald){setDay(d.cald);closeM();drawToday();toast('زيارات '+fmtD(d.cald));return}
 if(d.caltoday){setDay(today());closeM();drawToday();return}
 if(d.dtoday){setDay(today());drawToday();return}
-if(d.tdel){const pz=String(d.tdel).split('|'),dv=pz[1]||curDay(),D=daysObj();D[dv]=(D[dv]||[]).filter(x=>x!==pz[0]);save();draw();toast('اتشال من زيارات '+fmtD(dv));return}
+if(d.tdel){const pz=String(d.tdel).split('|'),dv=pz[1]||curDay(),c=t.closest('.tcard'),fin=()=>{const D=daysObj();D[dv]=(D[dv]||[]).filter(x=>x!==pz[0]);save();draw();toast('اتشال من زيارات '+fmtD(dv))};
+if(c&&!RM){c.style.setProperty('--h',c.offsetHeight+'px');c.classList.add('gone');setTimeout(fin,240)}else fin();return}
 if(d.tclear){const dv=curDay();modal(`<h2>مسح زيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="mu">هتتشال ${dayIds(dv).length} دكتور من قايمة ${fmtD(dv)} بس. باقي الأيام وبيانات الدكاترة نفسها مش هتتأثر.</div><div class="row"><button class="btn d" data-tdoclear="${dv}">أيوه امسح</button><button class="btn" data-x="1">لأ</button></div>`);return}
 if(d.tdoclear){const dv=d.tdoclear||curDay(),D=daysObj();D[dv]=[];save();closeM();draw();toast('قايمة '+fmtD(dv)+' اتفرغت');return}
 if(d.tnewday){setDay(today());save();draw();toast('يوم جديد ✅');return}
@@ -1467,11 +1511,36 @@ const rb=box.getBoundingClientRect(),ra=a.getBoundingClientRect(),pad=14;
 if(ra.bottom>rb.bottom-pad)box.scrollTop+=Math.ceil(ra.bottom-rb.bottom+pad);
 else if(ra.top<rb.top+pad)box.scrollTop-=Math.ceil(rb.top-ra.top+pad);
 }
-function bodyLock(){if(document.body.classList.contains('mo'))return;__sy=window.scrollY||0;document.body.style.top=(-__sy)+'px';document.body.classList.add('lk')}
-function bodyUnlock(){if(!document.body.classList.contains('lk'))return;document.body.classList.remove('lk');document.body.style.top='';try{window.scrollTo(0,__sy)}catch(e){}}
+function bodyLock(){}
+function bodyUnlock(){}
 document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input,textarea,select')){[130,380,800].forEach(ms=>setTimeout(kbApply,ms))}});
 document.addEventListener('focusout',()=>setTimeout(kbApply,80));
 kbApply();
+const scrEl=()=>document.getElementById('scr');
+function navBadge(){const b=document.getElementById('nbdg');if(!b)return;let n=0;try{const td=today();dayIds(td).forEach(id=>{const d=S.doctors.find(x=>x.id===id);if(!d)return;const l=(d.vis||[]).slice(-1)[0]||{};if(!(l.d===td&&l.v))n++})}catch(e){}
+const s=n>99?'99+':String(n);if(b.textContent!==s){b.textContent=s;if(n){b.classList.remove('pp');void b.offsetWidth;b.classList.add('pp')}}b.hidden=!n}
+/* The app is a fixed shell sized to the *visible* viewport: the bar is its last flex row, so it can
+   never drift behind a browser toolbar, the home indicator or the keyboard, on any browser. */
+(function(){const r=document.documentElement.style,v=window.visualViewport;let H0=-1,T0=-1,N0=-1,raf=0;
+function fit(){raf=0;
+if(v&&v.scale<=1.02){const h=Math.round(v.height),t=Math.round(v.offsetTop);if(h>0&&(h!==H0||t!==T0)){H0=h;T0=t;r.setProperty('--ah',h+'px');r.setProperty('--at',t+'px')}}
+const n=document.getElementById('nav');if(n&&n.offsetParent!==null){const nb=Math.round(document.body.getBoundingClientRect().bottom-n.getBoundingClientRect().top);if(nb>0&&nb!==N0){N0=nb;r.setProperty('--nb',nb+'px')}}}
+const soon=()=>{if(!raf)raf=requestAnimationFrame(fit)};
+if(v){v.addEventListener('resize',soon);v.addEventListener('scroll',soon)}
+addEventListener('resize',soon);addEventListener('orientationchange',()=>setTimeout(soon,250));addEventListener('pageshow',soon);
+document.addEventListener('focusin',()=>[120,400].forEach(ms=>setTimeout(soon,ms)));document.addEventListener('focusout',()=>setTimeout(soon,120));
+if('ResizeObserver' in window){const n=document.getElementById('nav');if(n)new ResizeObserver(soon).observe(n)}
+fit()})();
+(function(){const s=scrEl();if(!s)return;let tk=0,last=-1;s.addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;const y=Math.max(0,Math.min(s.scrollTop,420));if(y===last)return;last=y;const el=tab==='home'?document.getElementById('hero'):document.querySelector('#phw .phero');if(el)el.style.setProperty('--sy',y)})},{passive:true})})();
+(function(){const mw=$('mw');let md=null,sy=0,dy=0,on=0,ok=0;
+mw.addEventListener('touchstart',e=>{md=null;const m=e.target.closest&&e.target.closest('.md');if(!m||e.target.closest('input,textarea,select'))return;const r=m.getBoundingClientRect(),y=e.touches[0].clientY;md=m;sy=y;dy=0;on=0;ok=(y-r.top)<70?2:1},{passive:true});
+mw.addEventListener('touchmove',e=>{if(!md)return;const d=e.touches[0].clientY-sy;
+if(!on){if(d<=8)return;const el=e.target.closest('.frmb')||md;if(ok===1&&el.scrollTop>0){md=null;return}on=1;md.style.transition='none'}
+dy=Math.max(0,d);md.style.translate='0 '+dy+'px';md.parentNode.style.background='rgba(0,0,0,'+(.55*(1-Math.min(1,dy/520))).toFixed(3)+')';if(e.cancelable)e.preventDefault()},{passive:false});
+const end=()=>{if(!md)return;const m=md;md=null;if(!on)return;on=0;
+if(dy>110){m.style.transition='translate .2s ease-in';m.style.translate='0 100%';m.parentNode.style.background='rgba(0,0,0,0)';setTimeout(closeM,130)}
+else{m.style.transition='translate .28s cubic-bezier(.22,1,.36,1)';m.style.translate='';m.parentNode.style.background='';setTimeout(()=>{m.style.transition=''},300)}};
+mw.addEventListener('touchend',end,{passive:true});mw.addEventListener('touchcancel',end,{passive:true})})();
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.f,nav button,.fab,.exh');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span'),z=Math.max(r.width,r.height)*2;s.className='rip';s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650);if(b.matches('nav button,.fab'))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}});
 let tx=0,ty=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if($('mw').innerHTML||e.target.closest('.chips,input,textarea,.md'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)<80||Math.abs(dy)>50)return;const i=TABS.findIndex(x=>x[0]===tab),n=i+(dx>0?1:-1);if(n>=0&&n<TABS.length)go(TABS[n][0])},{passive:true});
