@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.46">
+<meta name="app-version" content="2026-12-22.47">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-22.46';
+const APP_V='2026-12-22.47';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1775,5 +1775,15 @@ document.addEventListener('focusout',function(){setTimeout(fit,140)});
 [0,150,500,1200].forEach(function(ms){setTimeout(fit,ms)});
 })();
 </script>
+<style id="v47-slim-dock">
+/* v47: slimmer dock and smaller icons - it was reading heavy at the bottom of the screen */
+html body nav#nav{padding:5px;border-radius:22px}
+html body nav#nav button{height:40px;font-size:11px;border-radius:16px}
+html body nav#nav button i{font-size:19px}
+html body nav#nav button.on{border-radius:16px;gap:5px}
+html body nav#nav button.on span{max-width:78px}
+html body nav#nav .bdg{top:2px;min-width:15px;height:15px;font-size:9.5px;line-height:15px;border-radius:8px}
+html[data-mode=app] #scr{padding-bottom:72px!important}
+</style>
 </body>
 </html>
