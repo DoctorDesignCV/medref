@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.38">
+<meta name="app-version" content="2026-12-22.39">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-22.38';
+const APP_V='2026-12-22.39';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1738,6 +1738,31 @@ if('MutationObserver' in window){
   mo.observe(view,{childList:true});
 }
 if(document.body.dataset.tab==='home')setTimeout(arm,0);
+})();
+</script>
+<style id="v39-dock-at-bottom">
+/* v39: the shell takes the real visible screen height, so the dock sits at the bottom edge
+   instead of stopping on a short box and leaving a black void under it */
+html body{position:fixed;left:0;right:0;top:0;bottom:auto;height:100vh;height:100dvh}
+html body.kb{top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
+html body nav#nav{bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 12px))}
+</style>
+<script>
+/* v39: keep the shell on the real visible screen. iOS can leave a fixed shell sized to a
+   viewport that no longer matches the screen after the browser bar slides away. */
+(function(){
+var b=document.body,v=window.visualViewport;if(!b)return;
+function fit(){
+  if(!v)return;
+  if(b.classList.contains('kb'))return;
+  var h=Math.round(v.height+v.offsetTop);
+  if(h>0&&Math.abs(parseFloat(b.style.height||0)-h)>1)b.style.height=h+'px';
+}
+if(v){v.addEventListener('resize',fit);v.addEventListener('scroll',fit)}
+addEventListener('resize',fit);addEventListener('pageshow',fit);
+addEventListener('orientationchange',function(){setTimeout(fit,300)});
+document.addEventListener('focusout',function(){setTimeout(fit,140)});
+[0,150,500,1200].forEach(function(ms){setTimeout(fit,ms)});
 })();
 </script>
 </body>
