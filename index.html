@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.8">
+<meta name="app-version" content="2026-12-22.9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -698,7 +698,7 @@ try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — ال
 catch(e){}
 showDayText(txt,title);
 }
-const AVMETA='2026-12-22.8';
+const AVMETA='2026-12-22.9';
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
@@ -1030,9 +1030,9 @@ if(tab==='pharmacies'){const s=stats(o);return`<div class="card ex${op}" style="
 <div class="bar"><div style="width:${s.g?Math.round(s.s/s.g*100):0}%"></div></div>
 ${o.notes?`<div class="mu" style="margin-top:8px">${E(o.notes)}</div>`:''}
 <div class="row" style="margin-top:10px"><button class="btn p" data-ph="${o.id}">📦 التصريف</button>${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`}
-const apt=apText(o.ap);
-return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}"><span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${af?`<span class="chip">${E(o.area)}</span>`:''}${IC.chev}</button></div>${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${o.cls?`<div class="row"><span class="chip w">${E(o.cls)}</span></div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}${noteBlock(o)}
-<div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`;
+const lv=((o.vis||[]).slice(-1)[0]||{}).v||'',apt=apText(o.ap),inT=inToday(o.id),fbl=(o.vis||[]).filter(v=>(v.n||'').trim()).slice(-1)[0];
+return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}">${lv?`<span class="vdot ${lv}"></span>`:''}<span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${af?`<span class="chip">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div>${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${(lv||o.cls)?`<div class="row">${lv?`<span class="vchip ${lv}">${VST[lv]}</span>`:''}${o.cls?`<span class="chip w">${E(o.cls)}</span>`:''}</div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}<div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>${noteLine(o)}
+<div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-edit="${o.id}">تعديل</button><button class="btn" data-nadd="${o.id}">📝 أضف ملاحظة</button></div></div></div>`;
 }
 function home(a){
 const left=S.pharmacies.reduce((n,p)=>n+stats(p).l,0);
