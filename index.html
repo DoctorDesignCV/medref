@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.4">
+<meta name="app-version" content="2026-12-22.5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -490,6 +490,21 @@ const arr=S[k]||(S[k]=[]);
 const ar=[...(S.areas||[])];(SEED.areas||[]).forEach(a=>{if(!ar.includes(a))ar.push(a)});S.areas=ar;
 localStorage.setItem('medref_seed_ver',sv);
 }
+/* ===== v38: شيل حالات الزيارة اللي اتزرعت من الباندل (12 دكتور كفر الشيخ سنتر) مرة واحدة ===== */
+const VCLR='2026-12-22.5';
+const SEEDCLR=[['د/ ناصر سعيد','كلمته على تاتشو بلس وفلورين، وقال تمام تابع معايا وإن شاء الله نكتب.'],['د/ محمود ترك','كلمته على تاتشو بلس وفلورين، وقال تمام حاضر تابع معايا.'],['د/ حمدي إسماعيل','كان متجاوب جداً، وعجبه تاتشو بلس وفلورين، وقال تابع معايا وإن شاء الله نكتب.'],['د/ محمد عباس',''],['د/ محمد عمران',''],['د/ أحمد فؤاد','النهارده قفل الزيارة لحد انتهاء الكشوفات، والأسيستنت قالت أجي بكره الساعة ٢:٠٠.'],['د/ هاني الشاذلي',''],['د/ عبد الله شحاتة',''],['د/ هدير الهنداوي',''],['د/ وسام عبد الغفار',''],['د/ عمرو رزق',''],['د/ جيهان','']];
+function clearSeedVisits(){
+if(S.vclr===VCLR)return;
+const nm=x=>String(x||'').replace(/^\s*د\s*[\/\.،]?\s*/,'').replace(/\s+/g,' ').trim();
+SEEDCLR.forEach(function(it){
+ const name=it[0],note=String(it[1]||'').trim();
+ const o=(S.doctors||[]).find(d=>nm(d.name)===nm(name)&&String(d.area||'')==='كفر الشيخ سنتر');
+ if(!o)return;
+ if(Array.isArray(o.vis))o.vis=o.vis.filter(v=>!(String(v.d||'')==='2026-12-21'&&String(v.n||'').trim()===note));
+ if(String(o.last||'')==='2026-12-21'&&!(o.vis||[]).some(v=>String(v.d||'')==='2026-12-21'))delete o.last;
+});
+S.vclr=VCLR;save();
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذر الحفظ على الجهاز')}bkSync()};
 const arN=t=>String(t==null?'':t).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -663,7 +678,7 @@ try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — ال
 catch(e){}
 showDayText(txt,title);
 }
-const AVMETA='2026-12-22.4';
+const AVMETA='2026-12-22.5';
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
@@ -1173,7 +1188,7 @@ if(d.br){try{const j=JSON.parse($('bt').value);if(!j||typeof j!=='object'||!Arra
 function initAreas(){const MG='قرى الحامول وبلطيم';if(!Array.isArray(S.areas)||!S.areas.length){S.areas=['الحامول','بلطيم','بيلا','كفر الشيخ (المركز)','مسير',MG];S.mg=1}if(!S.mg){S.areas=S.areas.filter(a=>a!=='قرى الحامول'&&a!=='قرى بلطيم');S.areas.push(MG);S.mg=1}['pharmacies','doctors'].forEach(k=>S[k].forEach(o=>{if(o.area==='قرى الحامول'||o.area==='قرى بلطيم')o.area=MG}));AREAS=S.areas;if(!S.target)S.target=60;migrateDays();migrateFb();S.dday=today();save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 applyTheme(document.documentElement.dataset.theme||'dark',false);
 $('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
-try{mergeSeed()}catch(e){}initAreas();
+try{mergeSeed()}catch(e){}initAreas();try{clearSeedVisits()}catch(e){}
 let __td=today();setInterval(()=>{const n=today();if(n===__td)return;const wasToday=curDay()===__td;__td=n;if(wasToday){S.dday=n;save()}if(tab==='today')drawToday();else if(tab==='plan')drawPlan();},60000);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw(1);
 (function(){const cv=$('fx');if(!cv||!cv.getContext)return;const hd=cv.parentNode,cx=cv.getContext('2d');
 let W=0,H=0,P=[],pl=[],pt={x:0,y:0,on:0},run=0,raf=0,vis=0,col='94,234,212';
