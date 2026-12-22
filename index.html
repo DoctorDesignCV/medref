@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.15">
+<meta name="app-version" content="2026-12-22.16">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -1089,10 +1089,9 @@ try{navigator.geolocation.getCurrentPosition(p=>{
 },fail,{enableHighAccuracy:true,timeout:12000,maximumAge:0})}catch(e){fail({code:0})}}
 function vMsg(o){const g=o.geo||{};
 const map=(g.lat!=null&&g.lon!=null)?('https://maps.google.com/?q='+g.lat+','+g.lon):String(o.loc||'').trim();
-const dt=new Date(),ds=dt.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}),ts=dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
 const nm=String(o.name||'').replace(/^\s*د\s*\/\s*/,'').trim();
 const who=['د/ '+nm,String(o.spec||'').trim(),String(o.area||'').trim()].filter(Boolean).join(' — ');
-return 'زيارة دكتور\n'+who+'\n'+(map?('اللوكيشن: '+map+'\n'):'')+ds+' · '+ts}
+return 'زيارة دكتور\n'+who+(map?('\nاللوكيشن: '+map):'')}
 function vWa(t){try{const w=window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');if(!w)toast('افتح واتساب وابعت النص اللي نسخته')}catch(e){toast('افتح واتساب وابعت النص اللي نسخته')}}
 function vShare(id){const o=S.doctors.find(x=>x.id===id);if(!o)return;const t=vMsg(o);
 if(navigator.share){try{const pr=navigator.share({title:'زيارة دكتور',text:t});
