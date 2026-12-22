@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.16">
+<meta name="app-version" content="2026-12-22.18">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -469,6 +469,14 @@ body.kb nav,body.kb #nglass{opacity:0;transform:translateY(160%);pointer-events:
 .geob .mu{margin:9px 0 0;font-size:12px;line-height:1.6}
 /* ===== v48: send visit to the WhatsApp group ===== */
 .shtx{white-space:pre-wrap;font-size:13.5px;line-height:1.85;background:color-mix(in srgb,var(--bg) 75%,transparent);border:1px solid var(--bd);border-radius:14px;padding:12px;color:var(--tx);word-break:break-word}
+/* ===== v50: specialty picker ===== */
+.pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--inp);color:var(--tx);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:start}
+.pick .pc{opacity:.55;font-size:12px}
+.spov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.spsh{width:100%;max-width:560px;background:var(--card);border-radius:22px 22px 0 0;border:1px solid var(--bd);max-height:86vh;overflow:auto;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));animation:up .22s ease}
+.spgrid{display:flex;flex-wrap:wrap;gap:8px}
+.spchip{padding:9px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.spchip.on{background:color-mix(in srgb,var(--pr) 16%,transparent);border-color:color-mix(in srgb,var(--pr) 55%,transparent);color:var(--pr)}
 </style>
 </head>
 <body>
@@ -572,7 +580,20 @@ function wdOf(d){const p=String(d).split('-');return p.length===3?new Date(+p[0]
 function migrateFb(){let ch=0;(S.doctors||[]).forEach(o=>{
 if(Array.isArray(o.fb)){if(o.fb.length){o.vis=o.vis||[];o.fb.forEach(f=>{if(f&&(f.t||'').trim())o.vis.push({d:f.d||today(),n:String(f.t).trim(),v:''})})}delete o.fb;ch=1}});
 if(ch)save()}
-function specsIn(area){const st=new Set();S.doctors.forEach(d=>{if(area&&d.area!==area)return;st.add((d.spec||'').trim())});return [...st].sort((x,y)=>{if(!x)return 1;if(!y)return -1;return x.localeCompare(y,'ar')})}
+function specList(){const L=(Array.isArray(S.specs)?S.specs:[]).map(x=>String(x||'').trim()).filter(Boolean);
+const u=[];L.forEach(x=>{if(u.indexOf(x)<0)u.push(x)});return u.sort((a,b)=>a.localeCompare(b,'ar'))}
+function addSpec(v){v=String(v||'').trim();if(!v)return;if(!Array.isArray(S.specs))S.specs=[];
+if(S.specs.indexOf(v)<0){S.specs.push(v);S.specs.sort((a,b)=>a.localeCompare(b,'ar'));save()}}
+function specPick(){if(document.getElementById('spov'))return;
+const cur=($('specval')||{}).value||'',L=specList();
+const el=document.createElement('div');el.id='spov';el.className='spov';
+el.innerHTML=`<div class="spsh"><div class="frmhd"><h2>التخصص</h2><div class="sp"></div><button class="frmx" data-spx="1" aria-label="إغلاق">✕</button></div><div class="frmb"><div class="spgrid">${['',...L].map(v=>`<button type="button" class="spchip${v===cur?' on':''}" data-specset="${E(v)}">${v?E(v):'بدون تخصص'}</button>`).join('')}</div><button type="button" class="btn" style="width:100%;margin-top:14px" data-spnew="1">➕ إضافة تخصص جديد</button><div id="spnb" style="display:none;margin-top:10px"><input id="spn" placeholder="اكتب اسم التخصص الجديد" autocomplete="off"><button type="button" class="btn p" style="width:100%;margin-top:8px" data-spadd="1">أضف التخصص واختاره</button></div></div></div>`;
+document.body.appendChild(el)}
+function specSet(v){const h=$('specval'),t=$('spectxt');if(h)h.value=v;if(t)t.textContent=v||'بدون تخصص';
+const o=$('spov');if(o)o.remove()}
+function specsIn(area){const st=new Set();S.doctors.forEach(d=>{if(area&&d.area!==area)return;st.add((d.spec||'').trim())});
+if(!area)specList().forEach(x=>st.add(x));
+return [...st].sort((x,y)=>{if(!x)return 1;if(!y)return -1;return x.localeCompare(y,'ar')})}
 function migrateDays(){let ch=0;const D=daysObj();
 if(S.tdy&&typeof S.tdy==='object'){const k=S.tdy.d||today(),ids=Array.isArray(S.tdy.ids)?S.tdy.ids:[];if(!Array.isArray(D[k]))D[k]=[];ids.forEach(id=>{if(D[k].indexOf(id)<0)D[k].push(id)});delete S.tdy;ch=1}
 Object.keys(D).forEach(k=>{if(!Array.isArray(D[k])){D[k]=[];ch=1}});
@@ -613,7 +634,7 @@ const CFG={
 calls:{t:'الكول',ic:'📞',one:'كول',f:[['title','عنوان الكول','text'],['tag','التصنيف (دكتور / صيدلية / ...)','text'],['text','نص الكول','area']]},
 products:{t:'المنتجات',ic:'💊',one:'منتج',f:[['name','اسم المنتج','text'],['price','السعر','text'],['url','رابط المنتج في الموقع الأصلي','url'],['desc','الوصف والمميزات','area']]},
 pharmacies:{t:'الصيدليات',ic:'🏥',one:'صيدلية',f:[['name','اسم الصيدلية','text'],['area','المنطقة','sel'],['phone','التليفون','tel'],['loc','الموقع (رابط خرائط)','loc'],['due','المبلغ المستحق للتحصيل (ج.م)','num'],['notes','ملاحظات','area']]},
-doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','اسم الدكتور','text'],['area','المنطقة','sel'],['spec','التخصص','text'],['cls','تصنيف الدكتور (A / B / C)','cls'],['clinic','العيادة / العنوان','text'],['loc','الموقع (رابط خرائط)','loc'],['phone','التليفون','tel'],['last','آخر زيارة','date'],['vst','حالة آخر زيارة','vst'],['next','الزيارة الجاية','date'],['ap','ميعاد الزيارة (أيام وساعات)','ap'],['notes','ملاحظات','area']]}
+doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','اسم الدكتور','text'],['area','المنطقة','sel'],['spec','التخصص','spec'],['cls','تصنيف الدكتور (A / B / C)','cls'],['clinic','العيادة / العنوان','text'],['loc','الموقع (رابط خرائط)','loc'],['phone','التليفون','tel'],['last','آخر زيارة','date'],['vst','حالة آخر زيارة','vst'],['next','الزيارة الجاية','date'],['ap','ميعاد الزيارة (أيام وساعات)','ap'],['notes','ملاحظات','area']]}
 };
 /* ألوان كل منتج مأخوذة من صورة العلبة نفسها */
 const PAL={tatsho:['#d21f26','#7d0f14'],floreen:['#1b4bc4','#0c2563'],joblo:['#0f80d6','#083a6b'],mazenger:['#e8801f','#7a3d05'],omega:['#0aa6c4','#04465e'],folid:['#d62a25','#1b3f9e']};
@@ -1153,6 +1174,8 @@ const fs=c.f.map(f=>{const[k,l,t]=f,v=t==='vst'?(((o.vis||[]).slice(-1)[0]||{}).
 if(kind==='doctors'&&k==='notes')return id?`<label>ملاحظات</label><button type="button" class="btn" style="width:100%" data-notes="${id}">📝 الملاحظات (${nlog(o).length})</button><div class="mu" style="margin:-6px 0 12px;font-size:11.5px">كل ملاحظة بتاريخها — تعدّلها أو تشيلها من هناك</div>`:'';
 if(t==='area')i=`<textarea name="${k}">${E(v)}</textarea>`;
 else if(t==='sel')i=`<select name="${k}">${AREAS.map(a=>`<option ${a===(v||af)?'selected':''}>${a}</option>`).join('')}</select>`;
+else if(t==='spec'){const cur=String(v||'').trim();
+ i=`<input type="hidden" name="${k}" id="specval" value="${E(cur)}"><button type="button" class="pick" data-specpick="1"><span id="spectxt">${cur?E(cur):'بدون تخصص'}</span><span class="pc">▾</span></button>`}
 else if(t==='cls')i=`<select name="${k}">${['','A','B','C'].map(a=>`<option ${a===v?'selected':''}>${a}</option>`).join('')}</select>`;
 else if(t==='vst')i=`<select name="${k}">${[['','غير محدد'],['met','اتقابل'],['absent','غايب'],['closed','قافل']].map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
 else if(t==='ap'){const ap=o.ap||{},ds=ap.days||[];i=`<div class="dps">${DAYS.map(x=>`<button type="button" class="dp${ds.indexOf(x[0])>=0?' on':''}" data-dp="${x[0]}">${x[1]}</button>`).join('')}</div><input type="hidden" name="ap" value="${ds.join(',')}"><div class="tr2"><div><label>من الساعة</label><input type="time" name="apf" value="${E(ap.from||'')}"></div><div><label>لحد الساعة</label><input type="time" name="apt" value="${E(ap.to||'')}"></div></div>`}
@@ -1164,6 +1187,7 @@ modal(`<div class="frmhd"><h2>${id?'تعديل':'إضافة'} ${c.one}</h2><div 
 function saveForm(kind,id){
 const c=CFG[kind],fm=$('fm'),d={};
 c.f.forEach(f=>{const el=fm.elements[f[0]];if(!el)return;d[f[0]]=(el.value||'').trim()});
+if(kind==='doctors'&&d.spec)addSpec(d.spec);
 const key=c.f[0][0];
 if(!d[key]){toast('اكتب '+c.f[0][1]+' الأول');return}
 const vst=d.vst;delete d.vst;const aps=d.ap,apf=(fm.elements['apf']||{}).value||'',apt=(fm.elements['apt']||{}).value||'';delete d.ap;delete d.apf;delete d.apt;let rec;
@@ -1272,6 +1296,11 @@ if(d.pdel){const[id,dv2]=String(d.pdel).split('|'),pp=pGet(dv2);if(pp){pp.d=(pp.
 if(d.pday){setDay(d.pday);go('today');return}
 if(d.pback){go(pFrom||'home');return}
 function openVisit(vid){const o=S.doctors.find(x=>x.id===vid),n=ymd(new Date(Date.now()+14*864e5));modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm" data-vs="${o.id}|met">اتقابل</button><button class="va" data-vs="${o.id}|absent">غايب</button><button class="vc" data-vs="${o.id}|closed">قافل</button></div>${geoBlock(o)}<label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات..."></textarea><label>الزيارة الجاية</label><input id="vx" type="date" value="${n}"><button class="btn" data-x="1" style="width:100%;justify-content:center">إلغاء</button>`);return}
+if(d.specpick){specPick();return}
+if(d.spx){const o=$('spov');if(o)o.remove();return}
+if(d.specset!==undefined){specSet(d.specset);return}
+if(d.spnew){const b=$('spnb');if(b){b.style.display='block';const i=$('spn');if(i)setTimeout(()=>{try{i.focus()}catch(e){}},60)}return}
+if(d.spadd){const i=$('spn'),v=((i&&i.value)||'').trim();if(!v){toast('اكتب اسم التخصص الأول');return}addSpec(v);specSet(v);toast('اتضاف التخصص ✓');return}
 if(d.share){vSheet(d.share);return}
 if(d.shnow){vShare(d.shnow);return}
 if(d.shcopy){const o=S.doctors.find(x=>x.id===d.shcopy);if(o)vCopy(vMsg(o));return}
@@ -1289,7 +1318,11 @@ if(d.bk)return bk();
 if(d.bc){const el=$('bt');el.select();S.lastBk=Date.now();save();try{navigator.clipboard.writeText(el.value).then(()=>toast('تم النسخ 📋'),()=>toast('حدد النص وانسخه يدويًا'))}catch(x){toast('حدد النص وانسخه يدويًا')}return}
 if(d.br){try{const j=JSON.parse($('bt').value);if(!j||typeof j!=='object'||!Array.isArray(j.pharmacies))throw 0;S=Object.assign({calls:[],products:[],pharmacies:[],doctors:[]},j);initAreas();closeM();draw();toast('تم الاسترجاع ✅')}catch(x){toast('النص غير صالح')}return}
 });
-function initAreas(){const MG='قرى الحامول وبلطيم';if(!Array.isArray(S.areas)||!S.areas.length){S.areas=['الحامول','بلطيم','بيلا','كفر الشيخ (المركز)','مسير',MG];S.mg=1}if(!S.mg){S.areas=S.areas.filter(a=>a!=='قرى الحامول'&&a!=='قرى بلطيم');S.areas.push(MG);S.mg=1}['pharmacies','doctors'].forEach(k=>S[k].forEach(o=>{if(o.area==='قرى الحامول'||o.area==='قرى بلطيم')o.area=MG}));AREAS=S.areas;if(!S.target)S.target=60;migrateDays();migrateFb();S.dday=today();save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
+function initAreas(){const MG='قرى الحامول وبلطيم';if(!Array.isArray(S.areas)||!S.areas.length){S.areas=['الحامول','بلطيم','بيلا','كفر الشيخ (المركز)','مسير',MG];S.mg=1}if(!S.mg){S.areas=S.areas.filter(a=>a!=='قرى الحامول'&&a!=='قرى بلطيم');S.areas.push(MG);S.mg=1}['pharmacies','doctors'].forEach(k=>S[k].forEach(o=>{if(o.area==='قرى الحامول'||o.area==='قرى بلطيم')o.area=MG}));AREAS=S.areas;
+if(!Array.isArray(S.specs))S.specs=[];
+S.doctors.forEach(d=>{const sp=String(d.spec||'').trim();if(sp&&S.specs.indexOf(sp)<0)S.specs.push(sp)});
+S.specs.sort((a,b)=>a.localeCompare(b,'ar'));
+if(!S.target)S.target=60;migrateDays();migrateFb();S.dday=today();save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 applyTheme(document.documentElement.dataset.theme||'dark',false);
 $('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
 try{mergeSeed()}catch(e){}initAreas();try{clearSeedVisits()}catch(e){}
