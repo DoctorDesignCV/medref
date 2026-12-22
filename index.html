@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-22.5">
+<meta name="app-version" content="2026-12-22.6">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -24,7 +24,7 @@
 html,body{margin:0}
 html,body{touch-action:manipulation}
 button,a,input,select,textarea,.card,.chips,.dstrip,nav,.md,.ov,.pitem,.prow,.frmb,.tbar{touch-action:manipulation}
-body{background:var(--bg);color:var(--tx);font-family:'Cairo',Tahoma,Arial,sans-serif;min-height:100vh;min-height:100dvh;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));overflow-x:hidden;transition:background .25s,color .25s}
+body{background:var(--bg);color:var(--tx);font-family:'Cairo',Tahoma,Arial,sans-serif;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));overflow-x:hidden;transition:background .25s,color .25s}
 .hbrand{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:10px;position:relative;z-index:2}
 .htools{display:flex;gap:8px;flex:none}
 .ib{width:38px;height:38px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.10);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:transform .15s,background .2s}
@@ -55,7 +55,7 @@ h2{font-size:16px;margin:20px 4px 8px;font-weight:800}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .f{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer}
 .f.on{background:var(--pr);color:#fff;border-color:var(--pr)}
-input,select,textarea{width:100%;font:inherit;font-size:15px;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--inp);color:var(--tx);margin-bottom:10px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--inp);color:var(--tx);margin-bottom:10px}
 textarea{min-height:96px;resize:vertical}label{font-size:13px;color:var(--mu);display:block;margin-bottom:4px}
 .srch{margin-top:6px;box-shadow:var(--sh)}
 .fab{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom,0px));left:16px;width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--ac),#f97316);color:#fff;font-size:30px;line-height:1;box-shadow:0 8px 20px rgba(245,158,11,.4);cursor:pointer;z-index:15;animation:pop .35s ease}
@@ -422,12 +422,15 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#0b3f66,#1d6fd8 58%,#082e4d)}
 .padr{color:var(--mu);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 /* ===== v36: ثبات الصفحة مع الكيبورد + شيت الملاحظات ===== */
-:root{--vvh:100dvh;--vvt:0px}
-.ov{top:var(--vvt);bottom:auto;height:var(--vvh)}
-.md{max-height:min(88dvh,100%)}
-.md.frm{max-height:min(92dvh,100%)}
-body.kb .md.frm{max-height:100%}
+:root{--vvh:100vh;--kb:0px}
+.ov{transform:translate3d(0,calc(-1*var(--kb)),0)}
+.md{max-height:min(88vh,calc(var(--vvh) - 8px))}
+.md.frm{max-height:min(92vh,calc(var(--vvh) - 4px))}
+body.kb .md.frm{max-height:calc(var(--vvh) - 4px)}
 body.mo{overflow:hidden}
+body.lk{position:fixed;left:0;right:0;overflow:hidden}
+body.kb nav{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.kb header .mesh{animation-play-state:paused}
 .fbl.nbtn{display:block;width:100%;text-align:start;border:0;background:transparent;padding:0;font:inherit;cursor:pointer;color:var(--mu)}
 .nd{font-size:11.5px;color:var(--mu);font-weight:700}
 .frmb .card .row .btn.sm{width:auto;flex:none;min-height:34px;padding:6px 12px;font-size:12px}
@@ -678,7 +681,7 @@ try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — ال
 catch(e){}
 showDayText(txt,title);
 }
-const AVMETA='2026-12-22.5';
+const AVMETA='2026-12-22.6';
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
@@ -1041,8 +1044,8 @@ function bkSync(){document.querySelectorAll('[data-bki]').forEach(b=>b.classList
 function banner(){let h='';if(!stOK())h+='<div class="card wn">⚠️ التخزين مش شغال في المتصفح ده (غالبًا تصفح خفي أو داخل تطبيق). البيانات مش هتتحفظ! افتح التطبيق في نافذة عادية.</div>';
 const n=S.pharmacies.length+S.doctors.length+S.calls.length+S.products.length;
 if(n&&window.PERSIST===false)h+='<div class="card wn" style="border-color:var(--ac)">ℹ️ المتصفح لم يؤكد التخزين الدائم. ثبّت التطبيق على الشاشة الرئيسية وخد نسخ احتياطية.</div>';return h}
-function modal(h,cls){mk++;document.body.classList.add('mo');$('mw').innerHTML=`<div class="ov" data-close="1"><div class="md ${cls||''}">${h}</div></div>`}
-function closeM(){const o=document.querySelector('#mw .ov');document.body.classList.remove('mo');if(!o)return;const k=++mk;o.classList.add('bye');setTimeout(()=>{if(k===mk)$('mw').innerHTML=''},170)}
+function modal(h,cls){mk++;bodyLock();document.body.classList.add('mo');$('mw').innerHTML=`<div class="ov" data-close="1"><div class="md ${cls||''}">${h}</div></div>`}
+function closeM(){const o=document.querySelector('#mw .ov');document.body.classList.remove('mo');if(!o){bodyUnlock();return}const k=++mk;o.classList.add('bye');setTimeout(()=>{if(k===mk){$('mw').innerHTML='';bodyUnlock()}},170)}
 function addMenu(){const items=[['calls','📞','كول جديد'],['products','💊','منتج جديد'],['pharmacies','🏥','صيدلية جديدة'],['doctors','👨‍⚕️','دكتور جديد']];
 modal(`<h2 style="font-size:16px;margin-bottom:10px">➕ إضافة</h2><div class="mng">${items.map(x=>`<button data-new="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('')}</div><button class="btn" data-x="1" style="width:100%;justify-content:center">إغلاق</button>`,'mnu')}
 function pdetail(id){const p=S.products.find(x=>x.id===id);if(!p)return;const[c1,c2]=PAL[id]||['#0f766e','#14b8a6'];
@@ -1205,7 +1208,7 @@ for(const p of P){cx.globalAlpha=p.a*(p.c?.6+.4*Math.sin(t/700+p.ph):1);
 if(p.c){const s=p.r;cx.fillRect(p.x-s,p.y-s/3.2,s*2,s/1.6);cx.fillRect(p.x-s/3.2,p.y-s,s/1.6,s*2)}else{cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill()}}
 cx.lineWidth=2;for(const o of pl){cx.globalAlpha=Math.max(0,.6*(1-o.r/150));cx.beginPath();cx.arc(o.x,o.y,o.r,0,6.283);cx.stroke()}cx.globalAlpha=1}
 function frame(t){raf=0;if(!run)return;step();paint(t);raf=requestAnimationFrame(frame)}
-function upd(){const v=vis&&!document.hidden;if(v&&!run){run=1;if(RM)paint(0);else raf=requestAnimationFrame(frame)}else if(!v&&run){run=0;cancelAnimationFrame(raf);raf=0}}
+function upd(){const v=vis&&!document.hidden&&!document.body.classList.contains('kb');if(v&&!run){run=1;if(RM)paint(0);else raf=requestAnimationFrame(frame)}else if(!v&&run){run=0;cancelAnimationFrame(raf);raf=0}}
 const pos=e=>{const r=hd.getBoundingClientRect();pt.x=e.clientX-r.left;pt.y=e.clientY-r.top};
 hd.addEventListener('pointermove',e=>{pos(e);pt.on=1},{passive:true});
 hd.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;pos(e);pt.on=1;pl.push({x:pt.x,y:pt.y,r:6});if(pl.length>4)pl.shift()},{passive:true});
@@ -1215,25 +1218,41 @@ if('IntersectionObserver' in window)new IntersectionObserver(en=>{vis=en[en.leng
 document.addEventListener('visibilitychange',upd);
 if('ResizeObserver' in window)new ResizeObserver(size).observe(hd);else addEventListener('resize',size);
 window.__fxTheme=()=>{col=curTheme()==='dark'?'94,234,212':'255,255,255';if(!run&&W)paint(0)};
+window.__fxUpd=upd;
 window.__fxTheme();size()})();
 const VV=window.visualViewport;
-function vvSync(){const v=VV,h=Math.round(v?v.height:window.innerHeight),t=Math.round(v?v.offsetTop:0),r=document.documentElement.style;r.setProperty('--vvh',h+'px');r.setProperty('--vvt',t+'px')}
-function scrollBox(el){let p=el.parentElement;while(p&&p!==document.body){const s=getComputedStyle(p);if(/(auto|scroll)/.test(s.overflowY)&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return null}
-function kbKeep(){const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select'))return;
-const vh=VV?VV.height:window.innerHeight,vt=VV?VV.offsetTop:0,pad=16;
-const r=a.getBoundingClientRect();if(!r.height)return;
-const top=vt+pad,bot=vt+vh-pad;let dy=0;
-if(r.bottom>bot)dy=r.bottom-bot;else if(r.top<top)dy=r.top-top;
-if(!dy)return;
-const b=scrollBox(a);
-if(b)b.scrollTop+=dy;else window.scrollBy(0,dy)}
-function kbTick(){[40,120,240,400,650].forEach(ms=>setTimeout(()=>{vvSync();kbKeep()},ms))}
-if(VV){VV.addEventListener('resize',()=>{vvSync();kbKeep()});VV.addEventListener('scroll',()=>vvSync())}
-addEventListener('resize',()=>{vvSync();kbKeep()});
-addEventListener('orientationchange',()=>setTimeout(()=>{vvSync();kbKeep()},250));
-document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input,textarea,select')){document.body.classList.add('kb');vvSync();kbTick()}});
-document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select')){document.body.classList.remove('kb');vvSync()}},60));
-vvSync();
+let KBV=-1,VHV=-1,kbTimer=0,__sy=0;
+function kbApply(){
+const v=VV,H=window.innerHeight;
+let h=v?Math.round(v.height):H;const top=v?Math.round(v.offsetTop):0;
+let k=Math.max(0,H-top-h);
+if(k<130)k=0;
+if(k&&h>H-k)h=H-k;
+if(Math.abs(k-KBV)<=4&&Math.abs(h-VHV)<=4)return;
+KBV=k;VHV=h;
+const r=document.documentElement.style;
+r.setProperty('--kb',k+'px');r.setProperty('--vvh',h+'px');
+document.body.classList.toggle('kb',k>0);
+if(window.__fxUpd)window.__fxUpd();
+if(k)kbKeep();
+}
+function kbSoon(){clearTimeout(kbTimer);kbTimer=setTimeout(kbApply,110)}
+if(VV){VV.addEventListener('resize',kbSoon);VV.addEventListener('scroll',kbSoon)}
+addEventListener('resize',kbSoon);
+addEventListener('orientationchange',()=>setTimeout(kbApply,260));
+function scrollBox(el){let p=el.parentElement;while(p&&p!==document.body){const st=getComputedStyle(p);if(/(auto|scroll)/.test(st.overflowY)&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return null}
+function kbKeep(){
+const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select'))return;
+const box=scrollBox(a);if(!box)return;
+const rb=box.getBoundingClientRect(),ra=a.getBoundingClientRect(),pad=14;
+if(ra.bottom>rb.bottom-pad)box.scrollTop+=Math.ceil(ra.bottom-rb.bottom+pad);
+else if(ra.top<rb.top+pad)box.scrollTop-=Math.ceil(rb.top-ra.top+pad);
+}
+function bodyLock(){if(document.body.classList.contains('mo'))return;__sy=window.scrollY||0;document.body.style.top=(-__sy)+'px';document.body.classList.add('lk')}
+function bodyUnlock(){if(!document.body.classList.contains('lk'))return;document.body.classList.remove('lk');document.body.style.top='';try{window.scrollTo(0,__sy)}catch(e){}}
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input,textarea,select')){[130,380,800].forEach(ms=>setTimeout(kbApply,ms))}});
+document.addEventListener('focusout',()=>setTimeout(kbApply,80));
+kbApply();
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.f,nav button,.fab,.exh');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span'),z=Math.max(r.width,r.height)*2;s.className='rip';s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650);if(b.matches('nav button,.fab'))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}});
 let tx=0,ty=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if($('mw').innerHTML||e.target.closest('.chips,input,textarea,.md'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)<80||Math.abs(dy)>50)return;const i=TABS.findIndex(x=>x[0]===tab),n=i+(dx>0?1:-1);if(n>=0&&n<TABS.length)go(TABS[n][0])},{passive:true});
