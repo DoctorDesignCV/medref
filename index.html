@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.61">
+<meta name="app-version" content="2026-12-23.62">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.61';
+const APP_V='2026-12-23.62';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3054,8 +3054,8 @@ body[data-tab=calls] #view,body[data-tab=products] #view,body[data-tab=pharmacie
 /* ---------- 1. السطح: حفرة بتمشي ---------- */
 html body nav#nav{overflow:visible}
 html body nav#nav::before{
-  -webkit-mask-image:radial-gradient(circle 28px at var(--mx,50%) 1px,transparent 97%,#000 100%);
-          mask-image:radial-gradient(circle 28px at var(--mx,50%) 1px,transparent 97%,#000 100%);
+  -webkit-mask-image:radial-gradient(circle 29px at var(--mx,50%) 1px,transparent 97%,#000 100%);
+          mask-image:radial-gradient(circle 29px at var(--mx,50%) 1px,transparent 97%,#000 100%);
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 
 /* ---------- 2. الدايرة: نفس متغيّر الحفرة ---------- */
@@ -3067,21 +3067,21 @@ html body nav#nav .ind{
 /* حرف الحفرة نفسه: قوس 1px بيمشي على نفس --mx، مقصوص عند حرف البار العلوي —
    من غيره الحفرة مش بتتقري على خلفية غامقة لأن لون الصفحة قريب من لون البار */
 html body nav#nav .ind::before{
-  content:'';position:absolute;left:var(--mx,50%);top:3px;width:57px;height:57px;
-  margin:-28.5px 0 0 -28.5px;border-radius:50%;border:1px solid rgba(255,255,255,.17);
+  content:'';position:absolute;left:var(--mx,50%);top:3px;width:59px;height:59px;
+  margin:-29.5px 0 0 -29.5px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
   box-sizing:border-box;pointer-events:none;
-  -webkit-mask-image:linear-gradient(180deg,transparent 27px,#000 27.6px);
-          mask-image:linear-gradient(180deg,transparent 27px,#000 27.6px)}
+  -webkit-mask-image:linear-gradient(180deg,transparent 28px,#000 28.6px);
+          mask-image:linear-gradient(180deg,transparent 28px,#000 28.6px)}
 html[data-theme=light] body nav#nav .ind::before{border-color:rgba(14,39,36,.16)}
 html body nav#nav .ind::after{
   content:'';position:absolute;left:var(--mx,50%);top:-4px;width:50px;height:50px;margin:-25px 0 0 -25px;
   border-radius:50%;
   background:linear-gradient(180deg,var(--pr2),var(--pr));
-  box-shadow:0 10px 22px rgba(13,148,136,.40),0 3px 8px rgba(0,0,0,.22),
+  box-shadow:0 9px 20px rgba(0,0,0,.46),0 2px 6px rgba(0,0,0,.28),
              inset 0 1px 0 rgba(255,255,255,.32)}
 html[data-theme=light] body nav#nav .ind::after{
   background:linear-gradient(180deg,var(--pr2),var(--pr));
-  box-shadow:0 10px 20px rgba(13,148,136,.34),0 3px 8px rgba(9,60,56,.14),
+  box-shadow:0 9px 18px rgba(9,60,56,.24),0 2px 6px rgba(9,60,56,.12),
              inset 0 1px 0 rgba(255,255,255,.45)}
 
 /* ---------- 3. الأيقونة النشطة: طالعة جوه الدايرة ---------- */
@@ -3102,6 +3102,21 @@ html body nav#nav.gl button.on i,html body nav#nav.whl button.on i{animation:non
 }
 html body nav#nav.gl i{transition:none!important}
 
+</style>
+<style id="v62-contrast">
+/* ===== v62: البار يبان مختلف عن اللي وراه =====
+   المشكلة مكانت في الحفرة ولا في الدايرة: البار (#161f22) والصفحة اللي وراه
+   (‎--card #0f1719) نفس الدرجة تقريبًا، والحفرة اللي بتوّرِي نفس اللون مش حفرة.
+   الحل: البار في الثيم الغامق بقى أفتح درجة واضحة، فالحفرة بقت حدث تباين زي
+   المرجع (بار أبيض على صفحة غامقة). الثيم الفاتح زي ما هو — هناك التباين موجود
+   أصلًا. مفيش أي تغيير في الحفرة ولا القوس ولا الدايرة ولا ‎--mx. */
+html body nav#nav::before{
+  background:linear-gradient(180deg,#202c31,#1b262a);
+  border-color:rgba(255,255,255,.11);
+  box-shadow:0 18px 40px rgba(0,0,0,.52),0 3px 10px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme=light] body nav#nav::before{
+  background:#fff;border-color:rgba(14,39,36,.10);
+  box-shadow:0 16px 34px rgba(9,60,56,.20),0 3px 10px rgba(9,60,56,.10),inset 0 1px 0 rgba(255,255,255,.9)}
 </style>
 </body>
 </html>
