@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.56">
+<meta name="app-version" content="2026-12-23.57">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.56';
+const APP_V='2026-12-23.57';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2056,160 +2056,6 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
   }
 })();
 </script>
-<style id="v50-search">
-/* ===== v50: البحث رجع أيقونة =====
-   الحقل اللي كان واخد صف كامل تحت الهيدر اتشال من الصفحة، وبقى مكانه زرار صغير
-   في آخر صف العدد (على الشمال)، فالصفحة كسبت الصف ده.
-   الضغط عليه بيفتح كارت بحث فوق عند النوتش، مش من تحت، عشان الكيبورد ما يغطيهوش.
-   مفيش أي سطر من كود التطبيق اتعدل: نفس الـ input القديم لسه في الصفحة، مخفي،
-   والكارت بيكتب فيه ويبعتله نفس الـ input event، فالفلترة ماشية على نفس الهاندلر. */
-#q{display:none!important}
-.ph .pht{gap:10px}
-.sbtn{flex:none;width:36px;height:36px;padding:0;margin:0;border:1px solid var(--bd);border-radius:12px;
-  background:var(--card);color:var(--mu);display:grid;place-items:center;cursor:pointer;
-  box-shadow:0 1px 2px rgba(13,148,136,.07)}
-.sbtn svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sbtn.on{color:var(--pr);background:rgba(20,184,166,.13);border-color:rgba(20,184,166,.34)}
-
-/* الكارت: طبقة واحدة فوق عند النوتش، والكيبورد تحت ما بيلمسهاش */
-#mw .ov.schov{align-items:flex-start;background:rgba(0,0,0,.36)}
-#mw .ov.schov .md.sch{
-  width:calc(100% - 20px);max-width:440px;
-  margin:calc(env(safe-area-inset-top,0px) + 10px) 10px 0;
-  padding:12px;border:1px solid var(--bd);border-radius:20px;
-  box-shadow:0 18px 46px rgba(0,0,0,.5);overflow:hidden}
-#mw .ov.schov .md.sch::before{display:none}
-.schh{display:flex;align-items:center;gap:8px;padding:0 3px 10px}
-.schh b{font-size:14.5px;font-weight:800;color:var(--tx)}
-.schh i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--pr);opacity:0}
-.schh i.show{opacity:1}
-.schh i.z{color:var(--mu)}
-.schx{width:30px;height:30px;flex:none;border-radius:10px;border:1px solid var(--bd);background:var(--bg);
-  color:var(--mu);font:inherit;font-size:13px;font-weight:700;display:grid;place-items:center;cursor:pointer}
-.schf{display:flex;align-items:center;gap:9px;height:46px;padding:0 12px;border-radius:14px;
-  background:var(--inp);border:1px solid var(--bd)}
-.schf>svg{width:18px;height:18px;flex:none;stroke:var(--mu);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.schf input{flex:1;min-width:0;width:auto;height:44px;margin:0;padding:0;border:0;background:none;
-  font-size:16px;color:var(--tx);outline:none;box-shadow:none}
-.schf input::placeholder{color:var(--mu);opacity:.75}
-.schf input::-webkit-search-cancel-button,.schf input::-webkit-search-decoration{-webkit-appearance:none;display:none}
-.schc{display:none;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:50%;
-  background:var(--bd);color:var(--mu);place-items:center;cursor:pointer}
-.schc svg{width:11px;height:11px;display:block;stroke:currentColor;fill:none;stroke-width:2.8;stroke-linecap:round}
-.schf.has .schc{display:grid}
-
-@media (prefers-reduced-motion: no-preference){
-.sbtn{transition:transform var(--m-2) var(--m-spring),background var(--m-2) linear,color var(--m-2) linear,border-color var(--m-2) linear}
-.sbtn:active{transform:scale(.92)}
-.schf{transition:border-color var(--m-2) linear,box-shadow var(--m-2) linear}
-.schf:focus-within{border-color:var(--pr2);box-shadow:0 0 0 3px rgba(20,184,166,.13)}
-.schh i{transition:opacity var(--m-2) linear}
-/* حركة واحدة بس: الكارت بينزل ويقف. المحتوى اللي جواه مش بيرقص وراه */
-#mw .ov.schov .md{animation:v50pop var(--m-3) var(--m-out) both}
-#mw .ov.schov .md>*{animation:none}
-#mw .ov.bye.schov .md{animation:v50out 150ms var(--m-in) both}
-@keyframes v50pop{from{opacity:0;transform:translate3d(0,-10px,0) scale(.985)}to{opacity:1;transform:none}}
-@keyframes v50out{to{opacity:0;transform:translate3d(0,-8px,0) scale(.99)}}
-}
-/* مع تقليل الحركة: الكارت يظهر ويختفي على طول، بدون أي انزلاق */
-@media (prefers-reduced-motion: reduce){
-#mw .ov.schov .md,#mw .ov.bye.schov .md{animation:none!important}
-}
-</style>
-<script>
-/* v50: النص التاني للبحث. زي كل طبقة قبله: بيقرا الماركب ويضيف حواليه، وما بيلمسش
-   أي سطر من كود التطبيق. الزرار بيتزرع في صف العدد، والكارت بيكتب في نفس الـ input
-   المخفي (#q) عشان الفلترة تفضل هي هي بالحرف. */
-(function(){
-  var view=document.getElementById('view');
-  if(!view)return;
-  var MAG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.5"/><path d="M20 20l-4.4-4.4"/></svg>';
-  var XSV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  var btn=null,ct=0;
-
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function qEl(){return document.getElementById('q')}
-
-  function syncBtn(){
-    if(!btn)return;
-    var e=qEl();
-    btn.classList.toggle('on',!!(e&&String(e.value||'').trim()));
-  }
-
-  /* الزرار بيتحط في صف العدد كآخر عنصر (يعني أقصى الشمال في RTL)، وبيتعاد بناؤه مع كل صفحة */
-  function ensure(){
-    var pht=view.querySelector('.ph .pht');
-    if(!pht){btn=null;return}
-    var b=pht.querySelector('.sbtn');
-    if(!b){
-      b=document.createElement('button');
-      b.type='button';b.className='sbtn';
-      b.setAttribute('aria-label','بحث');b.title='بحث';
-      b.innerHTML=MAG;
-      pht.appendChild(b);
-    }
-    btn=b;syncBtn();
-  }
-  if('MutationObserver' in window)new MutationObserver(ensure).observe(view,{childList:true});
-  ensure();
-
-  /* التوصيل: بنكتب في #q وبنبعتله input، فالكود بتاعه هو اللي بيفلتر */
-  function drive(v){
-    var e=qEl();
-    if(e){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}
-    else{try{q=v;list(0)}catch(x){}}
-    var f=document.getElementById('schf');
-    if(f)f.classList.toggle('has',!!String(v||''));
-    syncBtn();
-    clearTimeout(ct);ct=setTimeout(count,150);
-  }
-  /* العدد في الكارت بيتقري من نفس البِل اللي التطبيق بيحدّثه، مش من حساب تاني */
-  function count(){
-    var out=document.getElementById('qcnt');
-    if(!out)return;
-    var e=qEl(),on=!!(e&&String(e.value||'').trim());
-    if(!on){out.textContent='';out.className='';return}
-    var pill=document.getElementById('phc'),txt=pill?String(pill.textContent||'').trim():'';
-    var zero=/^0(\s|$)/.test(txt);
-    out.textContent=zero?'مفيش نتيجة':txt;
-    out.className=zero?'show z':'show';
-  }
-
-  function open(){
-    var c=(typeof CFG!=='undefined')?CFG[tab]:null;
-    if(!c||typeof modal!=='function')return;
-    if(document.querySelector('#mw .md.sch'))return;   /* دبل تاب ما يفتحش مرتين */
-    var cur=String((qEl()||{}).value||'');
-    modal('<div class="schh"><b>بحث في '+esc(c.t)+'</b><i id="qcnt"></i><div class="sp"></div>'+
-      '<button class="schx" type="button" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div>'+
-      '<div class="schf'+(cur?' has':'')+'" id="schf">'+MAG+
-      '<input id="qo" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" '+
-      'autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="اكتب اسم أو كلمة">'+
-      '<button class="schc" id="schc" type="button" aria-label="مسح البحث" title="مسح">'+XSV+'</button></div>','sch');
-    var ov=document.querySelector('#mw .ov');
-    if(ov)ov.classList.add('schov');
-    var i=document.getElementById('qo');
-    if(!i)return;
-    i.value=cur;
-    count();
-    i.addEventListener('input',function(){drive(i.value)});
-    i.addEventListener('keydown',function(e){
-      if(e.key==='Enter'){e.preventDefault();try{i.blur()}catch(x){};closeM()}
-    });
-    var cl=document.getElementById('schc');
-    if(cl)cl.addEventListener('click',function(){i.value='';drive('');try{i.focus()}catch(x){}});
-    try{i.focus();i.setSelectionRange(cur.length,cur.length)}catch(x){}
-  }
-
-  document.addEventListener('click',function(e){
-    var b=e.target&&e.target.closest?e.target.closest('.sbtn'):null;
-    if(!b)return;
-    e.preventDefault();
-    open();
-  },true);
-})();
-</script>
 <style id="v53-docfilter">
 /* ===== v53: صفّين فلاتر (مناطق + تخصصات) بقوا سطر واحد =====
    قبل كده: شريطين بيتسحبوا أفقيًا، 15 تشيب، و100px من الصفحة رايحة عليهم.
@@ -2515,12 +2361,6 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
 @keyframes v55rowout{to{opacity:0;transform:translateY(-4px)}}
 @keyframes v55ck{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:none}}
 
-/* ---------- 3. كارت البحث والكيبورد ---------- */
-/* الباج: كل الطبقات بتترفع لفوق بمقدار --kb عشان الشيتات اللي بتيجي من تحت تفضل
-   فوق الكيبورد. كارت البحث مركّب عند النوتش من فوق، فالرفع ده كان بيطلّعه بره
-   الشاشة تمامًا (top:-326px) أول ما الكيبورد يظهر، والمستخدم مش شايف اللي بيكتبه.
-   الكارت مش محتاج الرفع، فبنلغيه للكارت بس. */
-#mw .ov.schov{transform:none!important}
 </style>
 <style id="v56-wheel">
 /* ===== v56: الشريط السفلي بقى بكرة =====
@@ -2721,6 +2561,179 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
   var k0=idxNow();
   setLens(k0);paint(k0);
   requestAnimationFrame(function(){var k=idxNow();setLens(k);paint(k)});
+})();
+</script>
+<style id="v57-search">
+/* ===== v57: البحث من الأول، من غير أي طبقة فوق الصفحة =====
+   اللي اتشال خالص: كارت البحث العائم (v50) وكل تصحيحاته، وطبقة الكيبورد بتاعته في v55.
+   مكانه: نفس صف العنوان بيفتح على حقل كتابة في مكانه بالظبط — مفيش أوفيرلاي، مفيش
+   translate، مفيش حاجة الكيبورد لازم يزحزحها. القايمة تحت بتتفلتر لايف زي ما هي،
+   والفلتر نفسه ماشي على نفس الـ input بتاع التطبيق (#q) وبنفس هاندلره، فمفيش أي
+   مسار بيانات جديد.
+
+   الحقل هو #q نفسه: مقفول بيبقى مستخبي (شفاف ومش بياخد لمس)، ولما تفتح بيظهر في
+   مكان الصف بنفس الارتفاع (36px) — فالصف ما بيتحركش ولا بكسل، والقايمة ما بتتحركش.
+   الصف (العدد + أيقونة البحث) بيفلّ ويصغر تحته في نفس اللحظة. زرار إلغاء على الطرف
+   بيرجّع الصف زي ما كان بالظبط وبيمسح البحث. */
+
+/* ---------- الصف ---------- */
+.ph{position:relative}
+.ph .pht{transition:opacity var(--m-2) linear,transform var(--m-2) var(--m-out)}
+.ph[data-s="1"] .pht{opacity:0;pointer-events:none;transform:scale(.97)}
+
+/* ---------- الحقل: نفس #q بتاع التطبيق، بس في مكان الصف ---------- */
+.ph #q{position:absolute;z-index:2;top:4px;left:2px;right:2px;width:auto;height:36px;margin:0;
+  padding:0 12px;padding-right:38px;padding-left:66px;
+  border:1px solid var(--bd);border-radius:12px;background-color:var(--inp);box-shadow:none;
+  color:var(--tx);font-size:16px;line-height:34px;outline:none;
+  opacity:0;pointer-events:none;transform:scale(.985);transform-origin:50% 50%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ba09c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.6' cy='10.6' r='6.5'/%3E%3Cpath d='M20 20l-4.4-4.4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;background-size:17px 17px;
+  transition:opacity var(--m-2) linear,transform var(--m-3) var(--m-out),border-color var(--m-2) linear}
+.ph #q::placeholder{color:var(--mu);opacity:.8}
+.ph #q::-webkit-search-cancel-button,.ph #q::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.ph[data-s="1"] #q{opacity:1;pointer-events:auto;transform:none;border-color:var(--pr2);
+  box-shadow:0 0 0 3px rgba(20,184,166,.13)}
+
+/* ---------- أيقونة البحث: نفس شكل v50، وبتتعلم لما يكون فيه بحث شغال ---------- */
+.sbtn{flex:none;width:36px;height:36px;padding:0;margin:0;border:1px solid var(--bd);border-radius:12px;
+  background:var(--card);color:var(--mu);display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 1px 2px rgba(13,148,136,.07)}
+.sbtn svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sbtn.on{color:var(--pr);background:rgba(20,184,166,.13);border-color:rgba(20,184,166,.34)}
+
+/* ---------- إلغاء ---------- */
+.sbc{position:absolute;z-index:3;top:4px;inset-inline-end:2px;height:36px;padding:0 12px;
+  border:0;border-radius:12px;background:none;color:var(--pr);font:inherit;font-size:13.5px;font-weight:800;
+  cursor:pointer;opacity:0;pointer-events:none;transition:opacity var(--m-2) linear}
+.ph[data-s="1"] .sbc{opacity:1;pointer-events:auto}
+
+@media (prefers-reduced-motion: no-preference){
+.sbtn{transition:transform var(--m-2) var(--m-spring),background var(--m-2) linear,color var(--m-2) linear,border-color var(--m-2) linear}
+.sbtn:active{transform:scale(.92)}
+.sbc:active{transform:scale(.96)}
+}
+@media (prefers-reduced-motion: reduce){
+.ph .pht,.ph #q,.sbc{transition:none}
+}
+</style>
+<script>
+/* v57: البحث في مكانه. الطبقة دي بتضيف زرار البحث وزرار الإلغاء على صف العنوان اللي
+   رسمه التطبيق، وبتفتح الحقل اللي هو أصلاً #q — نفس الـ input اللي التطبيق بيفلتر بيه.
+   مفيش input تاني، ومفيش إعادة إرسال أحداث: الكتابة بتروح لهاندلر التطبيق مباشرة. */
+(function(){
+  var view=document.getElementById('view');
+  if(!view)return;
+  var MAG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.5"/><path d="M20 20l-4.4-4.4"/></svg>';
+
+  function phEl(){return view.querySelector('.ph')}
+  function qEl(){return document.getElementById('q')}
+
+  /* الصف بيتعاد بناؤه مع كل صفحة (draw)، فبنتأكد إن الأزرار موجودة مع كل رسمة */
+  function sync(){
+    var p=phEl();
+    if(!p)return;
+    var row=p.querySelector('.pht');
+    if(!row)return;
+    if(!p.querySelector('[data-sbtn]')){
+      var b=document.createElement('button');
+      b.type='button';b.className='sbtn';b.setAttribute('data-sbtn','1');
+      b.setAttribute('aria-label','بحث');b.title='بحث';b.innerHTML=MAG;
+      row.appendChild(b);
+      var c=document.createElement('button');
+      c.type='button';c.className='sbc';c.setAttribute('data-sbc','1');
+      c.setAttribute('aria-label','إلغاء البحث');c.textContent='إلغاء';
+      p.appendChild(c);
+      p.dataset.s='';
+    }
+    var e=qEl(),on=!!(e&&String(e.value||'').trim());
+    var btn=p.querySelector('[data-sbtn]');
+    if(btn)btn.classList.toggle('on',on);
+    /* بحث مفتوح من غير نص ومش في focus = يتقفل (زي ما لو اتقفل بالإلغاء) */
+    if(p.dataset.s==='1'&&!on&&document.activeElement!==e)p.dataset.s='';
+  }
+
+  var sTop=0;
+  function scrEl(){return document.getElementById('scr')}
+  function open(p){
+    var e=qEl();
+    if(!e)return;
+    var sc=scrEl();
+    if(sc&&p.dataset.s!=='1')sTop=sc.scrollTop||0;
+    p.dataset.s='1';
+    /* بنطلّع صف البحث لأول الشاشة: الكيبورد بياكل نص الشاشة على الموبايلات الصغيرة،
+       وكده النتايج تبان تحته على طول بدل ما تفضل مخبية ورا الهيدر. ده سكرول، مش
+       تغيير في الشكل — ولما نقفل بنرجّع السكرول زي ما كان. */
+    toTop(p);
+    try{e.focus();var n=String(e.value||'').length;e.setSelectionRange(n,n)}catch(x){}
+    setTimeout(function(){if(p.dataset.s==='1')toTop(p)},380);
+  }
+  function toTop(p){
+    var sc=scrEl();
+    if(!sc||!p)return;
+    var r=p.getBoundingClientRect(),sr=sc.getBoundingClientRect();
+    var y=Math.max(0,sc.scrollTop+(r.top-sr.top)-6);
+    if(Math.abs(y-sc.scrollTop)>2)sc.scrollTop=y;
+  }
+  function close(p){
+    var e=qEl(),sc=scrEl();
+    p.dataset.s='';
+    if(e){
+      if(e.value){e.value='';e.dispatchEvent(new Event('input',{bubbles:true}))}
+      try{e.blur()}catch(x){}
+    }
+    if(sc){var y=sTop;setTimeout(function(){try{sc.scrollTop=y}catch(x){}},90)}
+  }
+
+  if('MutationObserver' in window)new MutationObserver(sync).observe(view,{childList:true});
+  sync();
+
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target:null;
+    if(!t)return;
+    if(t.closest('[data-sbtn]')){
+      e.preventDefault();
+      var p=phEl();
+      if(p){if(p.dataset.s==='1')close(p);else open(p)}
+      return;
+    }
+    if(t.closest('[data-sbc]')){
+      e.preventDefault();
+      var p2=phEl();
+      if(p2)close(p2);
+    }
+  },true);
+
+  /* الأيقونة بتتعلم أول ما يكون فيه نص، وأول ما يتفضى بترجع — من غير ما نستنى إعادة رسم */
+  document.addEventListener('input',function(e){
+    var t=e.target;
+    if(!t||t.id!=='q')return;
+    var p=phEl();
+    if(!p)return;
+    var btn=p.querySelector('[data-sbtn]');
+    if(btn)btn.classList.toggle('on',!!String(t.value||'').trim());
+  },true);
+
+  /* Enter بيقفل الكيبورد بس ويسيب الفلتر شغال — مش بيمسح البحث */
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter')return;
+    var t=e.target;
+    if(!t||t.id!=='q')return;
+    e.preventDefault();
+    try{t.blur()}catch(x){}
+  },true);
+
+  /* قفل الكيبورد (لمس أي مكان) وهو فاضي: الصف يرجع زي ما كان */
+  document.addEventListener('focusout',function(e){
+    var t=e.target;
+    if(!t||t.id!=='q')return;
+    setTimeout(function(){
+      var p=phEl(),el=qEl();
+      if(!p||!el)return;
+      if(document.activeElement===el)return;
+      if(!String(el.value||'').trim())p.dataset.s='';
+    },120);
+  },true);
 })();
 </script>
 </body>
