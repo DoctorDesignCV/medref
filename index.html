@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.55">
+<meta name="app-version" content="2026-12-23.56">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.55';
+const APP_V='2026-12-23.56';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2522,5 +2522,206 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
    الكارت مش محتاج الرفع، فبنلغيه للكارت بس. */
 #mw .ov.schov{transform:none!important}
 </style>
+<style id="v56-wheel">
+/* ===== v56: الشريط السفلي بقى بكرة =====
+   الهندسة زي ما هي بالحرف: نفس الارتفاع (5px + 40px)، نفس bottom:0 في وضع التطبيق،
+   نفس مكان الشريط في السفاري، نفس radius 22px، ونفس الاختفاء بالسكرول.
+   اللي اتغير هو اللي جوه الشريط وإزاي بيتحرك:
+   - الأيقونات بس، من غير أسماء — كل واحدة في خانة متساوية.
+   - أيقونة الصفحة الحالية هي الكبيرة الواضحة، والبعيدة عنها بتصغر وتتبلور بالتدريج.
+   - عدسة ناعمة (‎.ind) بتقعد تحت الأيقونة الحالية وبتتحرك معاها.
+   - السحب يمين وشمال بيحرّك العدسة والأحجام، وسايبها بتقع على أقرب صفحة.
+   - أيقونة الصفحة الحالية بتطفو وتتمرجح طول ما انت فيها.
+   كل الحركة transform/opacity/filter، والحركة الدائمة ورا prefers-reduced-motion. */
+
+html body nav#nav{gap:0;overflow:hidden;touch-action:none;isolation:isolate}
+
+/* ---------- العدسة: نفس عنصر .ind القديم، بس ظاهر وبقى دائرة نور ---------- */
+html body nav#nav .ind{display:block;position:absolute;z-index:0;pointer-events:none;
+  inset-inline-start:5px;width:calc((100% - 10px)/6);top:50%;bottom:auto;height:36px;margin-top:-18px;
+  border-radius:14px;background:none;box-shadow:none;
+  background-image:radial-gradient(circle at 50% 50%,rgba(20,184,166,.26),rgba(20,184,166,.08) 58%,rgba(20,184,166,0) 76%);
+  transform:translateX(calc(var(--i,0)*-100%))}
+:root[data-theme=light] html body nav#nav .ind{
+  background-image:radial-gradient(circle at 50% 50%,rgba(13,148,136,.20),rgba(13,148,136,.06) 58%,rgba(13,148,136,0) 76%)}
+
+/* ---------- الخانات: أيقونة بس، متساوية ---------- */
+html body nav#nav button{flex:1 1 0;min-width:0;height:40px;padding:0;gap:0;flex-direction:column;
+  justify-content:center;align-items:center;border-radius:14px;background:transparent;box-shadow:none;
+  color:var(--mu);transition:color var(--m-2) linear}
+html body nav#nav button.on{flex-grow:1;gap:0;background:transparent;box-shadow:none;color:var(--pr)}
+html body nav#nav button span{display:none}
+html body nav#nav button i{font-size:24px;line-height:1;flex:none;display:block;
+  transform:none;filter:none;opacity:1;transition:none;transform-origin:50% 60%}
+html body nav#nav button.on i{filter:none;opacity:1}
+/* الشارة تفضل عند ركن الأيقونة مهما كان حجمها */
+html body nav#nav .bdg{top:3px;inset-inline-start:calc(50% + 1px);inset-inline-end:auto}
+html body nav#nav button.on .bdg{inset-inline-start:calc(50% + 1px);inset-inline-end:auto;transform:none}
+
+@media (prefers-reduced-motion: no-preference){
+/* الحركة الدائمة: طفو خفيف مع ميل بسيط، طول ما الصفحة مفتوحة */
+html body nav#nav button.on i{animation:v48pop var(--m-4) var(--m-spring) both,v56float 3.4s 420ms ease-in-out infinite}
+/* أثناء السحب بنطفي الطفو عشان الحجم يتبع الصباع بالظبط */
+html body nav#nav.whl button.on i{animation:none}
+/* ولما الشريط يختفي بالسكرول الحركة تقف بدل ما تفضل شغالة في الخلفية */
+html body nav#nav.dock-hide button.on i{animation-play-state:paused}
+html body nav#nav.whl .ind{transition:none}
+html body nav#nav.snap .ind{transition:transform 340ms var(--m-spring)}
+html body nav#nav.whl i{transition:none!important;will-change:transform,filter,opacity}
+html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms linear,opacity 340ms linear}
+}
+@keyframes v56float{
+  0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+  32%{transform:translate3d(0,-1.6px,0) rotate(-3.2deg) scale(1.02)}
+  64%{transform:translate3d(0,.7px,0) rotate(2.4deg) scale(1.008)}
+  100%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+}
+</style>
+<script>
+/* v56: طبقة البكرة. زي كل الطبقات: بتقرا الشريط اللي رسمه التطبيق، وما بتلمسش كود
+   الصفحات ولا الـ go() ولا الـ nav(). الضغط على أيقونة لسه بيوصل لهاندلر التطبيق
+   زي ما هو؛ إحنا بس بنقرا مين اللي متعّلم (‎.on) وبنحسب أحجام/بلور الأيقونات منه.
+   السحب بيمسك على الشريط نفسه: pointerdown → الحركة بتحسب كسر (frac) بين الصفحتين،
+   والعدسة والأحجام بتتحرك معاه، ولما تسيب بتقع على أقرب صفحة بـ go() نفسها.
+   سحب أقل من 6px = ضغطة عادية، وبنمرر الكليك للتطبيق من غير ما نلمسه. */
+(function(){
+  var nav=document.getElementById('nav');
+  if(!nav)return;
+  var RM=false;
+  try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+
+  var drag=null,snapT=0,raf=0,swallow=false,lastBlur=[],busy=false;
+
+  function bs(){return nav.querySelectorAll('button')}
+  function idxNow(){
+    var b=bs(),k=-1;
+    for(var i=0;i<b.length;i++)if(b[i].classList.contains('on'))k=i;
+    return k<0?0:k;
+  }
+  function stepPx(){
+    var n=bs().length||1,r=nav.getBoundingClientRect();
+    return Math.max(28,(r.width-10)/n);
+  }
+  /* شكل الأيقونة على مسافة d من الصفحة الحالية: الحجم بالتدريج، البلور بالتدريج،
+     والبعيدة بتفقد شوية من تشبعها. d ممكن تكون كسرية أثناء السحب. */
+  function shape(d){
+    var s=1-0.22*Math.min(d,1)-0.12*Math.min(Math.max(d-1,0),1)-0.07*Math.min(Math.max(d-2,0),1);
+    var t=Math.min(d,3)/3;
+    return {s:s,y:-1.2*Math.max(0,1-d),bl:Math.round(t*2*4)/4,gr:Math.round(t*.35*20)/20,op:1-0.35*t};
+  }
+  function paint(frac){
+    var b=bs();
+    for(var i=0;i<b.length;i++){
+      var el=b[i].querySelector('i');
+      if(!el)continue;
+      var q=shape(Math.abs(i-frac));
+      el.style.transform='translate3d(0,'+q.y.toFixed(2)+'px,0) scale('+q.s.toFixed(3)+')';
+      el.style.opacity=q.op.toFixed(2);
+      if(lastBlur[i]!==q.bl||el.style.filter.indexOf('blur')<0){
+        lastBlur[i]=q.bl;
+        el.style.filter=q.bl?'blur('+q.bl+'px) grayscale('+q.gr+')':(q.gr?'grayscale('+q.gr+')':'none');
+      }
+    }
+  }
+  function setLens(v){nav.style.setProperty('--i',v)}
+
+  /* أي تغيير في الصفحة الحالية (ضغطة على أيقونة، go() من مكان تاني) بيعيد الرسم */
+  if('MutationObserver' in window){
+    new MutationObserver(function(ms){
+      if(drag||busy)return;
+      for(var i=0;i<ms.length;i++){
+        var m=ms[i];
+        if(m.target===nav&&m.attributeName==='class')continue;   /* whl / snap بتوعنا */
+        var k=idxNow();
+        setLens(k);paint(k);
+        return;
+      }
+    }).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true,childList:true});
+  }
+
+  /* ---------- السحب ---------- */
+  function down(e){
+    if(e.isPrimary===false)return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    var n=bs().length;
+    if(n<2)return;
+    clearTimeout(snapT);
+    busy=false;
+    nav.classList.remove('snap');
+    drag={x0:e.clientX,y0:e.clientY,last:e.clientX,t:performance.now(),v:0,base:idxNow(),moved:false,pid:e.pointerId,frac:idxNow()};
+    window.addEventListener('pointermove',move,{passive:true});
+    window.addEventListener('pointerup',up,{passive:true});
+    window.addEventListener('pointercancel',up,{passive:true});
+  }
+  function move(e){
+    if(!drag||e.pointerId!==drag.pid)return;
+    var dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+    if(!drag.moved){
+      if(Math.abs(dx)<6&&Math.abs(dy)<10)return;
+      if(Math.abs(dy)>Math.abs(dx)*1.25)return;      /* حركة رأسية: مش بكرة */
+      drag.moved=true;
+      nav.classList.add('whl');
+      var pr=nav.querySelectorAll('.prs');
+      for(var i=0;i<pr.length;i++)pr[i].classList.remove('prs');
+    }
+    var now=performance.now(),dt=now-drag.t;
+    if(dt>0){drag.v=(e.clientX-drag.last)/dt;drag.t=now;drag.last=e.clientX}
+    var n=bs().length;
+    drag.frac=Math.max(-0.45,Math.min(n-0.55,drag.base+dx/stepPx()));
+    if(!raf)raf=requestAnimationFrame(function(){
+      raf=0;
+      if(!drag||!drag.moved)return;
+      setLens(drag.frac.toFixed(3));
+      paint(drag.frac);
+    });
+  }
+  function up(e){
+    if(!drag||e.pointerId!==drag.pid)return;
+    window.removeEventListener('pointermove',move);
+    window.removeEventListener('pointerup',up);
+    window.removeEventListener('pointercancel',up);
+    var d=drag;drag=null;
+    if(raf){cancelAnimationFrame(raf);raf=0}
+    if(!d.moved)return;                               /* ضغطة: الكليك بيمشي للتطبيق زي ما هو */
+    swallow=true;setTimeout(function(){swallow=false},500);
+    var n=bs().length;
+    var dx=(e.clientX||d.last)-d.x0;
+    var target=Math.round(d.frac);
+    target=Math.max(0,Math.min(n-1,target));
+    busy=true;
+    nav.classList.add('snap');
+    setLens(target);
+    paint(target);
+    if(target!==d.base){
+      try{go(TABS[target][0])}catch(err){}
+    }
+    clearTimeout(snapT);
+    snapT=setTimeout(function(){
+      nav.classList.remove('snap','whl');
+      busy=false;
+      var k=idxNow();
+      setLens(k);paint(k);
+    },380);
+  }
+
+  nav.addEventListener('pointerdown',down,{passive:true});
+  /* التطبيق عنده سوّيب قديم على مستوى المستند (80px) بيغيّر الصفحة؛ سحب الشريط مش
+     سحب صفحة، فلما يكون فيه سحب فعلي بنمنع الـ touchend يوصله — وإلا السحبة الواحدة
+     كانت بتنقل صفحتين. الضغطة العادية (من غير سحب) بتعدي عادي. */
+  nav.addEventListener('touchend',function(e){
+    if(!swallow)return;
+    e.stopPropagation();
+  },true);
+  /* الكليك اللي بييجي بعد سحب ما يوصلش للتطبيق، عشان ما نغيّرش الصفحة مرتين */
+  nav.addEventListener('click',function(e){
+    if(!swallow)return;
+    e.stopPropagation();e.preventDefault();
+  },true);
+
+  var k0=idxNow();
+  setLens(k0);paint(k0);
+  requestAnimationFrame(function(){var k=idxNow();setLens(k);paint(k)});
+})();
+</script>
 </body>
 </html>
