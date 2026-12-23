@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.73">
+<meta name="app-version" content="2026-12-23.74">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.73';
+const APP_V='2026-12-23.74';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3043,6 +3043,29 @@ body[data-tab=calls] .phero .ecg,body[data-tab=products] .phero .ecg,body[data-t
 body[data-tab=calls] .phero .hcontent,body[data-tab=products] .phero .hcontent,body[data-tab=pharmacies] .phero .hcontent,body[data-tab=doctors] .phero .hcontent{margin:6px 0 0;gap:10px}
 body[data-tab=calls] .phero .hlogo,body[data-tab=products] .phero .hlogo,body[data-tab=pharmacies] .phero .hlogo,body[data-tab=doctors] .phero .hlogo{width:44px;height:44px;border-radius:14px;font-size:21px}
 body[data-tab=calls] .phero h1,body[data-tab=products] .phero h1,body[data-tab=pharmacies] .phero h1,body[data-tab=doctors] .phero h1{font-size:clamp(20px,5.8vw,25px);line-height:1.2}
+</style>
+<style id="v74-heroglow">
+/* ===== v74: هيدر صفحات القوايم بقى فيه حركة مستمرة زي الرئيسية =====
+   طبقة إضاءة بتتحرك ببطء (transform فقط) + لمعة بتمشي على العنوان. مفيش حاجة بتتحرك
+   في الـ layout، وكله بيتوقف مع prefers-reduced-motion. */
+.phero::before{content:"";position:absolute;inset:-45%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(40% 40% at 20% 30%,rgba(45,212,191,.40),transparent 70%),
+    radial-gradient(36% 36% at 82% 70%,rgba(56,189,248,.30),transparent 70%),
+    radial-gradient(30% 30% at 60% 6%,rgba(167,139,250,.26),transparent 70%);
+  animation:v74drift 18s ease-in-out infinite alternate;will-change:transform}
+@keyframes v74drift{
+  from{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+  to{transform:translate3d(5%,-4%,0) rotate(7deg) scale(1.12)}}
+.phero>.hbrand,.phero>.hcontent{position:relative;z-index:2}
+.phero h1{background-size:220% 100%;animation:v74shine 9s linear infinite}
+@keyframes v74shine{
+  0%{background-position:120% 0}
+  55%,100%{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){
+  .phero::before{animation:none}
+  .phero h1{animation:none}
+}
 </style>
 </body>
 </html>
