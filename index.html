@@ -2874,7 +2874,8 @@ html body nav#nav.snap .ind{transition:transform var(--m-4) var(--m-spring)}
 <script>
 (function(){
   var wrap=null,scrim=null,lastTab=null;
-  function isList(){try{return tab==='doctors'||tab==='pharmacies'}catch(e){return false}}
+  /* v66: البحث موجود في كل صفحة فيها صف بحث — الكول والمنتجات والصيدليات والدكاترة */
+  function isList(){try{return !!document.querySelector('.ph')&&Array.isArray(S[tab])}catch(e){return false}}
   function apply(v){
     try{q=v}catch(e){}
     clearTimeout(window.__gT);
