@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.54">
+<meta name="app-version" content="2026-12-23.55">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.54';
+const APP_V='2026-12-23.55';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2395,11 +2395,11 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
     w.innerHTML='<div class="drmsc" data-drmclose="1"></div>'+
       '<div class="drm" role="menu" aria-label="'+esc(title)+'">'+
       '<div class="drmh">'+esc(title)+'</div>'+
-      '<div class="drml">'+opts.map(function(o){
+      '<div class="drml">'+opts.map(function(o,ix){
         var on=String(o.v)===String(cur);
-        return '<button type="button" class="drmo'+(on?' on':'')+'" role="menuitemradio" aria-checked="'+(on?'true':'false')+'" data-'+key+'="'+esc(o.v)+'">'+
+        return '<button type="button" class="drmo'+(on?' on':'')+'" style="--i:'+ix+'" role="menuitemradio" aria-checked="'+(on?'true':'false')+'" data-'+key+'="'+esc(o.v)+'">'+
           CK+'<span class="t">'+esc(o.t)+'</span></button>';
-      }).join('')+'</div>'+(foot||'')+'</div>';
+      }).join('')+'</div>'+(foot?foot.replace('class="drmf"','class="drmf" style="--i:'+opts.length+'"'):'')+'</div>';
     document.body.appendChild(w);
     wrap=w;mnu=w.querySelector('.drm');openKey=key;
     pill.setAttribute('aria-expanded','true');
@@ -2454,5 +2454,73 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
   window.addEventListener('resize',function(){if(wrap)closeMenu()});
 })();
 </script>
+<style id="v55-glass">
+/* ===== v55: قايمة الفلاتر بقت زجاج، وبتدخل بحركة =====
+   قبل كده: خلفية مصمتة #232d2f (شكلها معتم ومسطّح) وحركة تكبير 200ms بالكاد تتشاف.
+   دلوقتي: سطح شفاف حقيقي — لون الكارت بنسبة 56% + بلور 28px وتشبّع 1.9، خط شعر
+   لامع على الحد العلوي، ولمعة رقيقة من فوق لتحت. نفس الشيء في الثيم الفاتح بدرجة
+   60% أبيض. لو المتصفح مش بيدعم البلور، اللون بيرجع مصمت تلقائيًا.
+   الحركة: القايمة بتطلع من الزرار اللي فتحتها (نقطة الأصل بتتحط في place()) بتكبير
+   .9 وميل 6px، والصفوف بتدخل ورا بعضها بـ18ms. الخروج 150ms بيفلّ ويصغّر.
+   كل ده جوه prefers-reduced-motion: no-preference زي باقي التطبيق. */
+
+/* ---------- 1. السطح: زجاج ---------- */
+.drm{
+  background-color:#0c1416;
+  background-color:color-mix(in srgb,#141d1f 46%,transparent);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.52),0 4px 14px rgba(0,0,0,.34),
+             inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 .5px rgba(255,255,255,.05);
+  -webkit-backdrop-filter:blur(28px) saturate(1.9);
+  backdrop-filter:blur(28px) saturate(1.9);
+  isolation:isolate}
+/* لمعة زجاج رقيقة فوق المحتوى، من غير ما تلمس النص */
+.drm::before{content:'';position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 40%,rgba(255,255,255,0) 66%)}
+.drmh,.drml,.drmf{position:relative;z-index:1}
+:root[data-theme=light] .drm{
+  background-color:#fff;
+  background-color:color-mix(in srgb,#fff 62%,transparent);
+  border-color:rgba(14,39,36,.12);
+  box-shadow:0 24px 54px rgba(9,60,56,.20),0 4px 12px rgba(9,60,56,.10),
+             inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(255,255,255,.6)}
+:root[data-theme=light] .drm::before{
+  background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.16) 42%,rgba(255,255,255,0) 72%)}
+/* فاصل الهيدر والفوتر يبان على الزجاج في الثيمين */
+.drmf{border-top-color:rgba(255,255,255,.13)}
+:root[data-theme=light] .drmf{border-top-color:rgba(14,39,36,.10)}
+/* لو مفيش دعم للبلور: سطح مصمت مقروء بدل زجاج مكسور */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+.drm{background-color:#1b2426}
+:root[data-theme=light] .drm{background-color:#fff}
+}
+
+/* ---------- 2. الحركة ---------- */
+.drmo .ck{transform-box:fill-box;transform-origin:50% 50%}
+@media (prefers-reduced-motion: no-preference){
+/* القايمة بتكبر من الزرار: الأصل عند حرف الزرار، فالتكبير بيطلع منه مش من النص */
+.drm{animation:v55glass 280ms var(--m-spring) both}
+.drmw.out .drm{animation:v55glassout 150ms var(--m-in) both}
+.drmh{animation:v55row 240ms var(--m-out) backwards}
+.drmo{animation:v55row 260ms var(--m-out) backwards;animation-delay:calc(30ms + var(--i,0)*18ms)}
+.drmf{animation:v55row 260ms var(--m-out) backwards;animation-delay:calc(30ms + var(--i,0)*18ms)}
+.drmo.on .ck{animation:v55ck 340ms var(--m-spring) backwards;animation-delay:calc(110ms + var(--i,0)*18ms)}
+/* الخروج أسرع من الدخول: بيفلّ ويصغّر من نفس نقطة الأصل */
+.drmw.out .drmh,.drmw.out .drmo,.drmw.out .drmf{animation:v55rowout 120ms linear both}
+}
+@keyframes v55glass{from{opacity:0;transform:scale(.9) translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes v55glassout{to{opacity:0;transform:scale(.97) translateY(-3px)}}
+@keyframes v55row{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+@keyframes v55rowout{to{opacity:0;transform:translateY(-4px)}}
+@keyframes v55ck{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:none}}
+
+/* ---------- 3. كارت البحث والكيبورد ---------- */
+/* الباج: كل الطبقات بتترفع لفوق بمقدار --kb عشان الشيتات اللي بتيجي من تحت تفضل
+   فوق الكيبورد. كارت البحث مركّب عند النوتش من فوق، فالرفع ده كان بيطلّعه بره
+   الشاشة تمامًا (top:-326px) أول ما الكيبورد يظهر، والمستخدم مش شايف اللي بيكتبه.
+   الكارت مش محتاج الرفع، فبنلغيه للكارت بس. */
+#mw .ov.schov{transform:none!important}
+</style>
 </body>
 </html>
