@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.63">
+<meta name="app-version" content="2026-12-23.70">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.63';
+const APP_V='2026-12-23.70';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2924,6 +2924,73 @@ html body nav#nav.snap .ind{transition:transform var(--m-4) var(--m-spring)}
     if(e.key!=='Escape'||!wrap)return;
     e.preventDefault();close(true);
   },true);
+})();
+</script>
+<style id="v69-fx">
+.card,.st,.chip{transition:transform .18s cubic-bezier(.3,1.6,.5,1),filter .18s}
+.card:active,.st:active{transform:scale(.975);filter:brightness(1.08)}
+.chip:active{transform:scale(.92)}
+.card:focus-visible,button:focus-visible{outline:2px solid var(--pr2);outline-offset:2px}
+.toast{animation:fxToast .42s cubic-bezier(.2,1.5,.4,1)}
+@keyframes fxToast{from{opacity:0;scale:.8}}
+nav button:active svg,nav button:active span{scale:1.18}
+.fx-p{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999}
+.ib.snd-off{opacity:.5}
+@media(prefers-reduced-motion:reduce){.card,.st,.chip{transition:none}.toast{animation:none}}
+</style>
+<script id="v69-sound">
+(()=>{
+let on=false,ac,last=0;try{on=localStorage.getItem('medref_snd')==='1'}catch(e){}
+function play(notes,type='sine',vol=.07){
+ if(!on)return;
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ notes.forEach(([f,at,len])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02)})}catch(e){}
+}
+const SFX={
+ tap:()=>play([[620,0,.05]],'triangle',.05),
+ nav:i=>play([[440*Math.pow(2,i/12*2),0,.09]]),
+ open:()=>play([[392,0,.09],[587,.05,.12]]),
+ close:()=>play([[523,0,.08],[349,.05,.1]]),
+ ok:()=>play([[523,0,.12],[659,.08,.12],[784,.16,.22]]),
+ del:()=>play([[220,0,.12],[147,.09,.2]],'triangle'),
+ err:()=>play([[180,0,.11],[180,.14,.16]],'square',.035),
+ info:()=>play([[880,0,.1]])
+};
+function burst(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate)return;
+ const C=['#2dd4bf','#f5b942','#fb7185','#60a5fa','#a78bfa'];
+ for(let i=0;i<26;i++){const p=document.createElement('i');p.className='fx-p';p.style.cssText=`left:50%;top:60%;background:${C[i%5]}`;document.body.appendChild(p);
+  const a=Math.PI*2*i/26,d=70+Math.random()*110;
+  p.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-60}px) rotate(400deg)`,opacity:0}],{duration:900,easing:'cubic-bezier(.15,.7,.3,1)'}).onfinish=()=>p.remove()}
+}
+document.addEventListener('click',e=>{
+ const n=e.target.closest('nav button');
+ if(n){SFX.nav([...n.parentElement.querySelectorAll('button')].indexOf(n));return}
+ if(e.target.closest('.snd'))return;
+ if(e.target.closest('button,.btn,.chip,.card,a,.st')){last=Date.now();SFX.tap()}
+},true);
+const SVG_ON='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 6a9 9 0 0 1 0 12"/></svg>';
+const SVG_OFF='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9.5l4.5 5M20.5 9.5l-4.5 5"/></svg>';
+const ICON=()=>on?SVG_ON:SVG_OFF;
+function addBtn(){document.querySelectorAll('.htools').forEach(h=>{if(h.querySelector('.snd'))return;
+ const b=document.createElement('button');b.type='button';b.className='ib snd'+(on?'':' snd-off');b.innerHTML=ICON();b.setAttribute('aria-label','الأصوات');
+ b.onclick=()=>{on=!on;try{localStorage.setItem('medref_snd',on?'1':'0')}catch(e){}document.querySelectorAll('.snd').forEach(x=>{x.innerHTML=ICON();x.classList.toggle('snd-off',!on)});SFX.ok()};
+ h.prepend(b)})}
+const isOv=n=>n.nodeType===1&&n.matches('.ov,.md');
+let rafP=false;function schedBtn(){if(rafP)return;rafP=true;requestAnimationFrame(()=>{rafP=false;addBtn()})}
+new MutationObserver(ms=>{let add=false,rm=false;
+ ms.forEach(m=>{m.addedNodes.forEach(n=>{
+   if(n.nodeType!==1)return;
+   if(n.matches('.toast')){const t=n.textContent;
+     if(/حذف|مسح/.test(t))SFX.del();else if(/خطأ|تعذ|فشل|اكتب|اختر|لازم/.test(t))SFX.err();else if(/تم|✓|✅/.test(t)){SFX.ok();if(/زيارة|تحصيل/.test(t))burst()}else SFX.info()}
+   else if(isOv(n))add=true});
+  m.removedNodes.forEach(n=>{if(isOv(n))rm=true})});
+ if(add&&!rm)SFX.open();else if(rm&&!add&&Date.now()-last<900)SFX.close();
+ schedBtn();
+}).observe(document.body,{childList:true,subtree:true});
+addBtn();
 })();
 </script>
 </body>
