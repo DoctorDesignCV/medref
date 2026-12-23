@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.57">
+<meta name="app-version" content="2026-12-23.58">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.57';
+const APP_V='2026-12-23.58';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2000,59 +2000,7 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
     new MutationObserver(stagger).observe(mw,{childList:true});
     stagger();
 
-    var md=null,dragging=false,moved=false,startY=0,cur=0,swallow=false;
-    mw.addEventListener('touchstart',function(e){
-      if(e.touches.length!==1)return;
-      md=mw.querySelector('.md');
-      if(!md)return;
-      if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
-      if(md.scrollTop>0)return;                    /* the sheet is scrolled: let it scroll */
-      dragging=true;moved=false;startY=e.touches[0].clientY;cur=0;
-    },{passive:true});
-    mw.addEventListener('touchmove',function(e){
-      if(!dragging)return;
-      var dy=e.touches[0].clientY-startY;
-      if(!moved){
-        if(dy<8)return;
-        if(md.scrollTop>0){dragging=false;return}
-        moved=true;
-        md.style.animation='none';
-        md.style.transition='none';
-        md.classList.add('drag');
-      }
-      if(dy<0)dy=0;
-      var t=Math.pow(dy,.86)*1.25;                 /* a little resistance, so it feels weighted */
-      if(t>md.offsetHeight)t=md.offsetHeight;
-      cur=t;
-      md.style.transform='translate3d(0,'+t+'px,0)';
-      e.preventDefault();                          /* only while actually dragging the sheet */
-    },{passive:false});
-    function endDrag(){
-      if(!dragging)return;
-      dragging=false;
-      if(!moved)return;
-      moved=false;
-      md.classList.remove('drag');
-      if(cur>90){                                  /* far enough: close it */
-        md.style.animation='';md.style.transition='';md.style.transform='';
-        if(typeof closeM==='function')closeM();
-      }else{                                       /* not far enough: spring back */
-        md.style.transition='transform 260ms var(--m-spring)';
-        md.style.transform='';
-        setTimeout(function(){
-          if(md){md.style.transition='';md.style.transform=''}
-        },280);
-      }
-      /* the tap that ends a drag must not also count as a tap on the backdrop */
-      swallow=true;setTimeout(function(){swallow=false},380);
-    }
-    mw.addEventListener('touchend',endDrag,{passive:true});
-    mw.addEventListener('touchcancel',endDrag,{passive:true});
-    mw.addEventListener('click',function(e){
-      if(!swallow)return;
-      swallow=false;
-      e.stopPropagation();e.preventDefault();
-    },true);
+    /* v58: السحب اتنقل بالكامل لطبقة v58 — النسخة القديمة اتشالت من هنا */
   }
 })();
 </script>
@@ -2646,7 +2594,15 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
       p.appendChild(c);
       p.dataset.s='';
     }
-    var e=qEl(),on=!!(e&&String(e.value||'').trim());
+    /* الكاش بتاع الصفحات بيرجّع الهيدر زي ما كان سايبه، فالحقل ممكن يرجع بنص قديم
+       والتطبيق أصلاً ماسح البحث (q=''). بنوحّد الاتنين هنا: الحقل يتبع q، والحالة
+       تتبع الحقل. من غير السطر ده، التنقل بين الصفحات بيرجّع بحث ميت. */
+    var e=qEl();
+    try{
+      var aq=String(typeof q==='undefined'?'':q);
+      if(e&&document.activeElement!==e&&e.value!==aq)e.value=aq;
+    }catch(x){}
+    var on=!!(e&&String(e.value||'').trim());
     var btn=p.querySelector('[data-sbtn]');
     if(btn)btn.classList.toggle('on',on);
     /* بحث مفتوح من غير نص ومش في focus = يتقفل (زي ما لو اتقفل بالإلغاء) */
@@ -2694,7 +2650,10 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     if(t.closest('[data-sbtn]')){
       e.preventDefault();
       var p=phEl();
-      if(p){if(p.dataset.s==='1')close(p);else open(p)}
+      if(!p)return;
+      /* الضغط التاني على الأيقونة بيرجّع التركيز للحقل بس — مش بيمسح البحث.
+         المسح بس من زرار إلغاء. */
+      if(p.dataset.s==='1'){var e2=qEl();if(e2){try{e2.focus()}catch(x){}}}else open(p);
       return;
     }
     if(t.closest('[data-sbc]')){
@@ -2733,6 +2692,145 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
       if(document.activeElement===el)return;
       if(!String(el.value||'').trim())p.dataset.s='';
     },120);
+  },true);
+})();
+</script>
+<style id="v58-motion">
+/* ===== v58: نظام حركة واحد، بدل الأرقام اللي اتجمّعت طبقة فوق طبقة =====
+   المرجع اللي بعته عن الحركة نفسها: الشيت بيتسحب بالإيد وبيستقر، المؤشر بيمشي
+   بين الأيقونات على طول بدل ما ينط، والقوايم والكروت بتدخل على إيقاع واحد.
+   اللي هنا:
+   1. مقياس واحد للمدد + إيقاع واحد للتتابع (--m-stag). كل الحركات بتقرا منه.
+   2. الشيت: مقاومة مطاطية في الاتجاهين، بيتابع سرعة الإيد، وبيقفل/يرجع من نفس
+      المكان اللي سيبته فيه — من غير ما ينط لفوق الأول (ده اللي كان بيعمل الپوپ).
+   3. القوايم والكروت وبلوكات الصفحة: نفس التتابع ونفس المنحنى.
+   4. العدسة في الشريط: مدة واحدة، ونفس السبرينج.
+   كله transform/opacity بس، وجوه prefers-reduced-motion زي باقي التطبيق. */
+:root{
+  --m-1:110ms;                              /* الضغطة */
+  --m-2:200ms;                              /* تغيير حالة صغير */
+  --m-3:300ms;                              /* محتوى بيوصل */
+  --m-4:420ms;                              /* سطح كامل */
+  --m-stag:18ms;                            /* خطوة التتابع — رقم واحد لكل القوايم */
+  --m-out:cubic-bezier(.22,1,.36,1);        /* داخل: سريع ثم يستقر */
+  --m-in:cubic-bezier(.5,0,.75,0);          /* خارج: يمسك ثم يمشي */
+  --m-spring:cubic-bezier(.34,1.28,.5,1);   /* المرن: العدسة والشريط */
+  --m-std:cubic-bezier(.2,.7,.3,1);         /* الضغط: رايح جاي */
+}
+
+/* ---------- 1. تتابع واحد ---------- */
+@media (prefers-reduced-motion: no-preference){
+#view.view>*{animation-delay:calc(var(--i,0)*var(--m-stag))}
+#mw .md>*{animation-delay:calc(var(--i,0)*var(--m-stag))}
+.drmo{animation-delay:calc(30ms + var(--i,0)*var(--m-stag))}
+.drmf{animation-delay:calc(30ms + var(--i,0)*var(--m-stag))}
+/* كروت القايمة بتدخل على نفس الإيقاع — CSS بس، من غير أي JS إضافي */
+#list>*{animation:v58in var(--m-3) var(--m-out) both}
+#list>*:nth-child(1){animation-delay:0ms}
+#list>*:nth-child(2){animation-delay:var(--m-stag)}
+#list>*:nth-child(3){animation-delay:calc(var(--m-stag)*2)}
+#list>*:nth-child(4){animation-delay:calc(var(--m-stag)*3)}
+#list>*:nth-child(5){animation-delay:calc(var(--m-stag)*4)}
+#list>*:nth-child(6){animation-delay:calc(var(--m-stag)*5)}
+#list>*:nth-child(7){animation-delay:calc(var(--m-stag)*6)}
+#list>*:nth-child(8){animation-delay:calc(var(--m-stag)*7)}
+#list>*:nth-child(9){animation-delay:calc(var(--m-stag)*8)}
+#list>*:nth-child(n+10){animation-delay:calc(var(--m-stag)*9)}
+}
+
+/* ---------- 2. مدة واحدة للأسطح اللي كانت بأرقام مختلفة ---------- */
+html body nav#nav .ind{transition:transform var(--m-4) var(--m-spring)}
+html body nav#nav.snap .ind{transition:transform var(--m-4) var(--m-spring)}
+.btn,.ib,.tadd,.xdel,.dchip,.cald,.calnav,.dp,.f,.sbtn,.drfp,.hp{
+  transition:transform var(--m-1) var(--m-std),background var(--m-2) linear,color var(--m-2) linear,border-color var(--m-2) linear,opacity var(--m-2) linear}
+.card,.exh,.tq,.st,.pitem,.prow,.chip,.ntsbtn,.tmore,.phc,.fbl,.spchip,.drow .exh{
+  transition:transform var(--m-2) var(--m-spring),opacity var(--m-2) linear}
+/* الشيت: نفس مدة السطح في كل الاتجاهات */
+#mw .md{animation-duration:var(--m-4),100ms}
+#mw .ov.bye .md{animation-duration:220ms}
+
+@keyframes v58in{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+</style>
+<script>
+/* v58: نصف الشيت اللي بيتسحب. الأرقام القديمة كانت: مقاومة باتجاه واحد، قفل عند
+   90px ثابتة، و"رجوع" كان بيتمسح بعده transform فالشيت بينط لفوق قبل ما ينزل —
+   ده الپوپ اللي بيتشاف. دلوقتي: مقاومة مطاطية في الاتجاهين، القرار بسرعة الإيد
+   مش بمسافة ثابتة، والقفل بيكمل من مكان السيبان على طول. */
+(function(){
+  var mw=document.getElementById('mw');
+  if(!mw)return;
+  var RM=false;
+  try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  if(RM)return;
+
+  var md=null,dragging=false,moved=false,startY=0,cur=0,lastY=0,lastT=0,vel=0,swallow=false;
+
+  mw.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1)return;
+    md=mw.querySelector('.md');
+    if(!md)return;
+    if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
+    if(md.scrollTop>0)return;
+    dragging=true;moved=false;startY=e.touches[0].clientY;lastY=startY;lastT=performance.now();vel=0;cur=0;
+  },{passive:true});
+
+  mw.addEventListener('touchmove',function(e){
+    if(!dragging)return;
+    var y=e.touches[0].clientY,dy=y-startY;
+    if(!moved){
+      if(Math.abs(dy)<8)return;
+      if(dy>0&&md.scrollTop>0){dragging=false;return}
+      moved=true;
+      md.style.animation='none';
+      md.style.transition='none';
+      md.classList.add('drag');
+    }
+    var H=md.offsetHeight||1,t;
+    /* مطاط في الاتجاهين: فوق الحد بيقاوم، وتحت الطول الكامل بيقاوم برضه */
+    if(dy<0)t=-Math.pow(-dy,.72)*.30;
+    else{
+      t=Math.pow(dy,.88)*1.22;
+      if(t>H)t=H+(t-H)*.18;
+    }
+    var now=performance.now(),dt=now-lastT;
+    if(dt>0){vel=(y-lastY)/dt;lastY=y;lastT=now}
+    cur=t;
+    md.style.transform='translate3d(0,'+t+'px,0)';
+    e.preventDefault();
+  },{passive:false});
+
+  function endDrag(){
+    if(!dragging)return;
+    dragging=false;
+    if(!moved)return;
+    moved=false;
+    md.classList.remove('drag');
+    var H=md.offsetHeight||1;
+    /* القرار: مسافة نسبية + سرعة الإيد. السحب لفوق ما بيقفلش أبدًا. */
+    var closeIt=(cur>H*.32)||(vel>.75&&cur>18);
+    if(cur<-30)closeIt=false;
+    if(closeIt){
+      var ov=mw.querySelector('.ov');
+      md.style.animation='none';                 /* بنوقف أنيميشن الخروج عشان ما يرتدش */
+      md.style.transition='transform 230ms var(--m-in)';
+      md.style.transform='translate3d(0,'+H+'px,0)';   /* بيكمل من مكان السيبان */
+      if(ov)ov.classList.add('bye');             /* الستارة بتفل معاه، مش بعده */
+      setTimeout(function(){if(typeof closeM==='function')closeM()},235);
+    }else{
+      /* رجوع هادي: نفس منحنى الدخول، من غير أوفرهوت = مفيش پوپ */
+      md.style.transition='transform var(--m-4) var(--m-out)';
+      md.style.transform='';
+      setTimeout(function(){if(md){md.style.transition='';md.style.transform=''}},440);
+    }
+    swallow=true;setTimeout(function(){swallow=false},420);
+  }
+  mw.addEventListener('touchend',endDrag,{passive:true});
+  mw.addEventListener('touchcancel',endDrag,{passive:true});
+  /* الضغطة اللي بتنتهي بسحب ما تتحسبش ضغطة على الستارة */
+  mw.addEventListener('click',function(e){
+    if(!swallow)return;
+    swallow=false;
+    e.stopPropagation();e.preventDefault();
   },true);
 })();
 </script>
