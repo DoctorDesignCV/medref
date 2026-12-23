@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.62">
+<meta name="app-version" content="2026-12-23.63">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.62';
+const APP_V='2026-12-23.63';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2330,7 +2330,7 @@ html body nav#nav .ind{display:block;position:absolute;z-index:0;pointer-events:
   border-radius:14px;background:none;box-shadow:none;
   background-image:radial-gradient(circle at 50% 50%,rgba(20,184,166,.26),rgba(20,184,166,.08) 58%,rgba(20,184,166,0) 76%);
   transform:translateX(calc(var(--i,0)*-100%))}
-html[data-theme=light] body nav#nav .ind{
+:root[data-theme=light] html body nav#nav .ind{
   background-image:radial-gradient(circle at 50% 50%,rgba(13,148,136,.20),rgba(13,148,136,.06) 58%,rgba(13,148,136,0) 76%)}
 
 /* ---------- الخانات: أيقونة بس، متساوية ---------- */
@@ -2395,63 +2395,33 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
   function shape(d){
     var s=1-0.22*Math.min(d,1)-0.12*Math.min(Math.max(d-1,0),1)-0.07*Math.min(Math.max(d-2,0),1);
     var t=Math.min(d,3)/3;
-    var up=Math.max(0,1-d);
-    return {s:s,y:-31*up*up,bl:Math.round(t*2*4)/4,gr:Math.round(t*.35*20)/20,op:1-0.35*t};
+    return {s:s,y:-1.2*Math.max(0,1-d),bl:Math.round(t*2*4)/4,gr:Math.round(t*.35*20)/20,op:1-0.35*t};
   }
   function paint(frac){
     var b=bs();
     for(var i=0;i<b.length;i++){
       var el=b[i].querySelector('i');
       if(!el)continue;
-      var dd=Math.abs(i-frac),q=shape(dd);
-      el.style.setProperty('--rise',q.y.toFixed(2)+'px');
+      var q=shape(Math.abs(i-frac));
       el.style.transform='translate3d(0,'+q.y.toFixed(2)+'px,0) scale('+q.s.toFixed(3)+')';
       el.style.opacity=q.op.toFixed(2);
-      var f=dd<0.14?'brightness(0) invert(1)':(q.bl?'blur('+q.bl+'px) grayscale('+q.gr+')':(q.gr?'grayscale('+q.gr+')':'none'));
-      if(lastBlur[i]!==f){lastBlur[i]=f;el.style.filter=f}
+      if(lastBlur[i]!==q.bl||el.style.filter.indexOf('blur')<0){
+        lastBlur[i]=q.bl;
+        el.style.filter=q.bl?'blur('+q.bl+'px) grayscale('+q.gr+')':(q.gr?'grayscale('+q.gr+')':'none');
+      }
     }
   }
-  /* --mx = نص الدايرة بالبكسل من حرف البار الشمال. الدايرة (‎.ind) والحفرة في
-     سطح البار (mask على ‎::before) بيقروا نفس المتغير، فمستحيل يتفارقوا. */
-  var curI=0,glideT=0;
-  function setLens(v){
-    v=parseFloat(v);if(!isFinite(v))v=0;
-    nav.style.setProperty('--i',v);
-    var w=nav.clientWidth,pad=8,slot=(w-pad*2)/6;
-    nav.style.setProperty('--mx',((w-pad)-(v+0.5)*slot).toFixed(2)+'px');
-  }
-  function glide(target,dur,done){
-    if(glideT){cancelAnimationFrame(glideT);glideT=0}
-    var from=curI;
-    if(RM||Math.abs(target-from)<0.001){
-      curI=target;setLens(target);paint(target);
-      if(done)done();
-      return;
-    }
-    nav.classList.add('gl');
-    var t0=0;
-    function step(t){
-      if(!t0)t0=t;
-      var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
-      curI=from+(target-from)*e;
-      setLens(curI);paint(curI);
-      if(p<1){glideT=requestAnimationFrame(step)}
-      else{glideT=0;curI=target;setLens(target);paint(target);nav.classList.remove('gl');if(done)done()}
-    }
-    glideT=requestAnimationFrame(step);
-  }
+  function setLens(v){nav.style.setProperty('--i',v)}
 
   /* أي تغيير في الصفحة الحالية (ضغطة على أيقونة، go() من مكان تاني) بيعيد الرسم */
   if('MutationObserver' in window){
     new MutationObserver(function(ms){
-      if(drag)return;
-      if(busy){setLens(curI);paint(curI);return}     /* سحب/انزلاق شغال: nav() كتب --i، بنرجّعه */
+      if(drag||busy)return;
       for(var i=0;i<ms.length;i++){
         var m=ms[i];
-        if(m.target===nav&&m.attributeName==='class')continue;   /* whl / snap / gl بتوعنا */
+        if(m.target===nav&&m.attributeName==='class')continue;   /* whl / snap بتوعنا */
         var k=idxNow();
-        if(Math.abs(k-curI)>0.001)glide(k,420);
-        else{setLens(k);paint(k)}
+        setLens(k);paint(k);
         return;
       }
     }).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true,childList:true});
@@ -2485,12 +2455,10 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     var now=performance.now(),dt=now-drag.t;
     if(dt>0){drag.v=(e.clientX-drag.last)/dt;drag.t=now;drag.last=e.clientX}
     var n=bs().length;
-    /* RTL: الصفحة اللي على الشمال رقمها أكبر، فسحب الصباع شمال بيزوّد الرقم */
-    drag.frac=Math.max(-0.45,Math.min(n-0.55,drag.base-dx/stepPx()));
+    drag.frac=Math.max(-0.45,Math.min(n-0.55,drag.base+dx/stepPx()));
     if(!raf)raf=requestAnimationFrame(function(){
       raf=0;
       if(!drag||!drag.moved)return;
-      curI=drag.frac;
       setLens(drag.frac.toFixed(3));
       paint(drag.frac);
     });
@@ -2509,17 +2477,19 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     var target=Math.round(d.frac);
     target=Math.max(0,Math.min(n-1,target));
     busy=true;
-    nav.classList.add('whl');
+    nav.classList.add('snap');
+    setLens(target);
+    paint(target);
     if(target!==d.base){
       try{go(TABS[target][0])}catch(err){}
     }
     clearTimeout(snapT);
-    glide(target,380,function(){
-      nav.classList.remove('whl','snap');
+    snapT=setTimeout(function(){
+      nav.classList.remove('snap','whl');
       busy=false;
       var k=idxNow();
-      if(Math.abs(k-curI)>0.001){curI=k;setLens(k);paint(k)}
-    });
+      setLens(k);paint(k);
+    },380);
   }
 
   nav.addEventListener('pointerdown',down,{passive:true});
@@ -2537,10 +2507,8 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
   },true);
 
   var k0=idxNow();
-  curI=k0;
   setLens(k0);paint(k0);
-  requestAnimationFrame(function(){var k=idxNow();curI=k;setLens(k);paint(k)});
-  window.addEventListener('resize',function(){setLens(curI)},{passive:true});
+  requestAnimationFrame(function(){var k=idxNow();setLens(k);paint(k)});
 })();
 </script>
 <style id="v57-search">
@@ -2866,257 +2834,5 @@ html body nav#nav.snap .ind{transition:transform var(--m-4) var(--m-spring)}
   },true);
 })();
 </script>
-<style id="v59-pin">
-/* ===== v59: الشكل من المرجع =====
-   أربع حاجات، زي ما هي في الصورة:
-   1. الشريط السفلي بقى بار عايمة مدوّرة، جواها دايرة فاتحة حوالين الأيقونة الحالية.
-      الحاوية نفسها لسه ملزوقة في bottom:0 في وضع التطبيق — البار بس هو اللي عايم
-      جواها بمسافة 8px، فالهندسة اللي اتعب عليها ما اتحركتش.
-   2. الهيدر: سطر صغير، رقم كبير، وزرارين على شكل حبة (واحد فاتح وواحد غامق).
-   3. القايمة بقت شيت فاتح مدوّر بيرتفع فوق الهيدر، بمقبض سحب في أوله وسطر عنوان
-      فيه فلتر على طرف وبحث على الطرف التاني.
-   4. كروت ملوّنة مرصوصة بتطلع من حرف الهيدر (المناطق).
-   اللي ما اتلمسش: قايمة الفلتر الزجاج (v55)، بكرة الشريط (v56)، البحث في مكانه
-   (v57)، ومقياس الحركة (v58). */
-
-:root{--sheet:#eef4f3;--sheet-card:#fff;--sheet-line:rgba(14,39,36,.09)}
-:root[data-theme=dark]{--sheet:#0f1719;--sheet-card:#141d20;--sheet-line:rgba(255,255,255,.07)}
-
-/* ---------- 1. البار العايمة ---------- */
-html body nav#nav{
-  left:12px;right:12px;bottom:0;transform:none;
-  padding:5px 8px calc(13px + env(safe-area-inset-bottom,0px));
-  background:transparent;border:0;box-shadow:none;border-radius:0;
-  -webkit-backdrop-filter:none;backdrop-filter:none}
-/* الأرصفة القديمة كانت بتزحّ الشريط بنص عرضه (left:50%); البار الجديد ملزوق بالحواف
-   فمفيش داعي للتحويل، واختفاء السكرول بقى على المحور الرأسي بس */
-html body nav#nav.dock-hide{transform:translateY(calc(100% + 26px)) scale(.97);opacity:0}
-html body nav#nav::before{
-  content:'';position:absolute;inset:0 0 8px 0;border-radius:26px;z-index:0;
-  background:#161f22;border:1px solid rgba(255,255,255,.09);
-  box-shadow:0 16px 36px rgba(0,0,0,.48),0 3px 10px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07)}
-html[data-theme=light] body nav#nav::before{
-  background:#fff;border-color:rgba(14,39,36,.10);
-  box-shadow:0 16px 34px rgba(9,60,56,.20),0 3px 10px rgba(9,60,56,.10),inset 0 1px 0 rgba(255,255,255,.9)}
-html[data-mode=app] body nav#nav{background:transparent}
-html[data-theme=light][data-mode=app] body nav#nav{background:transparent}
-html[data-mode=app]{background:var(--sheet)}     /* الشريط تحت البار يبقى نفس لون الشيت، مفيش شريط غامق */
-html[data-mode=app] #scr{padding-bottom:80px!important}
-
-/* الدايرة الفاتحة حوالين الأيقونة الحالية */
-html body nav#nav .ind{
-  top:50%;bottom:auto;height:38px;margin-top:-19px;
-  inset-inline-start:8px;width:calc((100% - 16px)/6);
-  border-radius:19px;background:none;background-image:none;box-shadow:none}
-html body nav#nav .ind::after{
-  content:'';position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
-  background:#f2f7f6;box-shadow:0 2px 8px rgba(0,0,0,.30),inset 0 -1px 0 rgba(0,0,0,.06)}
-html[data-theme=light] body nav#nav .ind::after{
-  background:#e9f0ee;box-shadow:0 3px 10px rgba(9,60,56,.16),inset 0 0 0 1px rgba(14,39,36,.06)}
-html body nav#nav button.on i{color:#0e2724}
-
-/* ---------- 2. الهيدر ---------- */
-.phero .hcontent.v59{flex-direction:column;align-items:flex-start;gap:0;margin-top:12px}
-.phero .hcontent.v59 .hlogo{width:44px;height:44px;border-radius:15px;font-size:21px;margin:0 0 12px}
-.phero .hcontent.v59 h1{
-  font-size:13.5px;font-weight:700;line-height:1.4;letter-spacing:.2px;
-  background:none;-webkit-text-fill-color:currentColor;color:rgba(255,255,255,.66)}
-.phero .hnum{display:block;font-size:46px;line-height:1.06;font-weight:800;color:#fff;letter-spacing:-1.4px;margin:2px 0 0}
-.phero .hnum small{font-size:15px;font-weight:700;color:rgba(255,255,255,.6);margin-inline-start:6px;letter-spacing:0}
-.phero .hact{display:flex;gap:9px;margin-top:13px}
-.hp{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 15px;border:0;border-radius:18px;
-  background:#f4f8f7;color:#0e2724;font:inherit;font-size:13px;font-weight:800;cursor:pointer;
-  box-shadow:0 4px 14px rgba(0,0,0,.22)}
-.hp.d{background:rgba(255,255,255,.13);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.20)}
-.hp:active{transform:scale(.96)}
-
-/* الكروت الملوّنة اللي بتطلع من حرف الهيدر */
-.hcards{position:absolute;top:96px;inset-inline-end:-14px;width:86px;height:150px;z-index:1;pointer-events:none}
-.hcards i{position:absolute;inset-inline-end:0;width:74px;height:132px;border-radius:16px;display:block;
-  box-shadow:-6px 10px 24px rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.22)}
-.hcards i:nth-child(1){background:linear-gradient(160deg,#f5c542,#e0a015);top:0;transform:translateX(-26px) rotate(-3deg)}
-.hcards i:nth-child(2){background:linear-gradient(160deg,#3ecf8e,#18a06a);top:7px;transform:translateX(-13px) rotate(-1.5deg)}
-.hcards i:nth-child(3){background:linear-gradient(160deg,#35c8f0,#0a8fc0);top:14px;transform:translateX(0)}
-.hcards b{position:absolute;top:158px;inset-inline-end:2px;font-size:11px;font-weight:700;color:rgba(255,255,255,.72);white-space:nowrap}
-
-/* ---------- 3. الشيت ---------- */
-body[data-tab=calls] main,body[data-tab=products] main,body[data-tab=pharmacies] main,body[data-tab=doctors] main{
-  padding:0;margin-top:0;max-width:none}
-body[data-tab=calls] #view,body[data-tab=products] #view,body[data-tab=pharmacies] #view,body[data-tab=doctors] #view{
-  position:relative;margin-top:-26px;padding:0 14px 14px;
-  background:var(--sheet);border-radius:26px 26px 0 0;min-height:72vh;
-  box-shadow:0 -14px 34px rgba(0,0,0,.20);border-top:1px solid var(--sheet-line)}
-#view[data-drf]::before{content:'';display:block;width:44px;height:4px;border-radius:2px;
-  background:var(--sheet-line);margin:9px auto 2px}
-/* سطر العنوان: فلتر — العدد — بحث */
-#view[data-drf] .pht{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:6px;margin:2px 0 6px}
-#view[data-drf] .pht .sp{display:none}
-#view[data-drf] .pht .phc{justify-self:center;background:none;color:var(--tx);font-size:15px;font-weight:800;padding:0}
-#view[data-drf] .pht .sbtn{justify-self:end;border:0;background:none;box-shadow:none;color:var(--mu)}
-#view[data-drf] .pht .sbtn.on{background:none;color:var(--pr)}
-.fbtn{width:36px;height:36px;padding:0;border:0;border-radius:12px;background:none;color:var(--mu);
-  display:grid;place-items:center;cursor:pointer}
-.fbtn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round}
-.fbtn.on{color:var(--pr)}
-/* الكروت على الشيت */
-#view[data-drf] .card{background:var(--sheet-card);border-color:var(--sheet-line)}
-#view[data-drf] .drf{margin:2px 0 8px}
-#view[data-drf] #list{padding-top:2px}
-</style>
-<script>
-/* v59: الطبقة اللي بتحوّل الشكل. زي كل الطبقات: بتقرا ماركب التطبيق وبتضيف حواليه،
-   وما بتلمسش كود الصفحات. الرقم في الهيدر من نفس بيانات التطبيق، والزراير بتنادي
-   حاجات موجودة أصلاً: الإضافة (data-add) والبحث (بيضغط أيقونة البحث نفسها). */
-(function(){
-  var phw=document.getElementById('phw'),view=document.getElementById('view');
-  if(!phw||!view)return;
-  var TABS6=['calls','products','pharmacies','doctors'];
-  var FILT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
-
-  function count(){
-    try{return (S[tab]||[]).length}catch(e){return 0}
-  }
-  function isList(){return TABS6.indexOf(tab)>=0}
-
-  /* ---------- الهيدر ---------- */
-  function hero(){
-    var hc=phw.querySelector('.phero .hcontent');
-    if(!hc)return;
-    if(!isList()){hc.classList.remove('v59');return}
-    if(hc.dataset.v59==='1')return;
-    hc.dataset.v59='1';
-    hc.classList.add('v59');
-    var n=count();
-    var num=document.createElement('b');
-    num.className='hnum';
-    num.textContent=n;
-    var act=document.createElement('div');
-    act.className='hact';
-    act.innerHTML='<button type="button" class="hp" data-add="1">➕ ضيف زيارة</button>'+
-                  '<button type="button" class="hp d" data-sopen="1">🔍 بحث</button>';
-    hc.appendChild(num);
-    hc.appendChild(act);
-    var ph=phw.querySelector('.phero');
-    if(ph&&!ph.querySelector('.hcards')){
-      var box=document.createElement('div');
-      box.className='hcards';
-      box.innerHTML='<i></i><i></i><i></i>';
-      ph.appendChild(box);
-    }
-  }
-
-  /* ---------- سطر العنوان: زرار الفلتر ---------- */
-  function row(){
-    if(!isList())return;
-    var p=view.querySelector('.ph');
-    if(!p)return;
-    var t=p.querySelector('.pht');
-    if(!t||t.querySelector('.fbtn'))return;
-    var b=document.createElement('button');
-    b.type='button';b.className='fbtn';b.setAttribute('data-fbtn','1');
-    b.setAttribute('aria-label','فلتر المنطقة');b.title='فلتر المنطقة';b.innerHTML=FILT;
-    b.setAttribute('data-drpick','a');          /* نفس هاندلر قايمة v54 بالحرف */
-    t.insertBefore(b,t.firstChild);
-  }
-
-  function sync(){
-    hero();
-    row();
-    var b=view.querySelector('.fbtn');
-    if(b){var afNow='';try{afNow=String(af||'')}catch(e){}
-      b.classList.toggle('on',!!afNow)}
-  }
-
-  if('MutationObserver' in window)new MutationObserver(sync).observe(phw,{childList:true,subtree:true});
-  if('MutationObserver' in window)new MutationObserver(sync).observe(view,{childList:true});
-  sync();
-
-  /* زرار البحث في الهيدر بيفتح نفس الحقل اللي في السطر */
-  document.addEventListener('click',function(e){
-    var t=e.target&&e.target.closest?e.target.closest('[data-sopen]'):null;
-    if(!t)return;
-    e.preventDefault();
-    var b=document.querySelector('[data-sbtn]');
-    if(b)b.click();
-  },true);
-})();
-</script>
-<style id="v60-disc">
-/* ===== v60: دايرة طالعة من البار وحفرة بتمشي معاها =====
-   الفكرة: البار بقى سطح واحد، وفيه حفرة دايرية (mask على ‎::before) على حرف البار
-   العلوي بالظبط، وفي نفس المكان دايرة مصمتة بلون البراند. الحفرة والدايرة بيقروا
-   نفس المتغير --mx (بالبكسل، بيتحسب في v56)، فمهما حصل — سحب، سnap، ضغطة، تغيير
-   مقاس الشاشة — الاتنين بيتحركوا في نفس الفريم بنفس الرقم. مفيش notch ثابت ومفيش
-   دايرة بتتزحلق لوحدها.
-   الدايرة أوسع من الحفرة بـ 1px من كل ناحية، فمفيش أي خيط فاصل بينهم في أي وضع.
-   الأيقونة النشطة بتطلع لفوق جوه الدايرة (‎--rise) وبتتحول لسيلويت أبيض بالفلتر. */
-
-/* ---------- 1. السطح: حفرة بتمشي ---------- */
-html body nav#nav{overflow:visible}
-html body nav#nav::before{
-  -webkit-mask-image:radial-gradient(circle 29px at var(--mx,50%) 1px,transparent 97%,#000 100%);
-          mask-image:radial-gradient(circle 29px at var(--mx,50%) 1px,transparent 97%,#000 100%);
-  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-
-/* ---------- 2. الدايرة: نفس متغيّر الحفرة ---------- */
-html body nav#nav .ind{
-  top:-2px;bottom:auto;height:0;margin:0;
-  inset-inline-start:0;inset-inline-end:0;width:auto;
-  border-radius:0;background:none;background-image:none;box-shadow:none;
-  transform:none!important;transition:none!important}
-/* حرف الحفرة نفسه: قوس 1px بيمشي على نفس --mx، مقصوص عند حرف البار العلوي —
-   من غيره الحفرة مش بتتقري على خلفية غامقة لأن لون الصفحة قريب من لون البار */
-html body nav#nav .ind::before{
-  content:'';position:absolute;left:var(--mx,50%);top:3px;width:59px;height:59px;
-  margin:-29.5px 0 0 -29.5px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
-  box-sizing:border-box;pointer-events:none;
-  -webkit-mask-image:linear-gradient(180deg,transparent 28px,#000 28.6px);
-          mask-image:linear-gradient(180deg,transparent 28px,#000 28.6px)}
-html[data-theme=light] body nav#nav .ind::before{border-color:rgba(14,39,36,.16)}
-html body nav#nav .ind::after{
-  content:'';position:absolute;left:var(--mx,50%);top:-4px;width:50px;height:50px;margin:-25px 0 0 -25px;
-  border-radius:50%;
-  background:linear-gradient(180deg,var(--pr2),var(--pr));
-  box-shadow:0 9px 20px rgba(0,0,0,.46),0 2px 6px rgba(0,0,0,.28),
-             inset 0 1px 0 rgba(255,255,255,.32)}
-html[data-theme=light] body nav#nav .ind::after{
-  background:linear-gradient(180deg,var(--pr2),var(--pr));
-  box-shadow:0 9px 18px rgba(9,60,56,.24),0 2px 6px rgba(9,60,56,.12),
-             inset 0 1px 0 rgba(255,255,255,.45)}
-
-/* ---------- 3. الأيقونة النشطة: طالعة جوه الدايرة ---------- */
-html body nav#nav button{overflow:visible}
-@keyframes v60pop{
-  0%{transform:translate3d(0,var(--rise,0px),0) scale(.86)}
-  55%{transform:translate3d(0,var(--rise,0px),0) scale(1.06)}
-  100%{transform:translate3d(0,var(--rise,0px),0) scale(1)}}
-@keyframes v56float{
-  0%{transform:translate3d(0,var(--rise,0px),0) rotate(0deg) scale(1)}
-  32%{transform:translate3d(0,calc(var(--rise,0px) - 1.6px),0) rotate(-3.2deg) scale(1.02)}
-  64%{transform:translate3d(0,calc(var(--rise,0px) + .7px),0) rotate(2.4deg) scale(1.008)}
-  100%{transform:translate3d(0,var(--rise,0px),0) rotate(0deg) scale(1)}}
-@media (prefers-reduced-motion: no-preference){
-html body nav#nav button.on i{animation:v60pop var(--m-4) var(--m-spring) both,v56float 3.4s 420ms ease-in-out infinite}
-/* أثناء السحب أو الانزلاق بين الصفحات: الرسم بالإيد كل فريم، مفيش أنيميشن ينافس */
-html body nav#nav.gl button.on i,html body nav#nav.whl button.on i{animation:none}
-}
-html body nav#nav.gl i{transition:none!important}
-
-</style>
-<style id="v62-contrast">
-/* ===== v62: البار يبان مختلف عن اللي وراه =====
-   المشكلة مكانت في الحفرة ولا في الدايرة: البار (#161f22) والصفحة اللي وراه
-   (‎--card #0f1719) نفس الدرجة تقريبًا، والحفرة اللي بتوّرِي نفس اللون مش حفرة.
-   الحل: البار في الثيم الغامق بقى أفتح درجة واضحة، فالحفرة بقت حدث تباين زي
-   المرجع (بار أبيض على صفحة غامقة). الثيم الفاتح زي ما هو — هناك التباين موجود
-   أصلًا. مفيش أي تغيير في الحفرة ولا القوس ولا الدايرة ولا ‎--mx. */
-html body nav#nav::before{
-  background:linear-gradient(180deg,#202c31,#1b262a);
-  border-color:rgba(255,255,255,.11);
-  box-shadow:0 18px 40px rgba(0,0,0,.52),0 3px 10px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)}
-html[data-theme=light] body nav#nav::before{
-  background:#fff;border-color:rgba(14,39,36,.10);
-  box-shadow:0 16px 34px rgba(9,60,56,.20),0 3px 10px rgba(9,60,56,.10),inset 0 1px 0 rgba(255,255,255,.9)}
-</style>
 </body>
 </html>
