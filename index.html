@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.71">
+<meta name="app-version" content="2026-12-23.72">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.71';
+const APP_V='2026-12-23.72';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -738,7 +738,7 @@ doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','ا
 };
 /* ألوان كل منتج مأخوذة من صورة العلبة نفسها */
 const PAL={tatsho:['#d21f26','#7d0f14'],floreen:['#1b4bc4','#0c2563'],joblo:['#0f80d6','#083a6b'],mazenger:['#e8801f','#7a3d05'],omega:['#0aa6c4','#04465e'],folid:['#d62a25','#1b3f9e']};
-const TABS=[['home','🏠','الرئيسية'],['today','📅','اليوم'],['calls','📞','الكول'],['products','💊','المنتجات'],['pharmacies','🏥','الصيدليات'],['doctors','👨‍⚕️','الدكاترة']];
+const TABS=[['home','<svg viewBox="0 0 24 24"><path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6h-3.2v-5.4H8.8v5.4H5.6A1.6 1.6 0 0 1 4 19z"/></svg>','الرئيسية'],['today','<svg viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M8.2 3.4v4M15.8 3.4v4M3.6 10.4h16.8"/></svg>','اليوم'],['calls','<svg viewBox="0 0 24 24"><path d="M6.4 3.6h3l1.5 3.9-2 1.5a12.2 12.2 0 0 0 6.1 6.1l1.5-2 3.9 1.5v3a2 2 0 0 1-2 2A16.6 16.6 0 0 1 4.4 5.6a2 2 0 0 1 2-2z"/></svg>','الكول'],['products','<svg viewBox="0 0 24 24"><rect x="2.6" y="8.6" width="18.8" height="6.8" rx="3.4" transform="rotate(-45 12 12)"/><path d="M9.6 9.6 14.4 14.4"/></svg>','المنتجات'],['pharmacies','<svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>','الصيدليات'],['doctors','<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.6 20.2a7.4 7.4 0 0 1 14.8 0"/></svg>','الدكاترة']];
 let tab='home',q='',af='',sf='',sT=0,mk=0,sw=0,__drew=0,pFrom='home';const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const OP=new Set();
 function curTheme(){return document.documentElement.dataset.theme||'dark'}
@@ -3024,5 +3024,13 @@ new MutationObserver(ms=>{let add=false,rm=false;
 addBtn();
 })();
 </script>
+<style id="v72-navicons">
+/* ===== v72: أيقونات الشريط السفلي بقت خط زي الهيدر، مش إيموجي ملوّن ===== */
+nav button i{filter:none!important}
+nav button i svg{width:22px;height:22px;display:block;stroke:currentColor;fill:none;
+  stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+nav button.on i svg{stroke-width:2}
+@media (max-height:700px){nav button i svg{width:20px;height:20px}}
+</style>
 </body>
 </html>
