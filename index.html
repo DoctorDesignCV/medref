@@ -2527,7 +2527,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
 /* ---------- الصف ---------- */
 .ph{position:relative}
 .ph .pht{transition:opacity var(--m-2) linear,transform var(--m-2) var(--m-out)}
-.ph[data-s="1"] .pht{opacity:0;pointer-events:none;transform:scale(.97)}
+.ph[data-s="1"] .pht{opacity:0;pointer-events:none;visibility:hidden;transform:scale(.97)}
 
 /* ---------- الحقل: نفس #q بتاع التطبيق، بس في مكان الصف ---------- */
 .ph #q{position:absolute;z-index:2;top:4px;left:2px;right:2px;width:auto;height:36px;margin:0;
@@ -2598,25 +2598,29 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
        والتطبيق أصلاً ماسح البحث (q=''). بنوحّد الاتنين هنا: الحقل يتبع q، والحالة
        تتبع الحقل. من غير السطر ده، التنقل بين الصفحات بيرجّع بحث ميت. */
     var e=qEl();
+    /* v65: البلاسهولدر بتاع التطبيق بيبدأ بإيموجي 🔍، وفوقه أيقونة الحقل نفسه — فكانوا
+       اتنين مكبّرين ورا بعض. بنشيل الإيموجي ونسيب أيقونة الحقل. */
+    try{if(e&&e.placeholder&&e.placeholder.indexOf('\uD83D\uDD0D')>=0)e.placeholder=e.placeholder.replace('\uD83D\uDD0D','').trim()}catch(x){}
     try{
       var aq=String(typeof q==='undefined'?'':q);
       if(e&&document.activeElement!==e&&e.value!==aq)e.value=aq;
     }catch(x){}
     var on=!!(e&&String(e.value||'').trim());
     var btn=p.querySelector('[data-sbtn]');
-    if(btn)btn.classList.toggle('on',on);
-    /* بحث مفتوح من غير نص ومش في focus = يتقفل (زي ما لو اتقفل بالإلغاء) */
-    if(p.dataset.s==='1'&&!on&&document.activeElement!==e)p.dataset.s='';
+    if(btn)btn.classList.toggle('on',on||sOpen);
+    /* v65: الحالة بقت في متغير مش في الـ DOM. أي إعادة رسم بتعمل .ph جديد فاضي،
+       والبحث كان بيتقفل لوحده في اللحظة دي. دلوقتي بنطبّق الحالة على العنصر الجديد. */
+    p.dataset.s=sOpen?'1':'';
   }
 
-  var sTop=0;
+  var sTop=0,sOpen=false,sAt=0;
   function scrEl(){return document.getElementById('scr')}
   function open(p){
     var e=qEl();
     if(!e)return;
     var sc=scrEl();
-    if(sc&&p.dataset.s!=='1')sTop=sc.scrollTop||0;
-    p.dataset.s='1';
+    if(sc&&!sOpen)sTop=sc.scrollTop||0;
+    sOpen=true;sAt=Date.now();p.dataset.s='1';
     /* بنطلّع صف البحث لأول الشاشة: الكيبورد بياكل نص الشاشة على الموبايلات الصغيرة،
        وكده النتايج تبان تحته على طول بدل ما تفضل مخبية ورا الهيدر. ده سكرول، مش
        تغيير في الشكل — ولما نقفل بنرجّع السكرول زي ما كان. */
@@ -2633,7 +2637,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
   }
   function close(p){
     var e=qEl(),sc=scrEl();
-    p.dataset.s='';
+    sOpen=false;p.dataset.s='';
     if(e){
       if(e.value){e.value='';e.dispatchEvent(new Event('input',{bubbles:true}))}
       try{e.blur()}catch(x){}
@@ -2653,7 +2657,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
       if(!p)return;
       /* الضغط التاني على الأيقونة بيرجّع التركيز للحقل بس — مش بيمسح البحث.
          المسح بس من زرار إلغاء. */
-      if(p.dataset.s==='1'){var e2=qEl();if(e2){try{e2.focus()}catch(x){}}}else open(p);
+      if(sOpen){var e2=qEl();if(e2){try{e2.focus()}catch(x){}}}else open(p);
       return;
     }
     if(t.closest('[data-sbc]')){
@@ -2690,7 +2694,8 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
       var p=phEl(),el=qEl();
       if(!p||!el)return;
       if(document.activeElement===el)return;
-      if(!String(el.value||'').trim())p.dataset.s='';
+      if(Date.now()-sAt<600)return;
+      if(!String(el.value||'').trim()){sOpen=false;p.dataset.s=''}
     },120);
   },true);
 })();
