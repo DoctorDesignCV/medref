@@ -5,7 +5,7 @@
 <title>د أحمد التركي</title>
 <meta name="app-version" content="2026-12-23.63">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
-<meta name="theme-color" content="#05080a">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
 <script>try{var _t=localStorage.getItem("medref_theme");document.documentElement.dataset.theme=(_t==="light"?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"></noscript>
 <style>
 :root{--bg:#eef4f3;--card:#fff;--inp:#fff;--tx:#0e2724;--mu:#5b7571;--pr:#0d9488;--pr2:#14b8a6;--ac:#f59e0b;--rd:#e11d48;--bd:#dbe7e5;--sh:0 6px 18px rgba(13,148,136,.10);--hd:linear-gradient(150deg,#0b6b64,#0f8d84 55%,#0b5f59);--g1:linear-gradient(135deg,#0f766e,#14b8a6);--g2:linear-gradient(135deg,#7c3aed,#a78bfa);--g3:linear-gradient(135deg,#ea580c,#f59e0b);--g4:linear-gradient(135deg,#e11d48,#fb7185);--g5:linear-gradient(135deg,#0284c7,#38bdf8);--g6:linear-gradient(135deg,#16a34a,#4ade80);color-scheme:light}
-:root[data-theme=dark]{--bg:#05080a;--card:#0f1719;--inp:#0a1012;--tx:#e8f1ef;--mu:#8ba09c;--pr:#14b8a6;--pr2:#2dd4bf;--ac:#f5b942;--rd:#fb7185;--bd:#1f2b2f;--sh:0 10px 24px rgba(0,0,0,.55);--hd:linear-gradient(160deg,#062622,#083531 55%,#04090b);--g1:linear-gradient(135deg,#0b4f4a,#0d7a71);--g2:linear-gradient(135deg,#4c1d95,#6d28d9);--g3:linear-gradient(135deg,#9a3412,#c2410c);--g4:linear-gradient(135deg,#9f1239,#be123c);--g5:linear-gradient(135deg,#075985,#0369a1);--g6:linear-gradient(135deg,#14532d,#15803d);color-scheme:dark}
+:root[data-theme=dark]{--bg:#000000;--card:#0f1719;--inp:#0a1012;--tx:#e8f1ef;--mu:#8ba09c;--pr:#14b8a6;--pr2:#2dd4bf;--ac:#f5b942;--rd:#fb7185;--bd:#1f2b2f;--sh:0 10px 24px rgba(0,0,0,.55);--hd:linear-gradient(160deg,#062622,#083531 55%,#04090b);--g1:linear-gradient(135deg,#0b4f4a,#0d7a71);--g2:linear-gradient(135deg,#4c1d95,#6d28d9);--g3:linear-gradient(135deg,#9a3412,#c2410c);--g4:linear-gradient(135deg,#9f1239,#be123c);--g5:linear-gradient(135deg,#075985,#0369a1);--g6:linear-gradient(135deg,#14532d,#15803d);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 html,body{touch-action:manipulation}
@@ -461,7 +461,7 @@ body.kb header .mesh{animation-play-state:paused}
 .tsub .pchip{margin-inline-end:6px;vertical-align:1px}
 /* ===== v44: floating frosted nav + fade-to-glass bed under it ===== */
 #nglass{position:fixed;left:0;right:0;bottom:0;height:calc(124px + env(safe-area-inset-bottom,0px));z-index:19;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,color-mix(in srgb,var(--bg) 30%,transparent) 38%,color-mix(in srgb,var(--bg) 78%,transparent) 66%,color-mix(in srgb,var(--bg) 97%,transparent) 86%,var(--bg) 100%);-webkit-backdrop-filter:blur(15px) saturate(1.35);backdrop-filter:blur(15px) saturate(1.35);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 30%,rgba(0,0,0,.85) 62%,#000 82%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 30%,rgba(0,0,0,.85) 62%,#000 82%,#000 100%);transition:opacity .25s,transform .3s}
-:root[data-theme=dark] #nglass{background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(5,8,10,.34) 38%,rgba(5,8,10,.82) 66%,rgba(5,8,10,.97) 86%,#05080a 100%)}
+:root[data-theme=dark] #nglass{background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(5,8,10,.34) 38%,rgba(5,8,10,.82) 66%,rgba(5,8,10,.97) 86%,#000000 100%)}
 nav{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:var(--navb,0px);max-width:520px;margin:0 auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-radius:26px;border:1px solid color-mix(in srgb,var(--bd) 75%,transparent);background:color-mix(in srgb,var(--card) 62%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.9);backdrop-filter:blur(24px) saturate(1.9);box-shadow:0 14px 34px rgba(0,0,0,.26),0 2px 8px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.10)}
 :root[data-theme=dark] nav{background:color-mix(in srgb,var(--card) 58%,transparent);box-shadow:0 18px 42px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
 nav .ind{top:6px;bottom:6px;border-radius:20px}
@@ -743,7 +743,7 @@ let tab='home',q='',af='',sf='',sT=0,mk=0,sw=0,__drew=0,pFrom='home';const RM=ma
 const OP=new Set();
 function curTheme(){return document.documentElement.dataset.theme||'dark'}
 function applyTheme(t,persist){document.documentElement.dataset.theme=t;if(persist){try{localStorage.setItem(THK,t)}catch(e){}}
-const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#05080a':'#0d9488');
+const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#000000':'#0d9488');
 document.querySelectorAll('[data-tgl]').forEach(b=>b.innerHTML=t==='dark'?IC.moon:IC.sun);window.__fxTheme&&window.__fxTheme()}
 function iconBtns(cls){return`<button class="${cls} addbtn" data-add="1" aria-label="إضافة" title="إضافة">${IC.add}</button><button class="${cls}" data-tgl="1" aria-label="تبديل المظهر">${curTheme()==='dark'?IC.moon:IC.sun}</button><button class="${cls}" data-bk="1" data-bki="1" aria-label="نسخة احتياطية" title="نسخة احتياطية">${IC.bk}<span class="dot"></span></button>`}
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
