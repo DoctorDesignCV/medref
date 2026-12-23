@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.70">
+<meta name="app-version" content="2026-12-23.71">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.70';
+const APP_V='2026-12-23.71';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -858,7 +858,7 @@ try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ — ال
 catch(e){}
 showDayText(txt,title);
 }
-const AVMETA='2026-12-22.10';
+const AVMETA=(typeof APP_V!=='undefined'?APP_V:'2026-12-23.71');
 function pdfBytes(dataUrl){const b64=String(dataUrl).split(',')[1]||'',bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 function makePdf(imgs){
 const enc=new TextEncoder(),parts=[];let len=0;
@@ -1335,8 +1335,29 @@ ${S.products.length?`<select id="lp">${opts}</select>`:'<input id="lp" placehold
 <div class="row" style="margin-top:12px"><button class="btn sp" data-x="1">إغلاق</button></div>`);
 }
 function bk(){
-modal(`<h2>🗂️ نسخة احتياطية</h2><div class="mu" style="font-size:11.5px;opacity:.75">الإصدار <bdi dir="ltr">${AVMETA}</bdi></div><div class="mu">انسخ النص ده واحفظه في مكان آمن (ملاحظات أو واتساب). للاسترجاع الصقه هنا واضغط استرجاع.</div><textarea id="bt" style="min-height:160px;direction:ltr">${E(JSON.stringify(S))}</textarea><div class="row"><button class="btn p" data-bc="1">📋 نسخ</button><button class="btn d" data-br="1">استرجاع من النص</button><button class="btn" data-x="1">إغلاق</button></div>`);
+const nbk=S.doctors.length+' دكتور · '+S.pharmacies.length+' صيدلية';
+modal(`<h2>🗂️ نسخة احتياطية</h2><div class="mu" style="font-size:11.5px;opacity:.75">الإصدار <bdi dir="ltr">${AVMETA}</bdi> · ${nbk}</div><div class="mu">نزّل ملف واحفظه في الملفات أو iCloud — ده أسهل وأأمن. أو انسخ النص واحفظه في ملاحظات.</div><textarea id="bt" style="min-height:130px;direction:ltr">${E(JSON.stringify(S))}</textarea><input type="file" id="bfile" accept="application/json,.json" hidden><div class="row"><button class="btn p" data-bd="1">⬇️ نزّل ملف</button><button class="btn" data-bu="1">📂 رجّع من ملف</button></div><div class="row"><button class="btn" data-bc="1">📋 نسخ النص</button><button class="btn d" data-br="1">استرجاع من النص</button><button class="btn" data-x="1">إغلاق</button></div>`);
 }
+/* v71: نسخة احتياطية كملف — تنزيل ورفع. النسخ بالنسخ/اللصق بيفضل شغال زي ما هو. */
+function bkName(){const d=new Date(),p2=x=>String(x).padStart(2,'0');return'medref-backup-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.json'}
+function bkApply(j){
+S=Object.assign({calls:[],products:[],pharmacies:[],doctors:[]},j);
+initAreas();closeM();draw();try{bkSync()}catch(e){}toast('تم الاسترجاع من الملف ✅');
+}
+document.addEventListener('change',function(e){
+const t=e.target;if(!t||t.id!=='bfile')return;
+const f=t.files&&t.files[0];t.value='';if(!f)return;
+const r=new FileReader();
+r.onload=function(){
+ let j=null;
+ try{j=JSON.parse(r.result)}catch(x){toast('الملف مش JSON صالح');return}
+ if(!j||typeof j!=='object'||!Array.isArray(j.pharmacies)||!Array.isArray(j.doctors)){toast('الملف مش نسخة من البرنامج');return}
+ window.__bkPend=j;
+ modal('<h2>استرجاع من ملف</h2><div class="mu">الملف فيه '+j.doctors.length+' دكتور و '+j.pharmacies.length+' صيدلية'+(j.calls?' و '+j.calls.length+' كول':'')+'.<br><b>هيستبدل كل البيانات اللي على الجهاز ده.</b></div><div class="row"><button class="btn d" data-bkyes="1">أيوه استرجع</button><button class="btn" data-x="1">لأ</button></div>');
+};
+r.onerror=function(){toast('مش قادر أقرا الملف')};
+r.readAsText(f);
+},true);
 document.addEventListener('click',e=>{
 const t=e.target.closest('button,[data-close]');if(!t)return;if(e.detail>1)return;const d=t.dataset;
 if(d.close&&e.target===t&&t.classList.contains('ov'))return closeM();
@@ -1439,6 +1460,16 @@ if(d.tg){modal(`<h2>🎯 الهدف الشهري</h2><label>عدد الزيار�
 if(d.ts){S.target=Math.max(1,+$('tv').value||60);save();closeM();draw();return}
 if(d.fs){const el=document.documentElement,on=document.fullscreenElement||document.webkitFullscreenElement;try{if(on){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)throw 0;const p=f.call(el);if(p&&p.catch)p.catch(()=>toast('المتصفح منع ملء الشاشة هنا، أضف التطبيق للشاشة الرئيسية'))}}catch(x){toast('جهازك مش بيدعم ملء الشاشة هنا، أضف التطبيق للشاشة الرئيسية')}return}
 if(d.bk)return bk();
+if(d.bd){try{
+ const b=new Blob([JSON.stringify(S)],{type:'application/json'});
+ const u=URL.createObjectURL(b),a=document.createElement('a');
+ a.href=u;a.download=bkName();a.rel='noopener';document.body.appendChild(a);a.click();
+ setTimeout(function(){try{URL.revokeObjectURL(u)}catch(x){}a.remove()},2000);
+ S.lastBk=Date.now();save();try{bkSync()}catch(x){}
+ toast('نزل الملف — احفظه في الملفات');
+}catch(x){toast('المتصفح منع التنزيل، استخدم نسخ النص')}return}
+if(d.bu){const fi=document.getElementById('bfile');if(fi)fi.click();return}
+if(d.bkyes){const j=window.__bkPend;window.__bkPend=null;if(j)bkApply(j);else closeM();return}
 if(d.bc){const el=$('bt');el.select();S.lastBk=Date.now();save();try{navigator.clipboard.writeText(el.value).then(()=>toast('تم النسخ 📋'),()=>toast('حدد النص وانسخه يدويًا'))}catch(x){toast('حدد النص وانسخه يدويًا')}return}
 if(d.br){try{const j=JSON.parse($('bt').value);if(!j||typeof j!=='object'||!Array.isArray(j.pharmacies))throw 0;S=Object.assign({calls:[],products:[],pharmacies:[],doctors:[]},j);initAreas();closeM();draw();toast('تم الاسترجاع ✅')}catch(x){toast('النص غير صالح')}return}
 });
