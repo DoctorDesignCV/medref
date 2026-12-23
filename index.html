@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.72">
+<meta name="app-version" content="2026-12-23.73">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.72';
+const APP_V='2026-12-23.73';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3031,6 +3031,18 @@ nav button i svg{width:22px;height:22px;display:block;stroke:currentColor;fill:n
   stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 nav button.on i svg{stroke-width:2}
 @media (max-height:700px){nav button i svg{width:20px;height:20px}}
+</style>
+<style id="v73-slimhero">
+/* ===== v73: هيدر صفحات القوايم بقى أقصر =====
+   نفس الشكل والهوية، بس من غير الخط البياني وتحت أضيق — القايمة كانت بتتبدأ بعد
+   نص الشاشة تقريبًا. الرئيسية سايبها زي ما هي. */
+body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero{
+  padding:calc(10px + env(safe-area-inset-top,0px)) 16px 18px;
+  border-radius:0 0 22px 22px}
+body[data-tab=calls] .phero .ecg,body[data-tab=products] .phero .ecg,body[data-tab=pharmacies] .phero .ecg,body[data-tab=doctors] .phero .ecg{display:none}
+body[data-tab=calls] .phero .hcontent,body[data-tab=products] .phero .hcontent,body[data-tab=pharmacies] .phero .hcontent,body[data-tab=doctors] .phero .hcontent{margin:6px 0 0;gap:10px}
+body[data-tab=calls] .phero .hlogo,body[data-tab=products] .phero .hlogo,body[data-tab=pharmacies] .phero .hlogo,body[data-tab=doctors] .phero .hlogo{width:44px;height:44px;border-radius:14px;font-size:21px}
+body[data-tab=calls] .phero h1,body[data-tab=products] .phero h1,body[data-tab=pharmacies] .phero h1,body[data-tab=doctors] .phero h1{font-size:clamp(20px,5.8vw,25px);line-height:1.2}
 </style>
 </body>
 </html>
