@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.74">
+<meta name="app-version" content="2026-12-23.75">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.74';
+const APP_V='2026-12-23.75';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1172,20 +1172,18 @@ if(tab==='doctors'){$('list').innerHTML=docGroups(a);return}
 $('list').innerHTML=a.map((o,i)=>card(o,i)).join('');
 }
 function docGroups(a){
+/* v75: شيلنا تقسيمة المنطقة والتخصص من القايمة. الترتيب لسه بالمنطقة وبعدها التخصص
+   عشان يفضل منطقي، بس الكروت ورا بعضها من غير عناوين — التخصص والمنطقة مكتوبين
+   على كل كارت أصلاً، والفلاتر فوق. */
 const byArea=new Map();
 a.forEach(o=>{const k=(o.area||'').trim()||'غير محدد';if(!byArea.has(k))byArea.set(k,[]);byArea.get(k).push(o)});
 const areas=[...byArea.keys()].sort((x,y)=>{const ix=AREAS.indexOf(x),iy=AREAS.indexOf(y);return(ix<0?99:ix)-(iy<0?99:iy)});
 let n=0,out='';
 areas.forEach(ak=>{
- if(!af)out+=`<div class="grp">${E(ak)}</div>`;
  const g=new Map();
  byArea.get(ak).forEach(o=>{const k=(o.spec||'').trim();if(!g.has(k))g.set(k,[]);g.get(k).push(o)});
  const specs=[...g.keys()].sort((x,y)=>{if(!x)return 1;if(!y)return -1;return x.localeCompare(y,'ar')});
- specs.forEach(sk=>{
-  const rows=g.get(sk);
-  out+=`<div class="gsub"><span>${sk?E(sk):'غير محدد'}</span><b>${rows.length}</b></div>`;
-  out+=rows.map(o=>card(o,n++)).join('');
- });
+ specs.forEach(sk=>{out+=g.get(sk).map(o=>card(o,n++)).join('')});
 });
 return out}
 function geoHref(o){const g=o&&o.geo;if(!g)return'';const nm=encodeURIComponent(o.name||'');
