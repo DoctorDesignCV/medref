@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.75">
+<meta name="app-version" content="2026-12-23.76">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.75';
+const APP_V='2026-12-23.76';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3031,16 +3031,15 @@ nav button.on i svg{stroke-width:2}
 @media (max-height:700px){nav button i svg{width:20px;height:20px}}
 </style>
 <style id="v73-slimhero">
-/* ===== v73: هيدر صفحات القوايم بقى أقصر =====
-   نفس الشكل والهوية، بس من غير الخط البياني وتحت أضيق — القايمة كانت بتتبدأ بعد
-   نص الشاشة تقريبًا. الرئيسية سايبها زي ما هي. */
+/* ===== v73/v76: هيدر صفحات القوايم بنفس مقاس هيدر «زيارات اليوم» =====
+   نفس الحشو والمربع وحجم العنوان، والنبض المتحرك رجع. الرئيسية سايبها زي ما هي. */
 body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero{
-  padding:calc(10px + env(safe-area-inset-top,0px)) 16px 18px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 16px 30px;
   border-radius:0 0 22px 22px}
-body[data-tab=calls] .phero .ecg,body[data-tab=products] .phero .ecg,body[data-tab=pharmacies] .phero .ecg,body[data-tab=doctors] .phero .ecg{display:none}
-body[data-tab=calls] .phero .hcontent,body[data-tab=products] .phero .hcontent,body[data-tab=pharmacies] .phero .hcontent,body[data-tab=doctors] .phero .hcontent{margin:6px 0 0;gap:10px}
-body[data-tab=calls] .phero .hlogo,body[data-tab=products] .phero .hlogo,body[data-tab=pharmacies] .phero .hlogo,body[data-tab=doctors] .phero .hlogo{width:44px;height:44px;border-radius:14px;font-size:21px}
-body[data-tab=calls] .phero h1,body[data-tab=products] .phero h1,body[data-tab=pharmacies] .phero h1,body[data-tab=doctors] .phero h1{font-size:clamp(20px,5.8vw,25px);line-height:1.2}
+body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero .hcontent{margin:6px 0 0;gap:11px}
+body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero .hlogo{width:50px;height:50px;border-radius:16px;font-size:24px}
+body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero h1{font-size:clamp(22px,6.2vw,29px);line-height:1.2}
+body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero .ecg{display:block;bottom:7px;height:20px}
 </style>
 <style id="v74-heroglow">
 /* ===== v74: هيدر صفحات القوايم بقى فيه حركة مستمرة زي الرئيسية =====
@@ -3065,5 +3064,36 @@ body[data-tab=calls] .phero h1,body[data-tab=products] .phero h1,body[data-tab=p
   .phero h1{animation:none}
 }
 </style>
+<style id="v76-glowtouch">
+/* ===== v76: إضاءة بتتبع الصباع على الهيدر — تفاعل خفيف يجذب العين =====
+   متغيرين CSS بس، مفيش أي قراءة/كتابة layout في المسار الساخن. */
+.phero,header{--gx:50%;--gy:50%}
+.phero::after,header::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(180px 180px at var(--gx) var(--gy),rgba(255,255,255,.20),rgba(255,255,255,0) 70%);
+  opacity:0;transition:opacity .35s ease}
+.phero.lit::after,header.lit::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.phero::after,header::after{transition:none}}
+</style>
+<script>
+(function(){
+  var cur=null;
+  function move(e){
+    var t=e.touches&&e.touches[0];if(!t)return;
+    var h=e.target&&e.target.closest?e.target.closest('.phero,header'):null;
+    if(!h)return;
+    var r=h.getBoundingClientRect();
+    h.style.setProperty('--gx',(t.clientX-r.left)+'px');
+    h.style.setProperty('--gy',(t.clientY-r.top)+'px');
+    if(!h.classList.contains('lit'))h.classList.add('lit');
+    cur=h;
+  }
+  document.addEventListener('touchstart',move,{passive:true});
+  document.addEventListener('touchmove',move,{passive:true});
+  document.addEventListener('touchend',function(){
+    if(!cur)return;var c=cur;cur=null;
+    setTimeout(function(){c.classList.remove('lit')},700);
+  },{passive:true});
+})();
+</script>
 </body>
 </html>
