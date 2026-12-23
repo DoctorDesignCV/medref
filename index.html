@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.53">
+<meta name="app-version" content="2026-12-23.54">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#05080a">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.53';
+const APP_V='2026-12-23.54';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2228,36 +2228,70 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
 .drfp.on{background:rgba(20,184,166,.13);border-color:rgba(20,184,166,.34);color:var(--pr)}
 .drfp.on svg{stroke:var(--pr)}
 
-/* الاختيارات جوه الكارت: شبكة بتلف، مش شريط بيتسحب */
-.drfg{display:flex;flex-wrap:wrap;gap:7px;padding:0 2px 2px;max-height:min(56vh,340px);overflow:auto;
-  -webkit-overflow-scrolling:touch}
-.drfo{flex:none;max-width:100%;height:36px;padding:0 13px;border:1px solid var(--bd);border-radius:11px;
-  background:var(--bg);color:var(--tx);font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+/* ===== v54: الاختيارات بقت قايمة منبثقة زي قايمة iOS =====
+   قبل كده: الكارت كان بينزل من فوق الشاشة بعرضها، وجواه شبكة أزرار.
+   دلوقتي: قايمة صغيرة بتطلع جنب الزرار اللي اتضغط بالظبط — كارت داكن مدوّر،
+   قايمة عمودية بصفوف 36px، وعلامة صح على الاختيار الحالي. بتتقلب فوق الزرار لو
+   مفيش مكان تحته، وبتقفل بأي ضغطة براها. من غير بلور (خلفية مصمتة) عشان سكرول
+   القايمة ما يدفعش فلتر على الموبايل. */
+.drmw{position:fixed;inset:0;z-index:35;pointer-events:none}
+.drmsc{position:absolute;inset:0;pointer-events:auto;background:transparent}
+.drm{position:fixed;pointer-events:auto;width:max-content;min-width:216px;
+  max-width:min(300px,calc(100vw - 24px));box-sizing:border-box;
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:6px;border-radius:14px;background:#232d2f;color:var(--tx);
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 18px 44px rgba(0,0,0,.62),0 2px 10px rgba(0,0,0,.42)}
+:root[data-theme=light] .drm{background:#fff;border-color:rgba(14,39,36,.10);
+  box-shadow:0 18px 44px rgba(9,60,56,.22),0 2px 10px rgba(9,60,56,.10)}
+.drmh{flex:none;padding:5px 10px 7px;font-size:13px;font-weight:800;color:var(--tx);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drfo.on{background:var(--pr);border-color:var(--pr);color:#fff}
-.drfm{width:100%;height:40px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;
-  border:1px dashed var(--bd);border-radius:12px;background:none;color:var(--mu);
-  font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.drml{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;padding-bottom:2px}
+.drmo{display:flex;align-items:center;gap:9px;width:100%;height:36px;padding:0 10px;
+  border:0;border-radius:9px;background:none;color:var(--tx);
+  font:inherit;font-size:15px;font-weight:600;text-align:start;cursor:pointer}
+.drmo .t{flex:1;min-width:0;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drmo .ck{width:13px;height:13px;flex:none;stroke:currentColor;fill:none;stroke-width:2.6;
+  stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.drmo.on .ck{opacity:1}
+.drmo:active{background:rgba(20,184,166,.14)}
+.drmf{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;
+  margin-top:4px;border:0;border-top:1px solid rgba(255,255,255,.10);border-radius:0;
+  background:none;color:var(--mu);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+:root[data-theme=light] .drmf{border-top-color:rgba(14,39,36,.09)}
 
 @media (max-width:360px){
-.drfg{gap:6px}
-.drfo{padding:0 11px;font-size:12.5px}
+.drmo{font-size:14px;height:34px}
 }
 
 @media (prefers-reduced-motion: no-preference){
-.drfp,.drfo,.drfm{transition:transform var(--m-2) var(--m-spring),background var(--m-2) linear,color var(--m-2) linear,border-color var(--m-2) linear}
-.drfp:active,.drfo:active,.drfm:active{transform:scale(.96)}
+.drfp,.drmo,.drmf{transition:transform var(--m-2) var(--m-spring),background var(--m-2) linear,color var(--m-2) linear,border-color var(--m-2) linear}
+.drfp:active,.drmo:active,.drmf:active{transform:scale(.96)}
+/* حركة واحدة هادية: القايمة بتكبر من الزرار اللي فتحها، وبترجع لحجمها وهي بتقفل.
+   مفيش سبرينج هنا — دي قايمة، مش عنصر داخل الصفحة. */
+.drm{animation:v54menu var(--m-2) var(--m-out) both}
+.drmw.out .drm{animation:v54menuout 150ms var(--m-in) both}
+@keyframes v54menu{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes v54menuout{to{opacity:0;transform:scale(.97)}}
+}
+@media (prefers-reduced-motion: reduce){
+.drmw.out{opacity:0}
 }
 </style>
 <script>
-/* v53: فلتر المناطق والتخصصات. نفس فلسفة v50: الطبقة بتقرا الصفحة اللي رسمها
-   التطبيق، بتضيف سطر الفلاتر الجديد، وبتشيل الشريطين المخفيين. الاختيار في الكارت
-   بيضغط على التشيب الأصلي المخفي، فالهاندلر بتاعه هو اللي بيفلتر وبيعيد الرسم. */
+/* v54: قايمة الفلاتر المنبثقة. نفس فلسفة v50/v53: الطبقة بتقرا الصفحة اللي رسمها
+   التطبيق، بتضيف سطر الفلاتر، وبتشيل الشريطين المخفيين. الاختيار في القايمة بيحمل
+   نفس data-af / data-sf، فالهاندلر بتاع التطبيق هو اللي بيفلتر وبيعيد الرسم.
+   اللي اتغير في v54: الاختيارات مش كارت بينزل من فوق الشاشة — بقت قايمة صغيرة
+   منبثقة جنب الزرار، بنفس شكل قايمة iOS: قايمة عمودية، علامة صح على الاختيار
+   الحالي، وبتقفل بأي ضغطة براها أو بـ Esc. */
 (function(){
   var view=document.getElementById('view');
   if(!view)return;
   var CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  var row=null,bA=null,bS=null;
+  var CK='<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.6 4.6L19 7.4"/></svg>';
+  var row=null,bA=null,bS=null,wrap=null,mnu=null,openKey='';
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -2271,7 +2305,7 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
     var b=document.querySelector('#specrow [data-sf].on');
     if(b)o.sf=String(b.dataset.sf||'');else{try{o.sf=String(sf||'')}catch(e){}}
     return o}
-  /* الاختيار من الكارت بيعّلم التشيب الأصلي المخفي كمان، عشان الاتنين ما يفترقوش */
+  /* الاختيار من القايمة بيعّلم التشيب الأصلي المخفي كمان، عشان الاتنين ما يفترقوش */
   function mirror(){
     var a='',f='';
     try{a=String(af||'')}catch(e){}
@@ -2291,8 +2325,8 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
     if(!row){
       row=document.createElement('div');
       row.className='drf';row.id='drfrow';
-      row.innerHTML='<button type="button" class="drfp" data-drpick="a" aria-label="فلتر المنطقة"><span class="lb"></span>'+CHEV+'</button>'+
-                    '<button type="button" class="drfp" data-drpick="s" aria-label="فلتر التخصص"><span class="lb"></span>'+CHEV+'</button>';
+      row.innerHTML='<button type="button" class="drfp" data-drpick="a" aria-label="فلتر المنطقة" aria-haspopup="menu" aria-expanded="false"><span class="lb"></span>'+CHEV+'</button>'+
+                    '<button type="button" class="drfp" data-drpick="s" aria-label="فلتر التخصص" aria-haspopup="menu" aria-expanded="false"><span class="lb"></span>'+CHEV+'</button>';
       bA=row.children[0];bS=row.children[1];
     }
     if(ph.nextSibling!==row)ph.parentNode.insertBefore(row,ph.nextSibling);
@@ -2304,6 +2338,7 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
     if(!isDoc()){
       view.removeAttribute('data-drf');
       if(row&&row.parentNode)row.parentNode.removeChild(row);
+      if(wrap)closeMenu();
       return;
     }
     view.setAttribute('data-drf','1');
@@ -2315,54 +2350,108 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
     bS.classList.toggle('on',!!s.sf);
   }
 
-  function openCard(title,opts,key,cur,foot){
-    if(typeof modal!=='function')return;
-    if(document.querySelector('#mw .md.sch'))return;   /* دبل تاب ما يفتحش مرتين */
-    var h='<div class="schh"><b>'+esc(title)+'</b><i></i><div class="sp"></div>'+
-      '<button class="schx" type="button" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div>'+
-      '<div class="drfg">'+opts.map(function(o){
-        return '<button type="button" class="drfo'+(o.v===cur?' on':'')+'" data-'+key+'="'+esc(o.v)+'">'+esc(o.t)+'</button>';
-      }).join('')+'</div>'+(foot||'');
-    modal(h,'sch');
-    var ov=document.querySelector('#mw .ov');
-    if(ov)ov.classList.add('schov');
+  /* ---------- القايمة المنبثقة ---------- */
+  function closeMenu(){
+    if(!wrap)return;
+    var w=wrap;wrap=null;mnu=null;openKey='';
+    if(bA)bA.setAttribute('aria-expanded','false');
+    if(bS)bS.setAttribute('aria-expanded','false');
+    w.classList.add('out');
+    setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w)},180);
+  }
+
+  /* المكان: جنب الزرار بالظبط. الحرف بتاع القايمة (اليمين في RTL) على حرف الزرار،
+     وتحته بـ6px. لو مفيش مكان تحته بتتقلب فوقه، ولو القايمة أطول من المكان
+     المتاح القايمة نفسها بتسكرول. */
+  function place(pill){
+    var m=mnu;if(!m||!pill)return;
+    var r=pill.getBoundingClientRect();
+    var de=document.documentElement;
+    var vw=de.clientWidth||window.innerWidth, vh=de.clientHeight||window.innerHeight;
+    var px=10, pt=10, pb=18, gap=6;
+    m.style.maxHeight='none';
+    var w=Math.min(m.offsetWidth,Math.max(160,vw-px*2));
+    var mh=m.offsetHeight;
+    var left=Math.min(Math.max(r.right-w,px),Math.max(px,vw-px-w));
+    var below=r.bottom+gap, above=r.top-gap;
+    var sb=vh-pb-below, sa=above-pt;
+    var down=(mh<=sb)||(sb>=sa);
+    var room=Math.max(96,down?sb:sa);
+    var top=down?below:Math.max(pt,above-Math.min(mh,room));
+    top=Math.max(pt,Math.min(top,vh-pb-80));   /* لو الزرار طلع بره الشاشة بالسكرول، القايمة ما تطلعش بره */
+    m.style.left=Math.round(left)+'px';
+    m.style.top=Math.round(top)+'px';
+    if(mh>room)m.style.maxHeight=Math.round(room)+'px';
+    var ox=Math.min(Math.max(r.right-left,20),Math.max(20,w-20));
+    m.style.transformOrigin=ox+'px '+(down?'0':'100%');
+  }
+
+  function openMenu(key,title,opts,cur,foot){
+    if(wrap)closeMenu();
+    var pill=key==='af'?bA:bS;
+    if(!pill)return;
+    var w=document.createElement('div');
+    w.className='drmw';
+    w.innerHTML='<div class="drmsc" data-drmclose="1"></div>'+
+      '<div class="drm" role="menu" aria-label="'+esc(title)+'">'+
+      '<div class="drmh">'+esc(title)+'</div>'+
+      '<div class="drml">'+opts.map(function(o){
+        var on=String(o.v)===String(cur);
+        return '<button type="button" class="drmo'+(on?' on':'')+'" role="menuitemradio" aria-checked="'+(on?'true':'false')+'" data-'+key+'="'+esc(o.v)+'">'+
+          CK+'<span class="t">'+esc(o.t)+'</span></button>';
+      }).join('')+'</div>'+(foot||'')+'</div>';
+    document.body.appendChild(w);
+    wrap=w;mnu=w.querySelector('.drm');openKey=key;
+    pill.setAttribute('aria-expanded','true');
+    place(pill);
   }
 
   function openA(){
     var cur=st().af;
     var opts=[{v:'',t:'كل المناطق'}].concat(areas().map(function(a){return {v:a,t:a}}));
-    openCard('المنطقة',opts,'af',cur,'<button type="button" class="drfm" data-drmgr="1">⚙️ إدارة المناطق</button>');
+    openMenu('af','المنطقة',opts,cur,'<button type="button" class="drmf" data-drmgr="1">⚙️ إدارة المناطق</button>');
   }
   function openS(){
     var cur=st().sf;
     var opts=[{v:'',t:'كل التخصصات'}].concat(specs().map(function(x){return x===''?'#none':x}).map(function(v){
       return {v:v,t:v==='#none'?'غير محدد':v}}));
-    openCard('التخصص',opts,'sf',cur,'');
+    openMenu('sf','التخصص',opts,cur,'');
   }
 
   if('MutationObserver' in window)new MutationObserver(sync).observe(view,{childList:true});
   sync();
 
   /* الترتيب مهم: هاندلر التطبيق على document اتسجل قبلنا، فبيشتغل الأول (بيفلتر)،
-     وبعدها إحنا بنقفل الكارت ونظبط النص. مفيش أي نداء مباشر لفلترتنا. */
+     وبعدها إحنا بنقفل القايمة ونظبط النص. مفيش أي نداء مباشر لفلترتنا. */
   document.addEventListener('click',function(e){
     var t=e.target&&e.target.closest?e.target:null;
     if(!t)return;
     var pick=t.closest('[data-drpick]');
-    if(pick){e.preventDefault();if(pick.dataset.drpick==='a')openA();else openS();return}
-    if(t.closest('[data-drmgr]')){
-      try{am()}catch(x){}
+    if(pick){
+      e.preventDefault();
+      var k=pick.dataset.drpick;
+      if(wrap&&openKey===k){closeMenu();return}
+      if(k==='a')openA();else openS();
       return;
     }
-    if(t.closest('.drfo')){
-      mirror();
-      sync();
-      if(typeof closeM==='function')closeM();
-      return;
-    }
+    if(t.closest('[data-drmclose]')){closeMenu();return}
+    if(t.closest('[data-drmgr]')){closeMenu();try{am()}catch(x){};return}
+    if(t.closest('.drmo')){mirror();sync();closeMenu();return}
     /* أي فلتر بيتغير من مكان تاني (زي التشيبات الأصلية) لازم السطر يتبعه */
     if(t.closest('[data-af],[data-sf]'))sync();
   },false);
+
+  document.addEventListener('keydown',function(e){
+    if(!wrap)return;
+    if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();closeMenu()}
+  });
+  window.addEventListener('scroll',function(e){
+    if(!wrap)return;
+    var t=e.target;
+    if(t&&t.nodeType===1&&wrap.contains(t))return;   /* سكرول جوه القايمة نفسها */
+    closeMenu();
+  },true);
+  window.addEventListener('resize',function(){if(wrap)closeMenu()});
 })();
 </script>
 </body>
