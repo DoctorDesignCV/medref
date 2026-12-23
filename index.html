@@ -2610,7 +2610,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     if(btn)btn.classList.toggle('on',on||sOpen);
     /* v65: الحالة بقت في متغير مش في الـ DOM. أي إعادة رسم بتعمل .ph جديد فاضي،
        والبحث كان بيتقفل لوحده في اللحظة دي. دلوقتي بنطبّق الحالة على العنصر الجديد. */
-    p.dataset.s=sOpen?'1':'';
+    p.dataset.s='';
   }
 
   var sTop=0,sOpen=false,sAt=0;
@@ -2657,7 +2657,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
       if(!p)return;
       /* الضغط التاني على الأيقونة بيرجّع التركيز للحقل بس — مش بيمسح البحث.
          المسح بس من زرار إلغاء. */
-      if(sOpen){var e2=qEl();if(e2){try{e2.focus()}catch(x){}}}else open(p);
+      if(window.__gopen)window.__gopen();
       return;
     }
     if(t.closest('[data-sbc]')){
@@ -2836,6 +2836,92 @@ html body nav#nav.snap .ind{transition:transform var(--m-4) var(--m-spring)}
     if(!swallow)return;
     swallow=false;
     e.stopPropagation();e.preventDefault();
+  },true);
+})();
+</script>
+<style id="v66-gsearch">
+/* ===== v66: البحث بقى كارت زجاجي طاير فوق الصفحة =====
+   الضغط على أيقونة البحث بيفتح كارت زجاجي مثبّت في أول الشاشة، الحقل جواه بياخد
+   التركيز في نفس اللمسة فالكيبورد يطلع على طول. القايمة اللي تحت بتتفلتر لايف زي
+   ما هي — مفيش طبقة بتغطيها ولا بتزحزحها. الإلغاء بيرجّع كل حاجة زي ما كانت. */
+.gscrim{position:fixed;inset:0;z-index:70;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,0) 24%)}
+.gwrap{position:fixed;left:0;right:0;top:0;z-index:71;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0}
+.gcard{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border-radius:16px;
+  background:rgba(10,18,20,.82);border:1px solid rgba(255,255,255,.20);
+  -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.10);
+  animation:gsin .2s cubic-bezier(.22,1,.36,1) both}
+[data-theme=light] .gcard{background:rgba(255,255,255,.74);border-color:rgba(0,0,0,.09);
+  box-shadow:0 14px 40px rgba(13,148,136,.18),inset 0 1px 0 rgba(255,255,255,.9)}
+@keyframes gsin{from{opacity:0;transform:translateY(-10px) scale(.985)}to{opacity:1;transform:none}}
+.gcard .gic{flex:none;width:19px;height:19px;color:#8ba09c;margin:0 4px}
+[data-theme=light] .gcard .gic{color:#5b7571}
+.gcard input,.gcard input:focus,.gcard input:hover{flex:1;min-width:0;width:auto;height:38px;
+  margin:0!important;padding:0 2px!important;border:0!important;border-radius:0!important;
+  background:none!important;box-shadow:none!important;outline:none!important;
+  color:#e8f1ef;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+[data-theme=light] .gcard input,[data-theme=light] .gcard input:focus{color:#0e2724}
+.gcard input::placeholder{color:#8ba09c;opacity:.85}
+.gcard input::-webkit-search-cancel-button,.gcard input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.gcard .gx{flex:none;border:0;background:none;color:#2dd4bf;font:inherit;font-size:14px;
+  font-weight:800;padding:8px 10px;border-radius:10px;cursor:pointer}
+[data-theme=light] .gcard .gx{color:#0d9488}
+.gcard .gx:active{background:rgba(20,184,166,.16)}
+@media (prefers-reduced-motion: reduce){.gcard{animation:none}}
+</style>
+<script>
+(function(){
+  var wrap=null,scrim=null,lastTab=null;
+  function isList(){try{return tab==='doctors'||tab==='pharmacies'}catch(e){return false}}
+  function apply(v){
+    try{q=v}catch(e){}
+    clearTimeout(window.__gT);
+    window.__gT=setTimeout(function(){try{list(0)}catch(e){}},80);
+  }
+  function close(clear){
+    if(!wrap)return;
+    try{wrap.remove()}catch(e){}
+    try{if(scrim)scrim.remove()}catch(e){}
+    wrap=null;scrim=null;
+    if(clear){
+      try{q=''}catch(e){}
+      var hq=document.getElementById('q');if(hq)hq.value='';
+      try{list(0)}catch(e){}
+    }
+  }
+  window.__gclose=function(){close(false)};
+  window.__gopen=function(){
+    if(wrap)return;
+    if(!isList())return;
+    scrim=document.createElement('div');scrim.className='gscrim';document.body.appendChild(scrim);
+    wrap=document.createElement('div');wrap.className='gwrap';
+    wrap.innerHTML='<div class="gcard">'
+      +'<svg class="gic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.6" cy="10.6" r="6.5"/><path d="M20 20l-4.4-4.4"/></svg>'
+      +'<input id="gq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ابحث بالاسم أو التخصص أو المنطقة">'
+      +'<button type="button" class="gx">إلغاء</button></div>';
+    document.body.appendChild(wrap);
+    var inp=wrap.querySelector('#gq');
+    try{inp.value=String(typeof q==='undefined'?'':q)}catch(e){}
+    /* التركيز جوه نفس اللمسة — من غيره iOS ما بيفتحش الكيبورد */
+    try{inp.focus();var n=inp.value.length;inp.setSelectionRange(n,n)}catch(e){}
+    inp.addEventListener('input',function(){apply(inp.value)});
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();try{inp.blur()}catch(x){}}});
+    wrap.querySelector('.gx').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();close(true)});
+    lastTab=(function(){try{return tab}catch(e){return null}})();
+    if('MutationObserver' in window){
+      var ob=new MutationObserver(function(){
+        if(!wrap)return;
+        var t=null;try{t=tab}catch(e){}
+        if(!isList()||t!==lastTab){ob.disconnect();close(false)}
+      });
+      try{ob.observe(document.getElementById('view'),{childList:true})}catch(e){}
+    }
+  };
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape'||!wrap)return;
+    e.preventDefault();close(true);
   },true);
 })();
 </script>
