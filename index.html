@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.78">
+<meta name="app-version" content="2026-12-23.79">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.78';
+const APP_V='2026-12-23.79';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3097,5 +3097,29 @@ body[data-tab=calls] .phero .ecg,body[data-tab=products] .phero .ecg,body[data-t
   },{passive:true});
 })();
 </script>
+<style id="v79-bottom-band">
+/* ===== v79: مفيش شريط أسود تحت الدوك على الآيفون =====
+   السبب بالظبط: في وضع المتصفح (سفاري) صندوق الصفحة بيقف عند آخر مساحة ظاهرة، والدوك بيقعد
+   مرفوع عنه شوية (مساحة شريط سفاري اللي تحت). الحتة اللي بين الدوك والحافة، والحتة اللي تحت
+   الصندوق خالص، كانوا بيتلوّنوا بـ --bg، واللي في الدارك أسود صافي — فبيطلع شريط أسود عريض
+   عند الحافة السفلية، وشريط سفاري الشفاف بيبان أسود هو كمان.
+   في وضع التطبيق المثبّت نفس الحتة كانت --card أصلاً، وده اللي خلّى المشكلة تبان على الآيفون
+   (سفاري) بس ومتبانش على الأندرويد.
+
+   الحل من غير ما الدوك يتحرك ولا مليمتر: الشريط كله بقى بلون الدوك (--card) في الوضعين.
+   1) كانفس الصفحة (اللي تحت الصندوق) بقى --card مش --bg.
+   2) المسافة بين حرف الدوك وحرف الصندوق بقت بلون الدوك برضه، فالبا بيوصل لآخر الشاشة.
+   ولما الدوك يختفي وانت بتنزل، الشريط بيختفي معاه بنفس حركته. */
+html{background:var(--card)}
+html body::before{content:"";position:absolute;left:0;right:0;bottom:0;
+  height:14px;
+  height:calc(max(8px,env(safe-area-inset-bottom,0px) - 12px) + 6px);
+  background:var(--card);pointer-events:none;z-index:3;
+  transform-origin:50% 100%;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+html body:has(nav#nav.dock-hide)::before{transform:scaleY(0)}
+html[data-mode=app] body::before{display:none}
+html body.kb::before{display:none}
+@media (prefers-reduced-motion:reduce){html body::before{transition:none}}
+</style>
 </body>
 </html>
