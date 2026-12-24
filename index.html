@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.101">
+<meta name="app-version" content="2026-12-23.102">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.101';
+const APP_V='2026-12-23.102';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1108,8 +1108,8 @@ const blocks=days.map(d=>{
  const b=[];
  b.push(DNL[wdOf(d)]+' '+fmtShort(d));
  if(p.a){b.push('المنطقة: '+p.a);if(areas.indexOf(p.a)<0)areas.push(p.a)}
- ids.forEach(id=>{const o=S.doctors.find(x=>x.id===id);const ad=pAddr(o);
-  b.push('- '+o.name+(o.spec?' · '+o.spec:'')+(ad?' · '+ad:''))});
+ ids.forEach(id=>{const o=S.doctors.find(x=>x.id===id);
+  b.push('- '+o.name+(o.spec?' · '+o.spec:''))});
  if(note){b.push('ملاحظة:');String(p.n).replace(/\r/g,'').split('\n').forEach((ln,j)=>{ln=ln.trim();if(ln)b.push((j?'   ':'   • ')+ln)})}
  return b.join('\n');
 }).filter(Boolean);
@@ -1150,8 +1150,8 @@ if(!rows.length)text('مفيش خطة مسجلة للأسبوع ده',20,'400','
 rows.forEach(r=>{
  text(DNL[wdOf(r.d)]+' '+fmtShort(r.d),26,'800','#111',1);
  if(r.p.a)text('المنطقة: '+r.p.a,19,'600','#555',3);
- r.ids.forEach(id=>{const o=S.doctors.find(x=>x.id===id);const ad=pAddr(o);
-  text('• '+o.name+(o.spec?' · '+o.spec:'')+(ad?' · '+ad:''),19,'400','#222',2)});
+ r.ids.forEach(id=>{const o=S.doctors.find(x=>x.id===id);
+  text('• '+o.name+(o.spec?' · '+o.spec:''),19,'400','#222',2)});
  if(r.note)String(r.note).replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean).forEach((ln,j)=>text((j?'':'ملاحظة: ')+ln,18,'400','#666',j?1:2));
  y+=12;
 });
