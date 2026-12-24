@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.110">
+<meta name="app-version" content="2026-12-23.111">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -657,6 +657,11 @@ html[data-theme=light] nav#nav{
 .ind{background-image:radial-gradient(circle at 50% 50%,rgba(45,212,191,.34),rgba(20,184,166,.10) 56%,rgba(20,184,166,0) 78%)!important}
 .kw{touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .pc{touch-action:pan-x}
+
+/* v111: شبكة نقط مختلفة في هيدر كل صفحة */
+.phero .hdots{position:absolute;inset:0;width:100%;height:100%;color:var(--hcol,rgba(255,255,255,.55));opacity:.55;pointer-events:none;z-index:-1;animation:hdfloat 16s ease-in-out infinite alternate}
+@keyframes hdfloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.phero .hdots{animation:none}}
 </style>
 </head>
 <body>
@@ -681,7 +686,7 @@ html[data-theme=light] nav#nav{
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.110';
+const APP_V='2026-12-23.111';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3667,6 +3672,36 @@ html[data-mode=app] #mw .md.frm{max-height:100%}
       +'<div class="pstk-add">'+(prods?'<select class="pstk-sel">'+prods+'</select>':'<input class="pstk-sel" placeholder="اسم المنتج">')
       +'<input class="pstk-q2" type="number" min="1" value="1" inputmode="numeric"><button type="button" data-padd="1">+ ضيف</button></div>';
   }
+})();
+</script>
+<script id="v111-herodots">
+(function(){
+function hash(k){var h=2166136261;for(var i=0;i<k.length;i++){h^=k.charCodeAt(i);h=(h*16777619)>>>0}return h>>>0}
+function rng(seed){var s=seed||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+var COL={home:'rgba(255,255,255,.55)',today:'rgba(45,212,191,.85)',plan:'rgba(245,185,66,.8)',kit:'rgba(167,139,250,.85)',pharmacies:'rgba(56,189,248,.85)',doctors:'rgba(244,114,182,.85)'};
+function dots(tab){
+ var r=rng(hash(tab)||7),W=400,H=170,n=9+Math.floor(r()*5),pts=[],i,j;
+ for(i=0;i<n;i++)pts.push([16+r()*(W-32),10+r()*(H-20)]);
+ var ln='';
+ for(i=0;i<pts.length;i++)for(j=i+1;j<pts.length;j++){
+  var dx=pts[i][0]-pts[j][0],dy=pts[i][1]-pts[j][1],d=Math.sqrt(dx*dx+dy*dy);
+  if(d<128){var o=Math.max(0,.55-d/300);
+   ln+='<line x1="'+pts[i][0].toFixed(1)+'" y1="'+pts[i][1].toFixed(1)+'" x2="'+pts[j][0].toFixed(1)+'" y2="'+pts[j][1].toFixed(1)+'" stroke="currentColor" stroke-width=".7" opacity="'+o.toFixed(2)+'"/>'}
+ }
+ var ci='';
+ for(i=0;i<pts.length;i++)ci+='<circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="'+(1.2+((i*5)%4)*0.5).toFixed(2)+'" fill="currentColor"/>';
+ return '<svg class="hdots" viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true">'+ln+ci+'</svg>';
+}
+function paint(){
+ var tab=document.body.dataset.tab||'home',hs=document.querySelectorAll('#phw .phero');
+ for(var i=0;i<hs.length;i++){var h=hs[i];if(h.querySelector('.hdots'))continue;
+  h.insertAdjacentHTML('afterbegin',dots(tab));
+  h.style.setProperty('--hcol',COL[tab]||COL.home);}
+}
+var phw=document.getElementById('phw');
+if(phw)new MutationObserver(paint).observe(phw,{childList:true});
+setTimeout(paint,0);
+document.addEventListener('click',function(){setTimeout(paint,60)},true);
 })();
 </script>
 </body>
