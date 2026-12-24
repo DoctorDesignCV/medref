@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.92">
+<meta name="app-version" content="2026-12-23.93">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.92';
+const APP_V='2026-12-23.93';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3332,6 +3332,21 @@ html body nav#nav .ind{background-image:radial-gradient(circle at 50% 50%,rgba(2
 :root[data-theme=light] #mw .md.frm .frmf{padding:5px 9px max(8px,calc(env(safe-area-inset-bottom,0px) - 12px));gap:7px;border-top:0;background:linear-gradient(rgba(255,255,255,0),#fff 46%)}
 :root[data-theme=light] #mw .md.frm .frmf .btn{height:38px;min-height:38px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:800;border:0}
 @media (prefers-reduced-motion:reduce){:root[data-theme=dark] #mw .md.frm .frmb input,:root[data-theme=dark] #mw .md.frm .frmb textarea{transition:none}}
+</style>
+<style id="v93-headpad">
+/* ===== v93: رأس الشيت ما يقفش تحت شريط الحالة + آخر حقل مايتقطعش =====
+   1) الشيت كان بياخد ارتفاع من vh، وvh على آيفون في وضع التطبيق أكبر من اللي بيتشاف،
+      فالشيت كان بيطلع لفوق لحد ما العنوان وزرار القفل يدخلوا تحت الساعة. دلوقتي الـov
+      نفسه بيحجز مساحة شريط الحالة فوق (env + 8px) بحدود border-box، والشيت بياخد الباقي
+      بالظبط — فالرأس دايمًا تحت الساعة، على أي جهاز.
+   2) السكرول جوه الفورم بقى ليه حشوة تحت 26px، فآخر حقل بيطلع فوق صف الأزرار بمسافة
+      مريحة بدل ما يتقطع عند الحافة. */
+html[data-mode=app] #mw .ov.formov{box-sizing:border-box;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+html[data-mode=app] #mw .md.frm{max-height:100%}
+/* الماسكة: باينة على السواد وبحجم مريح للسحب من فوق */
+#mw .md.frm::before{top:8px;height:5px;width:44px;margin-left:-22px;border-radius:3px;background:rgba(255,255,255,.20);z-index:4}
+:root[data-theme=light] #mw .md.frm::before{background:rgba(15,42,40,.16)}
+:root[data-theme=dark] #mw .md.frm .frmb,:root[data-theme=light] #mw .md.frm .frmb{padding-bottom:26px;scroll-padding-bottom:22px}
 </style>
 </body>
 </html>
