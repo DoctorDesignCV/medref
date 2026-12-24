@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.90">
+<meta name="app-version" content="2026-12-23.91">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.90';
+const APP_V='2026-12-23.91';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2684,9 +2684,8 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     /* بنطلّع صف البحث لأول الشاشة: الكيبورد بياكل نص الشاشة على الموبايلات الصغيرة،
        وكده النتايج تبان تحته على طول بدل ما تفضل مخبية ورا الهيدر. ده سكرول، مش
        تغيير في الشكل — ولما نقفل بنرجّع السكرول زي ما كان. */
-    toTop(p);
-    try{e.focus();var n=String(e.value||'').length;e.setSelectionRange(n,n)}catch(x){}
-    setTimeout(function(){if(p.dataset.s==='1')toTop(p)},380);
+    /* v91: مفيش سكرول خالص — الشاشة بتفضل ثابتة زي ما هي وقت الضغط وظهور الكيبورد. */
+    try{e.focus({preventScroll:true});var n=String(e.value||'').length;e.setSelectionRange(n,n)}catch(x){try{e.focus()}catch(y){}}
   }
   /* v90: مساحة شريط الحالة فوق — الشريط المفتوح ما يقفش تحته */
   var SAT=0;
@@ -2705,7 +2704,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
       if(e.value){e.value='';e.dispatchEvent(new Event('input',{bubbles:true}))}
       try{e.blur()}catch(x){}
     }
-    if(sc){var y=sTop;setTimeout(function(){try{sc.scrollTop=y}catch(x){}},90)}
+    /* v91: مفيش إرجاع سكرول — مفيش سكرول أصلاً */
   }
 
   if('MutationObserver' in window)new MutationObserver(sync).observe(view,{childList:true});
@@ -3243,6 +3242,34 @@ html body nav#nav .ind{background-image:radial-gradient(circle at 50% 50%,rgba(2
 .ph[data-s="1"] .sbtn{transform:scale(1.1)}
 @media (prefers-reduced-motion:reduce){
   .ph #q,.ph .pht,.ph .sbtn,.ph .sbc{transition:none}
+}
+</style>
+<style id="v91-grow">
+/* ===== v91: نمو الشريط أبطأ وأنعم ومن غير لاج =====
+   v90 كان بيعمل أنيميشن على width، وكل فريم كان بيعيد ترتيب الصف كله — ده اللي كان
+   بيتحس كلاج. دلوقتي الحقل عرضه كامل طول الوقت، واللي بيتحرك هو clip-path بس:
+   الشريط بيتكشف من مكان الأيقونة (34px) لحد عرضه الكامل، من غير أي relayout.
+   والمدة بقت .55s على منحنى ناعم عشان النمو يتحس. */
+.ph #q{
+  left:2px;right:2px;width:auto;transform:none;
+  padding-left:38px;padding-right:66px;
+  background-position:left 12px center;
+  clip-path:inset(0 calc(100% - 34px) 0 0 round 12px);
+  -webkit-clip-path:inset(0 calc(100% - 34px) 0 0 round 12px);
+  transition:clip-path .6s cubic-bezier(.4,0,.2,1),-webkit-clip-path .6s cubic-bezier(.4,0,.2,1),opacity .24s linear,border-color .3s linear,box-shadow .3s linear
+}
+.ph[data-s="1"] #q{
+  transform:none;
+  clip-path:inset(0 0 0 0 round 12px);
+  -webkit-clip-path:inset(0 0 0 0 round 12px);
+  transition:clip-path .6s cubic-bezier(.4,0,.2,1),-webkit-clip-path .6s cubic-bezier(.4,0,.2,1),opacity .3s .06s linear,border-color .3s linear,box-shadow .3s linear
+}
+/* زرار الإلغاء بيظهر لما الشريط يعدّي نص الطريق، مش قبل كده */
+.ph[data-s="1"] .sbc{transition-delay:.3s}
+/* صف العنوان بيدخل مع النمو مش قبله */
+.ph .pht{transition:opacity .3s linear,transform .3s var(--m-out)}
+@media (prefers-reduced-motion:reduce){
+  .ph #q,.ph[data-s="1"] #q,.ph .pht{transition:none}
 }
 </style>
 </body>
