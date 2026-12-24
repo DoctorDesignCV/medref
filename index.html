@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.95">
+<meta name="app-version" content="2026-12-23.96">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.95';
+const APP_V='2026-12-23.96';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -631,8 +631,23 @@ const arr=S[k]||(S[k]=[]);
  }
 });
 });
+/* v96: خطة الأسبوع بتتدمج إضافةً بس — بنضيف الأيام والدكاترة الجايين من الباندل من غير
+   ما نمسح أو نلغي أي حاجة هو عاملها بنفسه، ومرة واحدة مع نسخة الـseed. */
+try{
+const sp=(SEED.plan&&typeof SEED.plan==='object')?SEED.plan:{};
+const P=planObj();
+Object.keys(sp).forEach(d=>{
+ const src=sp[d]||{},cur=P[d];
+ if(!cur||typeof cur!=='object'){P[d]={a:String(src.a||''),d:(src.d||[]).slice(),n:String(src.n||'')};return}
+ if(!cur.a&&src.a)cur.a=src.a;
+ if(!Array.isArray(cur.d))cur.d=[];
+ (src.d||[]).forEach(id=>{if(cur.d.indexOf(id)<0)cur.d.push(id)});
+ if(!String(cur.n||'').trim()&&src.n)cur.n=src.n;
+});
+}catch(e){}
 const ar=[...(S.areas||[])];(SEED.areas||[]).forEach(a=>{if(!ar.includes(a))ar.push(a)});S.areas=ar;
 localStorage.setItem('medref_seed_ver',sv);
+try{save()}catch(e){}
 }
 /* ===== v38: شيل حالات الزيارة اللي اتزرعت من الباندل (12 دكتور كفر الشيخ سنتر) مرة واحدة ===== */
 const VCLR='2026-12-22.5';
