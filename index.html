@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.83">
+<meta name="app-version" content="2026-12-23.84">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.83';
+const APP_V='2026-12-23.84';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1611,13 +1611,20 @@ html body nav#nav::after{display:none}
 var s=document.getElementById('scr'),n=document.getElementById('nav');
 if(!s||!n)return;
 var last=s.scrollTop||0,acc=0,queued=false;
+/* v83: لما الدوك يستخبى، المساحة اللي كان واخدها بترجع للمحتوى. بنبدّل كلاس على html
+   كمان عشان حشوة الاسكرول تتبع حالة الدوك (شوف بلوك v83 تحت). */
+function setHide(on){
+  if(on===n.classList.contains('dock-hide'))return;
+  if(on)n.classList.add('dock-hide');else n.classList.remove('dock-hide');
+  document.documentElement.classList.toggle('dock-off',on);
+}
 function apply(){
   queued=false;
   var y=s.scrollTop||0,d=y-last;last=y;
-  if(y<50){n.classList.remove('dock-hide');acc=0;return}
+  if(y<50){setHide(false);acc=0;return}
   if((d>0&&acc>0)||(d<0&&acc<0))acc+=d;else acc=d;
-  if(acc>20){n.classList.add('dock-hide');acc=0}
-  else if(acc<-14){n.classList.remove('dock-hide');acc=0}
+  if(acc>20){setHide(true);acc=0}
+  else if(acc<-14){setHide(false);acc=0}
 }
 s.addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(apply)}},{passive:true});
 })();
@@ -3210,6 +3217,15 @@ html[data-mode=app] #scr{background:var(--bg)}
 /* 3) لو الصفحة اتصغّرت بأي حال (zoom out) أو الـvisual viewport أقصر من الشل، الشل بيقف
    عند اللي بيتشاف بالظبط، فالدوك ما بيتقصّش أبداً والأيقونات ما بتتقصّش. */
 html[data-mode=app] body:not(.kb){height:min(100vh,var(--vis,100vh))!important;min-height:0!important}
+</style>
+<style id="v83-dock-space">
+/* ===== v83: المساحة اللي الدوك واخدها بترجع للمحتوى لما يستخبى =====
+   لما بتنزل، الدوك بيستخبى (transform) بس الحشوة اللي تحت المحتوى كانت ثابتة على ارتفاع
+   الدوك، فكانت بتفضل مساحة فاضية تحت الكروت. دلوقتي الحشوة بتتبع حالة الدوك بنفس
+   الكيرف بتاعه: ارتفاع الدوك + ١٤px وهو ظاهر، ومساحة الأمان بس وهو مستخبي. */
+html #scr,html[data-mode] #scr{transition:padding-bottom .34s cubic-bezier(.34,1.42,.64,1)}
+html.dock-off #scr{padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px))!important}
+@media (prefers-reduced-motion:reduce){html #scr,html[data-mode] #scr{transition:none}}
 </style>
 <script id="v82-vis">
 /* v82: قياس اللي بيتشاف فعلاً. لو الـvisual viewport أقصر من الشل أو الصفحة متصغّرة،
