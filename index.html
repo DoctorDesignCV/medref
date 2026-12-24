@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.80">
+<meta name="app-version" content="2026-12-23.81">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.80';
+const APP_V='2026-12-23.81';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1794,6 +1794,9 @@ d.setAttribute('data-mode',M);
 if(!v||!b)return;
 function fit(){
   if(b.classList.contains('kb'))return;
+  /* v81: في وضع التطبيق المثبّت ارتفاع الشاشة الحقيقي هو 100vh مش v.height — شوف بلوك
+     v81 تحت. لو كتبنا الارتفاع هنا، الستايل الإنلاين بيلغي التصليح. */
+  if(d.getAttribute('data-mode')==='app'){if(b.style.height)b.style.height='';return}
   var h=Math.round(v.height+v.offsetTop);
   if(h>0&&Math.abs((parseFloat(b.style.height)||0)-h)>1)b.style.height=h+'px';
 }
@@ -3151,12 +3154,45 @@ function calc(){
   if(pad!==last){last=pad;r.setProperty('--dockpad',pad+'px')}
 }
 function soon(){if(!raf)raf=requestAnimationFrame(calc)}
+/* v81: لو الدوك لسه مرسومش وقت القياس، الأربع محاولات دي بتخلص من غير ما --dockpad
+   يتحدد، وساعتها المحتوى بياخد القيمة الاحتياطية الكبيرة ويسيب فراغ. بنعيد المحاولة
+   لحد ما الدوك يبقى له ارتفاع فعلي. */
+var tries=0;
+function retry(){if(last>=0||tries>=80)return;tries++;setTimeout(function(){soon();retry()},80)}
 [0,120,400,900].forEach(function(ms){setTimeout(soon,ms)});
+retry();
 addEventListener('resize',soon);
 addEventListener('orientationchange',function(){setTimeout(soon,300)});
 if(window.visualViewport){visualViewport.addEventListener('resize',soon);visualViewport.addEventListener('scroll',soon)}
 if(window.ResizeObserver)try{new ResizeObserver(soon).observe(n)}catch(e){}
 })();
 </script>
+<style id="v81-app-viewport">
+/* ===== v81: الفراغ اللي تحت الدوك في وضع التطبيق المثبّت (Add to Home Screen) =====
+   اللي كان بيحصل: على iOS لما البرنامج بيفتح من أيقونة الشاشة الرئيسية، 100dvh و
+   visualViewport.height بيرجعوا ارتفاع الشاشة ناقص مساحة الهوم إنديكيت (٣٤px على الأجهزة
+   اللي فيها إنديكيتور). الشل كان بيقف عند الارتفاع الناقص ده، والدوك معاه، والمساحة اللي
+   تحتهم مفيش حاجة في الصفحة بتوصلها — كانفس الصفحة بس. عشان كده كانت بتبان شريط أسود
+   (أو بلون الكارت) والمحتوى مش قادر يدخلها.
+   في الوضع ده 100vh بيساوي الشاشة كاملة، فبنستخدمه في وضع التطبيق بس. سفاري زي ما هو
+   بالظبط (v80 بيحل حالته بـ 100lvh).
+   وكمان الجافاسكريبت بتاع v40 اللي بيكتب ارتفاع البودي من visualViewport بقى بيسيب
+   الوضع ده (شوف الشرط اللي في fit() فوق) — الستايل الإنلاين كان بيلغي التصليح. */
+html[data-mode=app] body:not(.kb){height:100vh!important;min-height:100vh}
+@supports (height:100dvh){
+  html[data-mode=app] body:not(.kb){height:max(100vh,100dvh)!important}
+}
+/* والدوك في وضع التطبيق = شريط سفلي زي أي تطبيق آيفون: بيقف على الحافة السفلية،
+   وخلفيته بتكمل في مساحة الهوم إنديكيت، فمفيش أي حتة بلون تاني تحتّه. الأيقونات
+   بتقعد فوق الإنديكيتور بمساحة الأمان. */
+html[data-mode=app] body nav#nav{
+  left:0;right:0;width:auto;max-width:none;margin:0;bottom:0;
+  padding:5px 6px max(5px,env(safe-area-inset-bottom,0px));
+  border-radius:22px 22px 0 0;border-left:0;border-right:0;border-bottom:0;
+  transform:none}
+html[data-mode=app] body nav#nav.dock-hide{transform:translateY(calc(100% + 28px))}
+/* العدسة بتتحرك مع صف الأيقونات مش مع الشريط كله، لأن الشريط بقى أطول بمساحة الأمان */
+html[data-mode=app] body nav#nav .ind{top:auto;bottom:calc(max(5px,env(safe-area-inset-bottom,0px)) + 2px);margin-top:0;height:36px}
+</style>
 </body>
 </html>
