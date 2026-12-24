@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.81">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="app-version" content="2026-12-23.82">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
 <script>try{var _t=localStorage.getItem("medref_theme");document.documentElement.dataset.theme=(_t==="light"?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.81';
+const APP_V='2026-12-23.82';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3194,5 +3194,48 @@ html[data-mode=app] body nav#nav.dock-hide{transform:translateY(calc(100% + 28px
 /* العدسة بتتحرك مع صف الأيقونات مش مع الشريط كله، لأن الشريط بقى أطول بمساحة الأمان */
 html[data-mode=app] body nav#nav .ind{top:auto;bottom:calc(max(5px,env(safe-area-inset-bottom,0px)) + 2px);margin-top:0;height:36px}
 </style>
+<style id="v82-inset-fill">
+/* ===== v82: الشريط الأسود اللي تحت الدوك في وضع التطبيق — الدليل من صورة الجهاز =====
+   صورة من تليفونه (428×926) ورّقت الحقيقة: الصفحة كلها متصغّرة بحوالٍ 5% (كارت 154 بدل
+   161، شريط الدوك 404.7 بدل 428، ونفس النسبة في الطول). ده معناه إن iOS بيعمل zoom out
+   (shrink-to-fit) للصفحة، فالمحتوى بيسيب 79px تحت الشاشة سودة ومفيش حاجة بترسمها،
+   والدوك نفسه بيتقصّ عندها والأيقونات بتبان مقصوصة.
+   1) minimum-scale=1 في الـviewport بيمنع الـshrink-to-fit، فالصفحة ترجع بمقاس 1:1.
+   2) لون الصفحة (html و body) في وضع التطبيق بقى لون الدوك، لأن WebKit بيستخدم لون
+      خلفية الصفحة في ملى مساحة الأمان اللي تحت. المحتوى نفسه لسه بخلفيته القديمة
+      (#scr)، فالشكل جوّه الصفحة مفيش فيه أي تغيير. */
+html[data-mode=app]{background:var(--card)}
+html[data-mode=app] body{background:var(--card)}
+html[data-mode=app] #scr{background:var(--bg)}
+/* 3) لو الصفحة اتصغّرت بأي حال (zoom out) أو الـvisual viewport أقصر من الشل، الشل بيقف
+   عند اللي بيتشاف بالظبط، فالدوك ما بيتقصّش أبداً والأيقونات ما بتتقصّش. */
+html[data-mode=app] body:not(.kb){height:min(100vh,var(--vis,100vh))!important;min-height:0!important}
+</style>
+<script id="v82-vis">
+/* v82: قياس اللي بيتشاف فعلاً. لو الـvisual viewport أقصر من الشل أو الصفحة متصغّرة،
+   --vis بتتحدد والشل بيقف عندها. في الحالة السليمة --vis بتتشال والشل = 100vh. */
+(function(){
+var d=document.documentElement,r=d.style,v=window.visualViewport;
+if(!v)return;
+var last=-2;
+function upd(){
+  if(d.getAttribute('data-mode')!=='app'){if(last!==0){last=0;r.removeProperty('--vis')}return}
+  var vis=Math.round(v.height+v.offsetTop);
+  var shrunk=(v.scale&&v.scale<0.99)||(vis>0&&vis<window.innerHeight-20);
+  var val=shrunk&&vis>0?vis+'px':'';
+  if(val!==r.getPropertyValue('--vis')){
+    if(val)r.setProperty('--vis',val);else r.removeProperty('--vis');
+  }
+  last=vis;
+}
+function soon(){requestAnimationFrame(upd)}
+upd();
+if(v.addEventListener){v.addEventListener('resize',soon);v.addEventListener('scroll',soon)}
+addEventListener('resize',soon);
+addEventListener('orientationchange',function(){setTimeout(upd,300)});
+addEventListener('pageshow',function(){setTimeout(upd,60)});
+setTimeout(upd,400);setTimeout(upd,1200);
+})();
+</script>
 </body>
 </html>
