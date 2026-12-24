@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.88">
+<meta name="app-version" content="2026-12-23.89">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.88';
+const APP_V='2026-12-23.89';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1267,7 +1267,7 @@ function bkSync(){navBadge();document.querySelectorAll('[data-bki]').forEach(b=>
 function banner(){let h='';if(!stOK())h+='<div class="card wn">⚠️ التخزين مش شغال في المتصفح ده (غالبًا تصفح خفي أو داخل تطبيق). البيانات مش هتتحفظ! افتح التطبيق في نافذة عادية.</div>';
 const n=S.pharmacies.length+S.doctors.length+S.calls.length+S.products.length;
 if(n&&window.PERSIST===false)h+='<div class="card wn" style="border-color:var(--ac)">ℹ️ المتصفح لم يؤكد التخزين الدائم. ثبّت التطبيق على الشاشة الرئيسية وخد نسخ احتياطية.</div>';return h}
-function modal(h,cls){mk++;bodyLock();document.body.classList.add('mo');$('mw').innerHTML=`<div class="ov${/docfrm/.test(cls||'')?' docov':''}" data-close="1"><div class="md ${cls||''}">${h}</div></div>`}
+function modal(h,cls){mk++;bodyLock();document.body.classList.add('mo');$('mw').innerHTML=`<div class="ov${/docfrm/.test(cls||'')?' docov':''}${/frm/.test(cls||'')?' formov':''}" data-close="1"><div class="md ${cls||''}">${h}</div></div>`}
 function closeM(){const o=document.querySelector('#mw .ov');document.body.classList.remove('mo');if(!o){bodyUnlock();return}const k=++mk;o.classList.add('bye');setTimeout(()=>{if(k===mk){$('mw').innerHTML='';bodyUnlock()}},170)}
 function addMenu(){const items=[['calls','📞','كول جديد'],['products','💊','منتج جديد'],['pharmacies','🏥','صيدلية جديدة'],['doctors','👨‍⚕️','دكتور جديد']];
 modal(`<h2 style="font-size:16px;margin-bottom:10px">➕ إضافة</h2><div class="mng">${items.map(x=>`<button data-new="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('')}</div><button class="btn" data-x="1" style="width:100%;justify-content:center">إغلاق</button>`,'mnu')}
@@ -2434,6 +2434,15 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     var n=bs().length||1,r=nav.getBoundingClientRect();
     return Math.max(28,(r.width-10)/n);
   }
+  /* v89: مكان الصباع في فضاء الأيقونات (0 = أول أيقونة، 5 = آخرها). بيحسب الاتجاه:
+     الشريط في العربية من اليمين للشمال، فأول أيقونة على اليمين. */
+  function posOf(x){
+    var r=nav.getBoundingClientRect(),st=stepPx();
+    var rtl=false;
+    try{rtl=getComputedStyle(nav).direction==='rtl'}catch(e){}
+    var d=rtl?(r.right-5-x):(x-r.left-5);
+    return d/st-0.5;
+  }
   /* شكل الأيقونة على مسافة d من الصفحة الحالية: الحجم بالتدريج، البلور بالتدريج،
      والبعيدة بتفقد شوية من تشبعها. d ممكن تكون كسرية أثناء السحب. */
   function shape(d){
@@ -2480,7 +2489,11 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     clearTimeout(snapT);
     busy=false;
     nav.classList.remove('snap');
-    drag={x0:e.clientX,y0:e.clientY,last:e.clientX,t:performance.now(),v:0,base:idxNow(),moved:false,pid:e.pointerId,frac:idxNow()};
+    /* v89: العدسة بتقع تحت الصباع من أول لمسة، والسحب بيمشي بالنسبة لمكان الصباع نفسه
+       مش بالنسبة للأيقونة اللي كانت متعلمة — فالأيقونة اللي تحت صباعك هي اللي هتتفتح. */
+    var f0=Math.max(-0.45,Math.min(n-0.55,posOf(e.clientX)));
+    drag={x0:e.clientX,y0:e.clientY,last:e.clientX,t:performance.now(),v:0,base:f0,i0:idxNow(),ri:Math.round(f0),moved:false,pid:e.pointerId,frac:f0};
+    setLens(f0.toFixed(3));paint(f0);
     window.addEventListener('pointermove',move,{passive:true});
     window.addEventListener('pointerup',up,{passive:true});
     window.addEventListener('pointercancel',up,{passive:true});
@@ -2499,10 +2512,12 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     var now=performance.now(),dt=now-drag.t;
     if(dt>0){drag.v=(e.clientX-drag.last)/dt;drag.t=now;drag.last=e.clientX}
     var n=bs().length;
-    drag.frac=Math.max(-0.45,Math.min(n-0.55,drag.base+dx/stepPx()));
+    drag.frac=Math.max(-0.45,Math.min(n-0.55,posOf(e.clientX)));
     if(!raf)raf=requestAnimationFrame(function(){
       raf=0;
       if(!drag||!drag.moved)return;
+      var ri=Math.round(drag.frac);
+      if(ri!==drag.ri){drag.ri=ri;try{navigator.vibrate&&navigator.vibrate(6)}catch(_){}}
       setLens(drag.frac.toFixed(3));
       paint(drag.frac);
     });
@@ -2524,7 +2539,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     nav.classList.add('snap');
     setLens(target);
     paint(target);
-    if(target!==d.base){
+    if(target!==d.i0){
       try{go(TABS[target][0])}catch(err){}
     }
     clearTimeout(snapT);
@@ -3166,10 +3181,42 @@ body.kb #mw .frmf{padding-bottom:10px}
       لحد حافة الشاشة، وفوق مساحة الهوم إنديكيتور.
    3) الشريط الأسود اللي كان تحت خالص بقى لون الشيت نفسه، فال شاشة بقت حتة واحدة.
    كله محصور في .docfrm / .docov، باقي البرنامج زي ما هو. */
-html[data-mode=app] body.mo:not(.kb) #mw .ov.docov{height:100dvh}
-html[data-mode=app] body.kb #mw .docfrm .frmhd{padding-top:calc(12px + env(safe-area-inset-top,0px))}
-html[data-mode=app] #mw .docfrm .frmf{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
-html[data-mode=app] #mw .docfrm .frmf .btn{min-height:38px}
+/* v89: نفس القواعد بقت على كل الشيتات اللي بنفس التركيب (رأس + فورم + صف أزرار):
+   الدكتور والصيدلية والملاحظات وأي شيت تاني، في وضع التطبيق بس. */
+html[data-mode=app] body.mo:not(.kb) #mw .ov.formov{height:100dvh}
+html[data-mode=app] body.kb #mw .md.frm .frmhd{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+html[data-mode=app] #mw .md.frm .frmf{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+html[data-mode=app] #mw .md.frm .frmf .btn{min-height:38px}
+</style>
+<style id="v89-glass">
+/* ===== v89: الشريط السفلي زجاج زي واتساب على الآيفون =====
+   نفس الهندسة بالحرف (نفس المكان، نفس العرض، نفس الارتفاع، نفس الاختفاء بالسكرول).
+   اللي اتغير هو الخامة: خلفية شبه شفافة + backdrop blur مع saturate، فالمحتوى اللي
+   وراه بيبان مبلور من خلاله، وحد رفيع ناعم وحواف داخلية مضيئة زي زجاج واتساب. */
+html body nav#nav{
+  background:color-mix(in srgb,var(--card) 60%,transparent);
+  -webkit-backdrop-filter:blur(26px) saturate(1.9);
+  backdrop-filter:blur(26px) saturate(1.9);
+  border:1px solid color-mix(in srgb,var(--bd) 55%,transparent);
+  box-shadow:0 14px 34px rgba(0,0,0,.34),0 2px 8px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.18);
+}
+/* في وضع التطبيق الشريط ملزوق في الحافة، فالحد اللي فوق بس + ظل خفيف */
+html[data-mode=app] body nav#nav{
+  background:color-mix(in srgb,var(--card) 60%,transparent);
+  -webkit-backdrop-filter:blur(26px) saturate(1.9);
+  backdrop-filter:blur(26px) saturate(1.9);
+  border:1px solid color-mix(in srgb,var(--bd) 50%,transparent);
+  border-bottom:0;
+  box-shadow:0 -10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10);
+}
+:root[data-theme=light] html body nav#nav{
+  background:color-mix(in srgb,#fff 58%,transparent);
+  border-color:color-mix(in srgb,#0f172a 10%,transparent);
+  box-shadow:0 14px 34px rgba(15,23,42,.16),0 2px 8px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.75);
+}
+/* العدسة على الزجاج: أخف وأدفأ شوية عشان متبانش كتلة على خلفية مبلورة */
+html body nav#nav .ind{background-image:radial-gradient(circle at 50% 50%,rgba(20,184,166,.30),rgba(20,184,166,.10) 58%,rgba(20,184,166,0) 76%)}
+@media (prefers-reduced-motion:reduce){html body nav#nav{transition:none}}
 </style>
 </body>
 </html>
