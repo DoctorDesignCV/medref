@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.108">
+<meta name="app-version" content="2026-12-23.109">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -617,6 +617,29 @@ transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .ph[data-s="1"] .sbtn{transform:scale(1.12)}
 .ph .sbc{transition:opacity .16s linear,transform .2s cubic-bezier(.2,1.4,.4,1)!important}
 .ph[data-s="1"] .sbc{opacity:1;pointer-events:auto;transform:none;transition-delay:0s!important}
+
+/* v109: كروت منتجات أضيق + قائمة كول منظمة بألوان وحركة */
+.kw{gap:10px;padding:4px 2px 14px}
+.pc{flex:0 0 57%;min-height:126px;padding:12px 14px;border-radius:22px}
+.pc .pimg{width:66px;height:66px;border-radius:14px;margin-bottom:8px}
+.pc .pnm{font-size:13.5px}
+.pc .pr{font-size:11.5px}
+.kgrp{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font-weight:800;font-size:13px;color:var(--tx)}
+.kgrp .kgd{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 10px -1px currentColor}
+.kgrp .kgt{flex:1}
+.kgrp b{font-size:11px;font-weight:800;color:var(--mu);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:1px 8px}
+.kcall{position:relative;overflow:hidden;animation:kin .44s cubic-bezier(.2,1,.3,1) both;animation-delay:calc(var(--i,1)*38ms)}
+@keyframes kin{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.kcall .kn{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;box-shadow:0 6px 14px -6px var(--c1)}
+.kcall .kc-t{flex:1;font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcall .ktag{flex:none;font-size:10.5px;font-weight:800;border:1px solid;border-radius:999px;padding:1px 7px}
+.kcall .kc-ch{color:var(--c1);display:flex;flex:none}
+.kcall:active{transform:scale(.975)}
+.ph.kits #q{opacity:0;pointer-events:none;-webkit-clip-path:inset(0 calc(100% - 34px) 0 0 round 12px);clip-path:inset(0 calc(100% - 34px) 0 0 round 12px);transition:opacity .16s linear}
+.ph.kits[data-s="1"] #q{opacity:1;pointer-events:auto;-webkit-clip-path:none;clip-path:none}
+
+.kcall:after{content:'';position:absolute;inset-inline-start:0;top:11px;bottom:11px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(var(--c1),var(--c2));opacity:.9}
+.kcall .kc-ch{color:var(--c1);font-size:20px;font-weight:800;line-height:1;opacity:.75;flex:none}
 </style>
 </head>
 <body>
@@ -641,7 +664,7 @@ transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.108';
+const APP_V='2026-12-23.109';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1375,6 +1398,29 @@ function rippleAt(el,ev){
  sp.className='rip';sp.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+x+'px;top:'+y+'px';
  el.appendChild(sp);setTimeout(()=>sp.remove(),680);
 }
+function kitColorFor(label){
+ const n=arN(label);if(!n)return null;
+ const ps=S.products||[];
+ for(const p of ps){const pn=arN(p.name);if(pn===n||n.indexOf(pn)>=0||pn.indexOf(n)>=0)return PAL[p.id]||null}
+ return null;
+}
+function kitGroups(list){
+ const order=[],map={};
+ (S.products||[]).forEach(p=>{const k=arN(p.name);if(!map[k]){map[k]={label:p.name,c:PAL[p.id]||['#0f766e','#14b8a6'],items:[]};order.push(k)}});
+ map['__other']={label:'كول تاني',c:['#475569','#94a3b8'],items:[]};
+ list.forEach(o=>{
+  const t=String(o.title||''),ix=t.indexOf('·');
+  const label=ix>0?t.slice(0,ix).trim():'';
+  const short=ix>0?t.slice(ix+1).trim():t;
+  let key=null;
+  if(label){for(const k in map){if(k!=='__other'&&(k===arN(label)||k.indexOf(arN(label))>=0||arN(label).indexOf(k)>=0)){key=k;break}}}
+  const g=map[key||'__other'];
+  g.items.push({o:o,t:short||t});
+ });
+ const out=order.map(k=>map[k]).filter(g=>g.items.length);
+ if(map['__other'].items.length)out.push(map['__other']);
+ return out;
+}
 function kitBody(){
  const s=arN(q);
  const prods=(S.products||[]).filter(p=>!s||arN(JSON.stringify(p)).includes(s));
@@ -1388,16 +1434,28 @@ function kitBody(){
     '<span class="pnm">'+E(p.name)+'</span>'+(p.price?'<span class="pr">'+E(p.price)+'</span>':'')+'</button>';
   }).join('')+'</div>';
  }else h+='<div class="emp"><i>💊</i>مفيش منتجات مطابقة</div>';
- h+='<div class="ksec"><span>الكول</span><b>'+calls.length+'</b></div>';
- h+=calls.length?calls.map(c=>'<button class="kcall" data-cg="'+c.id+'"><span class="kc-t">'+E(c.title)+'</span>'+(c.tag?'<span class="chip">'+E(c.tag)+'</span>':'')+'<span class="kc-ch">'+IC.chev+'</span></button>').join(''):'<div class="emp"><i>📞</i>مفيش كول مطابق</div>';
+ if(!calls.length)return h+'<div class="emp"><i>📞</i>مفيش كول مطابق</div>';
+ let n=0;
+ h+=kitGroups(calls).map(g=>{
+  const c1=g.c[0],c2=g.c[1];
+  return '<div class="kgrp"><span class="kgd" style="background:linear-gradient(135deg,'+c1+','+c2+')"></span><span class="kgt">'+E(g.label)+'</span><b>'+g.items.length+'</b></div>'+
+   g.items.map(it=>{
+    n++;
+    return '<button class="kcall" data-cg="'+it.o.id+'" style="--c1:'+c1+';--c2:'+c2+';--i:'+n+'">'+
+     '<span class="kn" style="background:linear-gradient(135deg,'+c1+','+c2+')">'+n+'</span>'+
+     '<span class="kc-t">'+E(it.t)+'</span>'+
+     (it.o.tag&&!/^كول\s*\d+$/.test(String(it.o.tag).trim())?'<span class="ktag" style="color:'+c1+';border-color:'+c1+'55;background:'+c1+'14">'+E(it.o.tag)+'</span>':'')+
+     '<span class="kc-ch">‹</span></button>';
+   }).join('');
+ }).join('');
  return h;
 }
 function drawKit(a){
  const prods=(S.products||[]).length,calls=(S.calls||[]).length;
  $('phw').innerHTML='<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">'+iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button></div></div><div class="hcontent"><div class="hlogo">💊</div><h1>الكول والمنتجات</h1></div></div>';
  const v=$('view');
- v.innerHTML='<div class="ph"><div class="pht"><span class="phc" id="phc">'+prods+' منتج · '+calls+' كول</span><div class="sp"></div></div><input class="srch" id="kq" placeholder="🔍 بحث في المنتجات والكول" value="'+E(q)+'"></div><div id="kwrap">'+kitBody()+'</div>';
- const kq=$('kq');if(kq)kq.oninput=ev=>{q=ev.target.value;clearTimeout(sT);sT=setTimeout(()=>{const w=$('kwrap');if(w)w.innerHTML=kitBody()},90)};
+ v.innerHTML='<div class="ph kits"><div class="pht"><span class="phc" id="phc">'+prods+' منتج · '+calls+' كول</span><div class="sp"></div></div><input class="srch" id="q" placeholder="🔍 بحث في المنتجات والكول" value="'+E(q)+'"></div><div id="kwrap">'+kitBody()+'</div>';
+ const kq=$('q');if(kq)kq.oninput=ev=>{q=ev.target.value;clearTimeout(sT);sT=setTimeout(()=>{const w=$('kwrap');if(w)w.innerHTML=kitBody()},90)};
  stag();pgStore();
 }
 function pdetailGlow(id){
