@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.79">
+<meta name="app-version" content="2026-12-23.87">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -541,7 +541,7 @@ html body{position:fixed;left:0;right:0;top:0;bottom:0;margin:0;padding:0!import
 #scr{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
 body.mo #scr{overflow:hidden}
 /* only while the keyboard is up does the shell follow the visual viewport */
-html body.kb{top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
+html body.kb:not(.mo){top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
 html body nav#nav{position:relative;inset:auto;flex:none;z-index:5;align-self:stretch;width:auto;max-width:none;margin:0;padding:6px 10px max(6px,env(safe-area-inset-bottom,0px));gap:2px;display:flex;align-items:center;border-radius:22px 22px 0 0;border:1px solid var(--bd);border-bottom:0;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -8px 24px rgba(0,0,0,.28);transform:none;opacity:1;visibility:visible;transition:none}
 html body nav#nav::after{display:none}
 html body nav#nav .ind{display:none}
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.79';
+const APP_V='2026-12-23.87';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1508,7 +1508,11 @@ window.__fxTheme=()=>{col=curTheme()==='dark'?'94,234,212':'255,255,255';if(!run
 window.__fxUpd=upd;
 window.__fxTheme();size()})();
 const VV=window.visualViewport;
-let KBV=-1,VHV=-1,NBV=-1,kbTimer=0,__sy=0;
+/* v84: آيفون بيرسم شريط AutoFill فوق آخر ~٥٦px من الـvisual viewport من غير ما ينقص
+   الارتفاع اللي بيبلغه للصفحة، فبنحجز المساحة دي لما الكيبورد يفتح. */
+const IOSK=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const KBACC=56;
+let KBV=-1,VHV=-1,VTV=-1,NBV=-1,kbTimer=0,__sy=0;
 function kbApply(){
 const v=VV,H=window.innerHeight;
 let h=v?Math.round(v.height):H;const top=v?Math.round(v.offsetTop):0;
@@ -1516,13 +1520,14 @@ let k=Math.max(0,H-top-h);
 if(k<130)k=0;
 if(k&&h>H-k)h=H-k;
 navB(k,H,v);
-if(Math.abs(k-KBV)<=4&&Math.abs(h-VHV)<=4)return;
-KBV=k;VHV=h;
+if(Math.abs(k-KBV)<=4&&Math.abs(h-VHV)<=4&&Math.abs(top-VTV)<=1)return;
+KBV=k;VHV=h;VTV=top;
 const r=document.documentElement.style;
-r.setProperty('--kb',k+'px');r.setProperty('--vvh',h+'px');
+r.setProperty('--kb',k+'px');r.setProperty('--vvh',h+'px');r.setProperty('--vvt',top+'px');
+r.setProperty('--kbacc',(k>0&&IOSK)?KBACC+'px':'0px');
 document.body.classList.toggle('kb',k>0);
 if(window.__fxUpd)window.__fxUpd();
-if(k)kbKeep();
+if(k||document.body.classList.contains('mo'))kbKeep();
 }
 function navB(k,H,v){
 let b=0;
@@ -1530,21 +1535,30 @@ if(v&&!k){const tb=Math.round(H-v.offsetTop-v.height);if(tb>0&&tb<130)b=tb}
 if(b===NBV)return;NBV=b;
 document.documentElement.style.setProperty('--navb',b+'px');
 }
-function kbSoon(){clearTimeout(kbTimer);kbTimer=setTimeout(kbApply,110)}
+function kbSoon(){clearTimeout(kbTimer);kbTimer=setTimeout(()=>{kbApply();if(document.body.classList.contains('mo')||KBV>0)kbKeep()},110)}
 if(VV){VV.addEventListener('resize',kbSoon);VV.addEventListener('scroll',kbSoon)}
 addEventListener('resize',kbSoon);
 addEventListener('orientationchange',()=>setTimeout(kbApply,260));
 function scrollBox(el){let p=el.parentElement;while(p&&p!==document.body){const st=getComputedStyle(p);if(/(auto|scroll)/.test(st.overflowY)&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return null}
+/* v84: الحقل اللي بيتلمس بيتزحزح لوحده جوه منطقة الفورم لحد ما يبان فوق الكيبورد وفوق
+   صف الأزرار. زحزحة فورية (مش smooth) عشان مفيش لاج ولا أنيميشن بينافس الكيبورد. */
 function kbKeep(){
 const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select'))return;
 const box=scrollBox(a);if(!box)return;
-const rb=box.getBoundingClientRect(),ra=a.getBoundingClientRect(),pad=14;
-if(ra.bottom>rb.bottom-pad)box.scrollTop+=Math.ceil(ra.bottom-rb.bottom+pad);
-else if(ra.top<rb.top+pad)box.scrollTop-=Math.ceil(rb.top-ra.top+pad);
+const rb=box.getBoundingClientRect(),ra=a.getBoundingClientRect(),pad=16;
+const room=rb.height-2*pad;
+let d=0;
+if(ra.height>room){d=Math.ceil(ra.top-rb.top-pad)}
+else if(ra.bottom>rb.bottom-pad)d=Math.ceil(ra.bottom-rb.bottom+pad);
+else if(ra.top<rb.top+pad)d=Math.ceil(ra.top-rb.top-pad);
+if(!d)return;
+box.scrollTop+=d;
 }
 function bodyLock(){}
 function bodyUnlock(){}
-document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input,textarea,select')){[130,380,800].forEach(ms=>setTimeout(kbApply,ms))}});
+/* v86: اللمسة على أي حقل بتحضّره في مكانه بدري، مش بعد ما الكيبورد يخلص أنيميشن. */
+document.addEventListener('focusin',e=>{const T=e.target;if(T.matches&&T.matches('input,textarea,select')){[0,70,150,280,420,650,900].forEach(ms=>setTimeout(()=>{kbApply();kbKeep(T)},ms))}});
+['pointerdown','touchstart'].forEach(n=>document.addEventListener(n,e=>{const T=e.target;if(T&&T.matches&&T.matches('input,textarea,select')){[60,220,520,900].forEach(ms=>setTimeout(()=>{kbApply();kbKeep(T)},ms))}},{passive:true,capture:true}));
 document.addEventListener('focusout',()=>setTimeout(kbApply,80));
 kbApply();
 const scrEl=()=>document.getElementById('scr');
@@ -1772,7 +1786,7 @@ if(document.body.dataset.tab==='home')setTimeout(arm,0);
 <style id="v40-shell-mode">
 /* v40: the home-screen app owns the whole screen; only a real browser needs room for its own bar */
 html body{position:fixed;left:0;right:0;top:0;bottom:auto;height:100vh;height:100dvh}
-html body.kb{top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
+html body.kb:not(.mo){top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
 html body nav#nav{bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 12px))}
 html[data-mode=app]{background:var(--card)}
 html[data-mode=app] body nav#nav{bottom:0;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1793,6 +1807,7 @@ try{
 d.setAttribute('data-mode',M);
 if(!v||!b)return;
 function fit(){
+  if(b.classList.contains('mo'))return;
   if(b.classList.contains('kb'))return;
   var h=Math.round(v.height+v.offsetTop);
   if(h>0&&Math.abs((parseFloat(b.style.height)||0)-h)>1)b.style.height=h+'px';
@@ -3120,6 +3135,28 @@ html body:has(nav#nav.dock-hide)::before{transform:scaleY(0)}
 html[data-mode=app] body::before{display:none}
 html body.kb::before{display:none}
 @media (prefers-reduced-motion:reduce){html body::before{transition:none}}
+</style>
+<style id="v86-kb">
+/* ===== v84: الكيبورد في كل الشيتات والفورمات =====
+   اللي كان بيحصل: الشيت كان بيقف على آخر الـvisual viewport، وآيفون بيرسم شريط AutoFill
+   فوق آخر ~٥٦px منه من غير ما ينقص الارتفاع اللي بيبلغه للصفحة، فصف الأزرار (تم/حفظ)
+   كان بيتغطى بالكامل. والحقول اللي تحت (العيادة/العنوان) كانت بتفضل مستخبية واليوزر
+   لازم يدوّر عليها وينزل بنفسه.
+   الحل:
+   1) الشيت بقى بارتفاع الـvisual viewport بالظبط (--vvh) وفي مكانه (--vvt)، وناقص مساحة
+      شريط AutoFill (--kbacc) على آيفون، فصف الأزرار بيقف فوقه مش تحته.
+   2) لما الكيبورد يفتح الشيت بياخد كل اللي بيتشاف، فمساحة الفورم بتبقى أكبر.
+   3) الحقل اللي بيتلمس بيتزحزح لوحده جوه منطقة الفورم لحد ما يبان فوق الكيبورد.
+   4) الصفحة اللي ورا الشيت مبتعملش relayout والكيبورد شغال (شوف :not(.mo) فوق)،
+      فمفيش تنطيط ولا لاج وقت الفتح والقفل. */
+:root{--vvt:0px;--kbacc:0px}
+#mw .ov{top:var(--vvt,0px);right:0;bottom:auto;left:0;height:calc(var(--vvh,100dvh) - var(--kbacc,0px));transform:none}
+#mw .md{max-height:min(calc(100% - 6px),88vh)}
+#mw .md.frm{max-height:min(calc(100% - 6px),92vh)}
+body.kb #mw .md,body.kb #mw .md.frm{max-height:calc(100% - 6px)}
+body.kb #mw .frmf{padding-bottom:10px}
+#mw .frmb,#mw .md{scroll-padding-block:14px}
+#mw .frmb input,#mw .frmb select,#mw .frmb textarea,#mw .md input,#mw .md select,#mw .md textarea{scroll-margin-block:14px}
 </style>
 </body>
 </html>
