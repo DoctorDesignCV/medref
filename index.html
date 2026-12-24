@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.86">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="app-version" content="2026-12-23.79">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
 <script>try{var _t=localStorage.getItem("medref_theme");document.documentElement.dataset.theme=(_t==="light"?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
@@ -541,7 +541,7 @@ html body{position:fixed;left:0;right:0;top:0;bottom:0;margin:0;padding:0!import
 #scr{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
 body.mo #scr{overflow:hidden}
 /* only while the keyboard is up does the shell follow the visual viewport */
-html body.kb:not(.mo){top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
+html body.kb{top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
 html body nav#nav{position:relative;inset:auto;flex:none;z-index:5;align-self:stretch;width:auto;max-width:none;margin:0;padding:6px 10px max(6px,env(safe-area-inset-bottom,0px));gap:2px;display:flex;align-items:center;border-radius:22px 22px 0 0;border:1px solid var(--bd);border-bottom:0;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -8px 24px rgba(0,0,0,.28);transform:none;opacity:1;visibility:visible;transition:none}
 html body nav#nav::after{display:none}
 html body nav#nav .ind{display:none}
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.86';
+const APP_V='2026-12-23.79';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1508,11 +1508,7 @@ window.__fxTheme=()=>{col=curTheme()==='dark'?'94,234,212':'255,255,255';if(!run
 window.__fxUpd=upd;
 window.__fxTheme();size()})();
 const VV=window.visualViewport;
-/* v84: آيفون بيرسم شريط AutoFill فوق آخر ~٥٦px من الـvisual viewport من غير ما ينقص
-   الارتفاع اللي بيبلغه للصفحة، فبنحجز المساحة دي لما الكيبورد يفتح. */
-const IOSK=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const KBACC=56;
-let KBV=-1,VHV=-1,VTV=-1,NBV=-1,kbTimer=0,__sy=0;
+let KBV=-1,VHV=-1,NBV=-1,kbTimer=0,__sy=0;
 function kbApply(){
 const v=VV,H=window.innerHeight;
 let h=v?Math.round(v.height):H;const top=v?Math.round(v.offsetTop):0;
@@ -1520,14 +1516,13 @@ let k=Math.max(0,H-top-h);
 if(k<130)k=0;
 if(k&&h>H-k)h=H-k;
 navB(k,H,v);
-if(Math.abs(k-KBV)<=4&&Math.abs(h-VHV)<=4&&Math.abs(top-VTV)<=1)return;
-KBV=k;VHV=h;VTV=top;
+if(Math.abs(k-KBV)<=4&&Math.abs(h-VHV)<=4)return;
+KBV=k;VHV=h;
 const r=document.documentElement.style;
-r.setProperty('--kb',k+'px');r.setProperty('--vvh',h+'px');r.setProperty('--vvt',top+'px');
-r.setProperty('--kbacc',(k>0&&IOSK)?KBACC+'px':'0px');
+r.setProperty('--kb',k+'px');r.setProperty('--vvh',h+'px');
 document.body.classList.toggle('kb',k>0);
 if(window.__fxUpd)window.__fxUpd();
-if(k||document.body.classList.contains('mo'))kbKeep();
+if(k)kbKeep();
 }
 function navB(k,H,v){
 let b=0;
@@ -1535,30 +1530,21 @@ if(v&&!k){const tb=Math.round(H-v.offsetTop-v.height);if(tb>0&&tb<130)b=tb}
 if(b===NBV)return;NBV=b;
 document.documentElement.style.setProperty('--navb',b+'px');
 }
-function kbSoon(){clearTimeout(kbTimer);kbTimer=setTimeout(()=>{kbApply();if(document.body.classList.contains('mo')||KBV>0)kbKeep()},110)}
+function kbSoon(){clearTimeout(kbTimer);kbTimer=setTimeout(kbApply,110)}
 if(VV){VV.addEventListener('resize',kbSoon);VV.addEventListener('scroll',kbSoon)}
 addEventListener('resize',kbSoon);
 addEventListener('orientationchange',()=>setTimeout(kbApply,260));
 function scrollBox(el){let p=el.parentElement;while(p&&p!==document.body){const st=getComputedStyle(p);if(/(auto|scroll)/.test(st.overflowY)&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return null}
-/* v84: الحقل اللي بيتلمس بيتزحزح لوحده جوه منطقة الفورم لحد ما يبان فوق الكيبورد وفوق
-   صف الأزرار. زحزحة فورية (مش smooth) عشان مفيش لاج ولا أنيميشن بينافس الكيبورد. */
 function kbKeep(){
 const a=document.activeElement;if(!a||!a.matches||!a.matches('input,textarea,select'))return;
 const box=scrollBox(a);if(!box)return;
-const rb=box.getBoundingClientRect(),ra=a.getBoundingClientRect(),pad=16;
-const room=rb.height-2*pad;
-let d=0;
-if(ra.height>room){d=Math.ceil(ra.top-rb.top-pad)}
-else if(ra.bottom>rb.bottom-pad)d=Math.ceil(ra.bottom-rb.bottom+pad);
-else if(ra.top<rb.top+pad)d=Math.ceil(ra.top-rb.top-pad);
-if(!d)return;
-box.scrollTop+=d;
+const rb=box.getBoundingClientRect(),ra=a.getBoundingClientRect(),pad=14;
+if(ra.bottom>rb.bottom-pad)box.scrollTop+=Math.ceil(ra.bottom-rb.bottom+pad);
+else if(ra.top<rb.top+pad)box.scrollTop-=Math.ceil(rb.top-ra.top+pad);
 }
 function bodyLock(){}
 function bodyUnlock(){}
-/* v86: اللمسة على أي حقل بتحضّره في مكانه بدري، مش بعد ما الكيبورد يخلص أنيميشن. */
-document.addEventListener('focusin',e=>{const T=e.target;if(T.matches&&T.matches('input,textarea,select')){[0,70,150,280,420,650,900].forEach(ms=>setTimeout(()=>{kbApply();kbKeep(T)},ms))}});
-['pointerdown','touchstart'].forEach(n=>document.addEventListener(n,e=>{const T=e.target;if(T&&T.matches&&T.matches('input,textarea,select')){[60,220,520,900].forEach(ms=>setTimeout(()=>{kbApply();kbKeep(T)},ms))}},{passive:true,capture:true}));
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input,textarea,select')){[130,380,800].forEach(ms=>setTimeout(kbApply,ms))}});
 document.addEventListener('focusout',()=>setTimeout(kbApply,80));
 kbApply();
 const scrEl=()=>document.getElementById('scr');
@@ -1625,20 +1611,13 @@ html body nav#nav::after{display:none}
 var s=document.getElementById('scr'),n=document.getElementById('nav');
 if(!s||!n)return;
 var last=s.scrollTop||0,acc=0,queued=false;
-/* v83: لما الدوك يستخبى، المساحة اللي كان واخدها بترجع للمحتوى. بنبدّل كلاس على html
-   كمان عشان حشوة الاسكرول تتبع حالة الدوك (شوف بلوك v83 تحت). */
-function setHide(on){
-  if(on===n.classList.contains('dock-hide'))return;
-  if(on)n.classList.add('dock-hide');else n.classList.remove('dock-hide');
-  document.documentElement.classList.toggle('dock-off',on);
-}
 function apply(){
   queued=false;
   var y=s.scrollTop||0,d=y-last;last=y;
-  if(y<50){setHide(false);acc=0;return}
+  if(y<50){n.classList.remove('dock-hide');acc=0;return}
   if((d>0&&acc>0)||(d<0&&acc<0))acc+=d;else acc=d;
-  if(acc>20){setHide(true);acc=0}
-  else if(acc<-14){setHide(false);acc=0}
+  if(acc>20){n.classList.add('dock-hide');acc=0}
+  else if(acc<-14){n.classList.remove('dock-hide');acc=0}
 }
 s.addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(apply)}},{passive:true});
 })();
@@ -1793,7 +1772,7 @@ if(document.body.dataset.tab==='home')setTimeout(arm,0);
 <style id="v40-shell-mode">
 /* v40: the home-screen app owns the whole screen; only a real browser needs room for its own bar */
 html body{position:fixed;left:0;right:0;top:0;bottom:auto;height:100vh;height:100dvh}
-html body.kb:not(.mo){top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
+html body.kb{top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
 html body nav#nav{bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 12px))}
 html[data-mode=app]{background:var(--card)}
 html[data-mode=app] body nav#nav{bottom:0;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1814,11 +1793,7 @@ try{
 d.setAttribute('data-mode',M);
 if(!v||!b)return;
 function fit(){
-  if(b.classList.contains('mo'))return;
   if(b.classList.contains('kb'))return;
-  /* v81: في وضع التطبيق المثبّت ارتفاع الشاشة الحقيقي هو 100vh مش v.height — شوف بلوك
-     v81 تحت. لو كتبنا الارتفاع هنا، الستايل الإنلاين بيلغي التصليح. */
-  if(d.getAttribute('data-mode')==='app'){if(b.style.height)b.style.height='';return}
   var h=Math.round(v.height+v.offsetTop);
   if(h>0&&Math.abs((parseFloat(b.style.height)||0)-h)>1)b.style.height=h+'px';
 }
@@ -3131,206 +3106,20 @@ body[data-tab=calls] .phero .ecg,body[data-tab=products] .phero .ecg,body[data-t
    في وضع التطبيق المثبّت نفس الحتة كانت --card أصلاً، وده اللي خلّى المشكلة تبان على الآيفون
    (سفاري) بس ومتبانش على الأندرويد.
 
-   الحل من غير ما الدوك يتحرك ولا مليمتر: كانفس الصفحة بقى --card مش --bg، فمفيش شريط
-   أسود فاضل تحت الصندوق.
-   (v80 شال الشريط اللي كان بيتقفل فوق آخر ٢٨px من المحتوى — شوف تحت — لأن المحتوى نفسه
-   بقى بيوصل للحافة السفلية، فمش محتاجين حاجة تتقفل فوقه.) */
+   الحل من غير ما الدوك يتحرك ولا مليمتر: الشريط كله بقى بلون الدوك (--card) في الوضعين.
+   1) كانفس الصفحة (اللي تحت الصندوق) بقى --card مش --bg.
+   2) المسافة بين حرف الدوك وحرف الصندوق بقت بلون الدوك برضه، فالبا بيوصل لآخر الشاشة.
+   ولما الدوك يختفي وانت بتنزل، الشريط بيختفي معاه بنفس حركته. */
 html{background:var(--card)}
-</style>
-
-<style id="v80-full-bleed">
-/* ===== v80: الصفحة بتمشي لآخر الشاشة، والدوك عايم فوقها =====
-   بعد v79 كان الشريط تحت الدوك بقى بلون الدوك، بس لسه فاضي: المحتوى بيقف فوق الدوك،
-   آخر ١٦px من الاسكرول كانوا مستخفيين ورا ماسك شفاف بيرجّع لون الصفحة، وشريط --card
-   من v79 كان بيتقفل فوق آخر ٢٨px من المحتوى. النتيجة حتة فاضية عند الحافة السفلية.
-
-   دلوقتي:
-   1) الشل بيغطي الشاشة لآخرها في وضع المتصفح كمان (100lvh مش 100dvh)، فالمحتوى هو اللي
-      بيوصل للحافة السفلية، مش كانفس فاضي. الدوك بياخد نفس فرق (lvh - dvh) في الـ bottom،
-      فمكانه ثابت بالظبط زي ما هو. على الأندرويد والكمبيوتر lvh = dvh فمفيش أي تغيير،
-      ولو المتصفح مش بيدعم lvh القاعدة كلها مش بتتطبق. */
-@supports (height:100lvh){
-  html:not([data-mode=app]) body:not(.kb){height:100lvh!important}
-  html:not([data-mode=app]) body nav#nav{bottom:calc(max(8px,env(safe-area-inset-bottom,0px) - 12px) + max(var(--navb,0px),calc(100lvh - 100dvh)))}
-}
-/* 2) مفيش حاجة بتترسم فوق المحتوى عند الحافة: لا شريط --card ولا ماسك بيخفي آخر ١٦px */
-html body::before{display:none!important}
-html #scr{-webkit-mask-image:none!important;mask-image:none!important}
-/* 3) المساحة المحجوزة تحت المحتوى = ارتفاع الدوك + مكانه + ١٤px، مقاسة من الدوك نفسه في
-   سكريبت v80 تحت، فآخر كارت في أي صفحة بيعدّي الدوك وبيتقري كامل. */
-html #scr,html[data-mode] #scr{padding-bottom:var(--dockpad,calc(86px + env(safe-area-inset-bottom,0px)))!important}
-</style>
-<script id="v80-dockpad">
-/* v80: المساحة المحجوزة تحت المحتوى = الدوك + مكانه + ١٤px، مقاسة من الدوك نفسه.
-   بنقيس بـ offsetHeight/offsetTop مش getBoundingClientRect، لأن الدوك لما بيستخبى وانت
-   بتنزل بيتحرك بـ transform والقياس بيه ساعتها يبقى غلط. */
-(function(){
-var r=document.documentElement.style,n=document.getElementById('nav'),b=document.body;
-if(!n||!b)return;
-var last=-1,raf=0;
-function calc(){
-  raf=0;
-  var h=n.offsetHeight;
-  if(!h)return;
-  var pad=h+Math.max(0,Math.round(b.clientHeight-(n.offsetTop+h)))+14;
-  if(pad!==last){last=pad;r.setProperty('--dockpad',pad+'px')}
-}
-function soon(){if(!raf)raf=requestAnimationFrame(calc)}
-/* v81: لو الدوك لسه مرسومش وقت القياس، الأربع محاولات دي بتخلص من غير ما --dockpad
-   يتحدد، وساعتها المحتوى بياخد القيمة الاحتياطية الكبيرة ويسيب فراغ. بنعيد المحاولة
-   لحد ما الدوك يبقى له ارتفاع فعلي. */
-var tries=0;
-function retry(){if(last>=0||tries>=80)return;tries++;setTimeout(function(){soon();retry()},80)}
-[0,120,400,900].forEach(function(ms){setTimeout(soon,ms)});
-retry();
-addEventListener('resize',soon);
-addEventListener('orientationchange',function(){setTimeout(soon,300)});
-if(window.visualViewport){visualViewport.addEventListener('resize',soon);visualViewport.addEventListener('scroll',soon)}
-if(window.ResizeObserver)try{new ResizeObserver(soon).observe(n)}catch(e){}
-})();
-</script>
-<style id="v81-app-viewport">
-/* ===== v81: الفراغ اللي تحت الدوك في وضع التطبيق المثبّت (Add to Home Screen) =====
-   اللي كان بيحصل: على iOS لما البرنامج بيفتح من أيقونة الشاشة الرئيسية، 100dvh و
-   visualViewport.height بيرجعوا ارتفاع الشاشة ناقص مساحة الهوم إنديكيت (٣٤px على الأجهزة
-   اللي فيها إنديكيتور). الشل كان بيقف عند الارتفاع الناقص ده، والدوك معاه، والمساحة اللي
-   تحتهم مفيش حاجة في الصفحة بتوصلها — كانفس الصفحة بس. عشان كده كانت بتبان شريط أسود
-   (أو بلون الكارت) والمحتوى مش قادر يدخلها.
-   في الوضع ده 100vh بيساوي الشاشة كاملة، فبنستخدمه في وضع التطبيق بس. سفاري زي ما هو
-   بالظبط (v80 بيحل حالته بـ 100lvh).
-   وكمان الجافاسكريبت بتاع v40 اللي بيكتب ارتفاع البودي من visualViewport بقى بيسيب
-   الوضع ده (شوف الشرط اللي في fit() فوق) — الستايل الإنلاين كان بيلغي التصليح. */
-html[data-mode=app] body:not(.kb){height:100vh!important;min-height:100vh}
-@supports (height:100dvh){
-  html[data-mode=app] body:not(.kb){height:max(100vh,100dvh)!important}
-}
-/* والدوك في وضع التطبيق = شريط سفلي زي أي تطبيق آيفون: بيقف على الحافة السفلية،
-   وخلفيته بتكمل في مساحة الهوم إنديكيت، فمفيش أي حتة بلون تاني تحتّه. الأيقونات
-   بتقعد فوق الإنديكيتور بمساحة الأمان. */
-html[data-mode=app] body nav#nav{
-  left:0;right:0;width:auto;max-width:none;margin:0;bottom:0;
-  padding:5px 6px max(5px,env(safe-area-inset-bottom,0px));
-  border-radius:22px 22px 0 0;border-left:0;border-right:0;border-bottom:0;
-  transform:none}
-html[data-mode=app] body nav#nav.dock-hide{transform:translateY(calc(100% + 28px))}
-/* العدسة بتتحرك مع صف الأيقونات مش مع الشريط كله، لأن الشريط بقى أطول بمساحة الأمان */
-html[data-mode=app] body nav#nav .ind{top:auto;bottom:calc(max(5px,env(safe-area-inset-bottom,0px)) + 2px);margin-top:0;height:36px}
-</style>
-<style id="v82-inset-fill">
-/* ===== v82: الشريط الأسود اللي تحت الدوك في وضع التطبيق — الدليل من صورة الجهاز =====
-   صورة من تليفونه (428×926) ورّقت الحقيقة: الصفحة كلها متصغّرة بحوالٍ 5% (كارت 154 بدل
-   161، شريط الدوك 404.7 بدل 428، ونفس النسبة في الطول). ده معناه إن iOS بيعمل zoom out
-   (shrink-to-fit) للصفحة، فالمحتوى بيسيب 79px تحت الشاشة سودة ومفيش حاجة بترسمها،
-   والدوك نفسه بيتقصّ عندها والأيقونات بتبان مقصوصة.
-   1) minimum-scale=1 في الـviewport بيمنع الـshrink-to-fit، فالصفحة ترجع بمقاس 1:1.
-   2) لون الصفحة (html و body) في وضع التطبيق بقى لون الدوك، لأن WebKit بيستخدم لون
-      خلفية الصفحة في ملى مساحة الأمان اللي تحت. المحتوى نفسه لسه بخلفيته القديمة
-      (#scr)، فالشكل جوّه الصفحة مفيش فيه أي تغيير. */
-html[data-mode=app]{background:var(--card)}
-html[data-mode=app] body{background:var(--card)}
-html[data-mode=app] #scr{background:var(--bg)}
-/* 3) لو الصفحة اتصغّرت بأي حال (zoom out) أو الـvisual viewport أقصر من الشل، الشل بيقف
-   عند اللي بيتشاف بالظبط، فالدوك ما بيتقصّش أبداً والأيقونات ما بتتقصّش. */
-html[data-mode=app] body:not(.kb){height:min(100vh,var(--vis,100vh))!important;min-height:0!important}
-</style>
-<style id="v83-dock-space">
-/* ===== v83: المساحة اللي الدوك واخدها بترجع للمحتوى لما يستخبى =====
-   لما بتنزل، الدوك بيستخبى (transform) بس الحشوة اللي تحت المحتوى كانت ثابتة على ارتفاع
-   الدوك، فكانت بتفضل مساحة فاضية تحت الكروت. دلوقتي الحشوة بتتبع حالة الدوك بنفس
-   الكيرف بتاعه: ارتفاع الدوك + ١٤px وهو ظاهر، ومساحة الأمان بس وهو مستخبي. */
-html #scr,html[data-mode] #scr{transition:padding-bottom .34s cubic-bezier(.34,1.42,.64,1)}
-html.dock-off #scr{padding-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px))!important}
-@media (prefers-reduced-motion:reduce){html #scr,html[data-mode] #scr{transition:none}}
-</style>
-<script id="v82-vis">
-/* v82: قياس اللي بيتشاف فعلاً. لو الـvisual viewport أقصر من الشل أو الصفحة متصغّرة،
-   --vis بتتحدد والشل بيقف عندها. في الحالة السليمة --vis بتتشال والشل = 100vh. */
-(function(){
-var d=document.documentElement,r=d.style,v=window.visualViewport;
-if(!v)return;
-var last=-2;
-function upd(){
-  if(d.getAttribute('data-mode')!=='app'){if(last!==0){last=0;r.removeProperty('--vis')}return}
-  var vis=Math.round(v.height+v.offsetTop);
-  var shrunk=(v.scale&&v.scale<0.99)||(vis>0&&vis<window.innerHeight-20);
-  var val=shrunk&&vis>0?vis+'px':'';
-  if(val!==r.getPropertyValue('--vis')){
-    if(val)r.setProperty('--vis',val);else r.removeProperty('--vis');
-  }
-  last=vis;
-}
-function soon(){requestAnimationFrame(upd)}
-upd();
-if(v.addEventListener){v.addEventListener('resize',soon);v.addEventListener('scroll',soon)}
-addEventListener('resize',soon);
-addEventListener('orientationchange',function(){setTimeout(upd,300)});
-addEventListener('pageshow',function(){setTimeout(upd,60)});
-setTimeout(upd,400);setTimeout(upd,1200);
-})();
-</script>
-<style id="v85-shell">
-/* ===== v85: الشل كان أطول من الشاشة بـ٤٧px، ومحجوز تحته ١٢٢px =====
-   أرقام جهازك من سطر القياس: الشاشة 926، اللي بيتشاف 879، البودي 926. يعني البودي كان
-   طالع ٤٧px تحت الشاشة (مساحة شريط الحالة فوق) — والدوك بيقف على آخر البودي، فآخر ٤٧px
-   منه كانت بره الشاشة والأيقونات بتتقص. وكمان البودي كان لسه عليه حشوة 88+34=122px تحت
-   المحتوى، وهي اللي كانت الشريط اللي انت عامل عليه دايرة.
-   ١) الشل = اللي بيتشاف بالظبط (١٠٠٪ من الفيوبورت) مش 100vh.
-   ٢) الحشوة السفلية للبودي = صفر، الحشوة الحقيقية على #scr لوحدها وهي اللي بتتبع الدوك. */
-html[data-mode=app] body:not(.kb){height:100%!important;min-height:0!important;padding-bottom:0!important}
-</style>
-<script id="v83-diag">
-/* v83: سطر تشخيص مؤقت — بيقرا أرقام الجهاز الحقيقية ويطبعها تحت سطر الإصدار في آخر
-   الصفحة. بيتشال في الإصدار اللي بعده بعد ما نعرف الأرقام بالظبط. */
-(function(){
-var p=document.createElement('div');
-p.style.cssText='position:absolute;left:-9999px;top:0;padding-bottom:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px);pointer-events:none';
-document.body.appendChild(p);
-function txt(){
-  var v=window.visualViewport||{},cs=getComputedStyle(p),n=document.getElementById('nav'),b=document.body;
-  var r=n?n.getBoundingClientRect():{top:0,bottom:0};
-  return [innerWidth+'x'+innerHeight,
-    'vv'+Math.round(v.height||0)+(v.offsetTop?'+'+Math.round(v.offsetTop):''),
-    'sc'+(v.scale?v.scale.toFixed(2):'?'),
-    'doc'+document.documentElement.clientWidth+'x'+document.documentElement.clientHeight,
-    'scr'+screen.width+'x'+screen.height,
-    'dpr'+(window.devicePixelRatio||1),
-    'env'+parseFloat(cs.paddingBottom)+'/'+parseFloat(cs.paddingTop),
-    'body'+Math.round(b.getBoundingClientRect().height),
-    'dock'+Math.round(r.top)+'-'+Math.round(r.bottom)].join(' · ');
-}
-function upd(){
-  var els=document.querySelectorAll('.verstamp');
-  for(var i=0;i<els.length;i++){
-    var el=els[i],d=el.querySelector('.v83diag');
-    if(!d){d=document.createElement('div');d.className='v83diag';d.style.cssText='font-size:9.5px;opacity:.75;margin-top:3px;direction:ltr;letter-spacing:0';el.appendChild(d)}
-    var t=txt();if(d.textContent!==t)d.textContent=t;
-  }
-}
-setInterval(upd,1200);
-upd();
-})();
-</script>
-<style id="v86-kb">
-/* ===== v84: الكيبورد في كل الشيتات والفورمات =====
-   اللي كان بيحصل: الشيت كان بيقف على آخر الـvisual viewport، وآيفون بيرسم شريط AutoFill
-   فوق آخر ~٥٦px منه من غير ما ينقص الارتفاع اللي بيبلغه للصفحة، فصف الأزرار (تم/حفظ)
-   كان بيتغطى بالكامل. والحقول اللي تحت (العيادة/العنوان) كانت بتفضل مستخبية واليوزر
-   لازم يدوّر عليها وينزل بنفسه.
-   الحل:
-   1) الشيت بقى بارتفاع الـvisual viewport بالظبط (--vvh) وفي مكانه (--vvt)، وناقص مساحة
-      شريط AutoFill (--kbacc) على آيفون، فصف الأزرار بيقف فوقه مش تحته.
-   2) لما الكيبورد يفتح الشيت بياخد كل اللي بيتشاف، فمساحة الفورم بتبقى أكبر.
-   3) الحقل اللي بيتلمس بيتزحزح لوحده جوه منطقة الفورم لحد ما يبان فوق الكيبورد.
-   4) الصفحة اللي ورا الشيت مبتعملش relayout والكيبورد شغال (شوف :not(.mo) فوق)،
-      فمفيش تنطيط ولا لاج وقت الفتح والقفل. */
-:root{--vvt:0px;--kbacc:0px}
-#mw .ov{top:var(--vvt,0px);right:0;bottom:auto;left:0;height:calc(var(--vvh,100dvh) - var(--kbacc,0px));transform:none}
-#mw .md{max-height:min(calc(100% - 6px),88vh)}
-#mw .md.frm{max-height:min(calc(100% - 6px),92vh)}
-body.kb #mw .md,body.kb #mw .md.frm{max-height:calc(100% - 6px)}
-body.kb #mw .frmf{padding-bottom:10px}
-#mw .frmb,#mw .md{scroll-padding-block:14px}
-#mw .frmb input,#mw .frmb select,#mw .frmb textarea,#mw .md input,#mw .md select,#mw .md textarea{scroll-margin-block:14px}
+html body::before{content:"";position:absolute;left:0;right:0;bottom:0;
+  height:14px;
+  height:calc(max(8px,env(safe-area-inset-bottom,0px) - 12px) + 6px);
+  background:var(--card);pointer-events:none;z-index:3;
+  transform-origin:50% 100%;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+html body:has(nav#nav.dock-hide)::before{transform:scaleY(0)}
+html[data-mode=app] body::before{display:none}
+html body.kb::before{display:none}
+@media (prefers-reduced-motion:reduce){html body::before{transition:none}}
 </style>
 </body>
 </html>
