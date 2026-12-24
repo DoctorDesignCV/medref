@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.89">
+<meta name="app-version" content="2026-12-23.90">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.89';
+const APP_V='2026-12-23.90';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2667,6 +2667,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     var on=!!(e&&String(e.value||'').trim());
     var btn=p.querySelector('[data-sbtn]');
     if(btn)btn.classList.toggle('on',on||sOpen);
+    if(sOpen)p.dataset.s='1';
     /* v65: الحالة بقت في متغير مش في الـ DOM. أي إعادة رسم بتعمل .ph جديد فاضي،
        والبحث كان بيتقفل لوحده في اللحظة دي. دلوقتي بنطبّق الحالة على العنصر الجديد. */
     p.dataset.s='';
@@ -2687,11 +2688,14 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     try{e.focus();var n=String(e.value||'').length;e.setSelectionRange(n,n)}catch(x){}
     setTimeout(function(){if(p.dataset.s==='1')toTop(p)},380);
   }
+  /* v90: مساحة شريط الحالة فوق — الشريط المفتوح ما يقفش تحته */
+  var SAT=0;
+  try{var pd=document.createElement('div');pd.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);pointer-events:none;visibility:hidden';document.body.appendChild(pd);SAT=parseFloat(getComputedStyle(pd).paddingTop)||0;pd.remove()}catch(x){}
   function toTop(p){
     var sc=scrEl();
     if(!sc||!p)return;
     var r=p.getBoundingClientRect(),sr=sc.getBoundingClientRect();
-    var y=Math.max(0,sc.scrollTop+(r.top-sr.top)-6);
+    var y=Math.max(0,sc.scrollTop+(r.top-sr.top)-(6+SAT));
     if(Math.abs(y-sc.scrollTop)>2)sc.scrollTop=y;
   }
   function close(p){
@@ -2716,7 +2720,8 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
       if(!p)return;
       /* الضغط التاني على الأيقونة بيرجّع التركيز للحقل بس — مش بيمسح البحث.
          المسح بس من زرار إلغاء. */
-      if(window.__gopen)window.__gopen();
+      /* v90: الأيقونة بتفتح الشريط في مكانه بدل شيت البحث العام. */
+      open(p);
       return;
     }
     if(t.closest('[data-sbc]')){
@@ -3217,6 +3222,28 @@ html[data-mode=app] body nav#nav{
 /* العدسة على الزجاج: أخف وأدفأ شوية عشان متبانش كتلة على خلفية مبلورة */
 html body nav#nav .ind{background-image:radial-gradient(circle at 50% 50%,rgba(20,184,166,.30),rgba(20,184,166,.10) 58%,rgba(20,184,166,0) 76%)}
 @media (prefers-reduced-motion:reduce){html body nav#nav{transition:none}}
+</style>
+<style id="v90-growsearch">
+/* ===== v90: أيقونة البحث بتكبر لحد ما تاخد الشريط كله =====
+   قبل كده الضغط على العدسة كان بيفتح شيت بحث عام. دلوقتي الشريط نفسه (نفس #q اللي
+   التطبيق بيفلتر بيه) هو اللي بيكبر من مكان الأيقونة: بيبدأ بعرض الأيقونة 36px على
+   شمال الصف، وعند الفتح بيكبر لحد عرض الصف كله بأنيميشن نمو، والعداد وصف العنوان
+   بيختفوا في نفس الوقت. القفل بيرجّعه أيقونة بنفس الأنيميشن بالعكس وبيسيب الفوكس. */
+.ph #q{
+  left:2px;right:auto;width:36px;transform:none;
+  padding-left:38px;padding-right:12px;
+  background-position:left 12px center;
+  transition:width .34s cubic-bezier(.22,1,.36,1),opacity .16s linear,border-color .2s linear,box-shadow .2s linear,padding .34s cubic-bezier(.22,1,.36,1)
+}
+.ph[data-s="1"] #q{width:calc(100% - 4px);padding-left:38px;padding-right:66px;transform:none}
+/* زرار الإلغاء على الطرف اللي الشريط بيكبر ناحيته */
+.ph .sbc{left:auto;right:2px;inset-inline-end:auto}
+/* الأيقونة نفسها بتكبر شوية وهي بتتحول للشريط */
+.ph .pht .sbtn{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s linear,background .2s linear,color .2s linear,border-color .2s linear}
+.ph[data-s="1"] .sbtn{transform:scale(1.1)}
+@media (prefers-reduced-motion:reduce){
+  .ph #q,.ph .pht,.ph .sbtn,.ph .sbc{transition:none}
+}
 </style>
 </body>
 </html>
