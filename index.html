@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.82">
+<meta name="app-version" content="2026-12-23.83">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.82';
+const APP_V='2026-12-23.83';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3235,6 +3235,38 @@ addEventListener('resize',soon);
 addEventListener('orientationchange',function(){setTimeout(upd,300)});
 addEventListener('pageshow',function(){setTimeout(upd,60)});
 setTimeout(upd,400);setTimeout(upd,1200);
+})();
+</script>
+<script id="v83-diag">
+/* v83: سطر تشخيص مؤقت — بيقرا أرقام الجهاز الحقيقية ويطبعها تحت سطر الإصدار في آخر
+   الصفحة. بيتشال في الإصدار اللي بعده بعد ما نعرف الأرقام بالظبط. */
+(function(){
+var p=document.createElement('div');
+p.style.cssText='position:absolute;left:-9999px;top:0;padding-bottom:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px);pointer-events:none';
+document.body.appendChild(p);
+function txt(){
+  var v=window.visualViewport||{},cs=getComputedStyle(p),n=document.getElementById('nav'),b=document.body;
+  var r=n?n.getBoundingClientRect():{top:0,bottom:0};
+  return [innerWidth+'x'+innerHeight,
+    'vv'+Math.round(v.height||0)+(v.offsetTop?'+'+Math.round(v.offsetTop):''),
+    'sc'+(v.scale?v.scale.toFixed(2):'?'),
+    'doc'+document.documentElement.clientWidth+'x'+document.documentElement.clientHeight,
+    'scr'+screen.width+'x'+screen.height,
+    'dpr'+(window.devicePixelRatio||1),
+    'env'+parseFloat(cs.paddingBottom)+'/'+parseFloat(cs.paddingTop),
+    'body'+Math.round(b.getBoundingClientRect().height),
+    'dock'+Math.round(r.top)+'-'+Math.round(r.bottom)].join(' · ');
+}
+function upd(){
+  var els=document.querySelectorAll('.verstamp');
+  for(var i=0;i<els.length;i++){
+    var el=els[i],d=el.querySelector('.v83diag');
+    if(!d){d=document.createElement('div');d.className='v83diag';d.style.cssText='font-size:9.5px;opacity:.75;margin-top:3px;direction:ltr;letter-spacing:0';el.appendChild(d)}
+    var t=txt();if(d.textContent!==t)d.textContent=t;
+  }
+}
+setInterval(upd,1200);
+upd();
 })();
 </script>
 </body>
