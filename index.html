@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.84">
+<meta name="app-version" content="2026-12-23.85">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.84';
+const APP_V='2026-12-23.85';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3253,6 +3253,16 @@ addEventListener('pageshow',function(){setTimeout(upd,60)});
 setTimeout(upd,400);setTimeout(upd,1200);
 })();
 </script>
+<style id="v85-shell">
+/* ===== v85: الشل كان أطول من الشاشة بـ٤٧px، ومحجوز تحته ١٢٢px =====
+   أرقام جهازك من سطر القياس: الشاشة 926، اللي بيتشاف 879، البودي 926. يعني البودي كان
+   طالع ٤٧px تحت الشاشة (مساحة شريط الحالة فوق) — والدوك بيقف على آخر البودي، فآخر ٤٧px
+   منه كانت بره الشاشة والأيقونات بتتقص. وكمان البودي كان لسه عليه حشوة 88+34=122px تحت
+   المحتوى، وهي اللي كانت الشريط اللي انت عامل عليه دايرة.
+   ١) الشل = اللي بيتشاف بالظبط (١٠٠٪ من الفيوبورت) مش 100vh.
+   ٢) الحشوة السفلية للبودي = صفر، الحشوة الحقيقية على #scr لوحدها وهي اللي بتتبع الدوك. */
+html[data-mode=app] body:not(.kb){height:100%!important;min-height:0!important;padding-bottom:0!important}
+</style>
 <script id="v83-diag">
 /* v83: سطر تشخيص مؤقت — بيقرا أرقام الجهاز الحقيقية ويطبعها تحت سطر الإصدار في آخر
    الصفحة. بيتشال في الإصدار اللي بعده بعد ما نعرف الأرقام بالظبط. */
