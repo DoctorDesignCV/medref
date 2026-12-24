@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.76">
+<meta name="app-version" content="2026-12-23.77">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.76';
+const APP_V='2026-12-23.77';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3032,14 +3032,16 @@ nav button.on i svg{stroke-width:2}
 </style>
 <style id="v73-slimhero">
 /* ===== v73/v76: هيدر صفحات القوايم بنفس مقاس هيدر «زيارات اليوم» =====
-   نفس الحشو والمربع وحجم العنوان، والنبض المتحرك رجع. الرئيسية سايبها زي ما هي. */
+   ملاحظة: كل قاعدة بتتكتب بالسيليكتور الكامل لكل تاب. أول نسخة كانت بتكتب القايمة
+   مرة واحدة وتلزق الزيادة على آخر واحد بس، فـ calls/products/pharmacies كانوا
+   واخدين height:50px من قاعدة اللوجو وheight:20px من قاعدة النبض — والهيدر كان بيتقص. */
 body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero{
   padding:calc(10px + env(safe-area-inset-top,0px)) 16px 30px;
   border-radius:0 0 22px 22px}
-body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero .hcontent{margin:6px 0 0;gap:11px}
-body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero .hlogo{width:50px;height:50px;border-radius:16px;font-size:24px}
-body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero h1{font-size:clamp(22px,6.2vw,29px);line-height:1.2}
-body[data-tab=calls] .phero,body[data-tab=products] .phero,body[data-tab=pharmacies] .phero,body[data-tab=doctors] .phero .ecg{display:block;bottom:7px;height:20px}
+body[data-tab=calls] .phero .hcontent,body[data-tab=products] .phero .hcontent,body[data-tab=pharmacies] .phero .hcontent,body[data-tab=doctors] .phero .hcontent{margin:6px 0 0;gap:11px}
+body[data-tab=calls] .phero .hlogo,body[data-tab=products] .phero .hlogo,body[data-tab=pharmacies] .phero .hlogo,body[data-tab=doctors] .phero .hlogo{width:50px;height:50px;border-radius:16px;font-size:24px}
+body[data-tab=calls] .phero h1,body[data-tab=products] .phero h1,body[data-tab=pharmacies] .phero h1,body[data-tab=doctors] .phero h1{font-size:clamp(22px,6.2vw,29px);line-height:1.2}
+body[data-tab=calls] .phero .ecg,body[data-tab=products] .phero .ecg,body[data-tab=pharmacies] .phero .ecg,body[data-tab=doctors] .phero .ecg{display:block;bottom:7px;height:20px}
 </style>
 <style id="v74-heroglow">
 /* ===== v74: هيدر صفحات القوايم بقى فيه حركة مستمرة زي الرئيسية =====
