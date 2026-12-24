@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.94">
+<meta name="app-version" content="2026-12-23.95">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.94';
+const APP_V='2026-12-23.95';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1037,14 +1037,18 @@ pgStore();
 }
 function planPick(d){
 const p=pGet(d)||{},area=p.a||'';
-modal(`<div class="frmhd"><h2>ضيف دكتور — ${DNL[wdOf(d)]} ${fmtShort(d)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb">${area?'<div class="mu">المنطقة: '+E(area)+'</div>':'<div class="mu">اختار المنطقة من كارت اليوم الأول.</div>'}<input class="srch" id="ppq" placeholder="🔍 دوّر باسم الدكتور"><div id="pplist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
+modal(`<div class="frmhd"><h2>ضيف دكتور — ${DNL[wdOf(d)]} ${fmtShort(d)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb">${area?'<div class="mu">المنطقة: '+E(area)+'</div>':'<div class="mu">اختار المنطقة من كارت اليوم الأول.</div>'}<div class="pkf"><select id="ppa"><option value="">كل المناطق</option>${AREAS.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select><select id="pps"><option value="">كل التخصصات</option>${[...new Set(S.doctors.map(o=>String(o.spec||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ar')).map(v=>`<option value="${E(v)}">${E(v)}</option>`).join('')}</select></div><input class="srch" id="ppq" placeholder="🔍 دوّر باسم الدكتور"><div id="pplist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
 const inp=$('ppq');if(inp)inp.oninput=()=>ppList(d);
+/* v95: فلتر المنطقة والتخصص جنب البحث */
+['ppa','pps'].forEach(function(k){var el=$(k);if(el)el.onchange=function(){ppList(d)}});
 ppList(d);
 }
 function ppList(d){
 const p=pGet(d)||{},ids=p.d||[],ws=wkStart(d),days=wkDays(ws);
 const term=(($('ppq')||{}).value||'').trim().toLowerCase();
-let arr=S.doctors.filter(o=>!p.a||o.area===p.a);
+const fa=(($('ppa')||{}).value||''),fs=(($('pps')||{}).value||'');
+let arr=S.doctors.filter(o=>fa?o.area===fa:(!p.a||o.area===p.a));
+if(fs)arr=arr.filter(o=>String(o.spec||'')===fs);
 if(term)arr=arr.filter(o=>arN((o.name||'')+' '+(o.spec||'')+' '+(o.clinic||'')+' '+(o.area||'')+' '+(o.loc||'')).includes(arN(term)));
 arr.sort((x,y)=>String(x.name||'').localeCompare(String(y.name||''),'ar'));
 $('pplist').innerHTML=arr.length?arr.map(o=>{
@@ -1591,7 +1595,11 @@ if('ResizeObserver' in window){const n=document.getElementById('nav');if(n)new R
 fit()})();
 (function(){const s=scrEl();if(!s)return;let tk=0,last=-1;s.addEventListener('scroll',()=>{if(tk)return;tk=1;requestAnimationFrame(()=>{tk=0;const y=Math.max(0,Math.min(s.scrollTop,420));if(y===last)return;last=y;const el=tab==='home'?document.getElementById('hero'):document.querySelector('#phw .phero');if(el)el.style.setProperty('--sy',y)})},{passive:true})})();
 (function(){const mw=$('mw');let md=null,sy=0,dy=0,on=0,ok=0;
-mw.addEventListener('touchstart',e=>{md=null;const m=e.target.closest&&e.target.closest('.md');if(!m||e.target.closest('input,textarea,select'))return;const r=m.getBoundingClientRect(),y=e.touches[0].clientY;md=m;sy=y;dy=0;on=0;ok=(y-r.top)<70?2:1},{passive:true});
+mw.addEventListener('touchstart',e=>{md=null;const m=e.target.closest&&e.target.closest('.md');if(!m||e.target.closest('input,textarea,select'))return;const r=m.getBoundingClientRect(),y=e.touches[0].clientY;/* v95: لو اللمسة جوه قايمة بتتمرر (محتواها أطول من الشاشة) ومش من الرأس، مانسحبش الشيت —
+   السحب مكانه الماسكة/الرأس بس، والقايمة تتمرر عادي. ده كان بيبلع التمرير في شاشة
+   «ضيف دكتور» وأي شيت فيه قايمة طويلة. */
+const sc=e.target.closest&&(e.target.closest('.frmb')||m);
+if(sc&&sc.scrollHeight>sc.clientHeight+4&&(y-r.top)>=70)return;md=m;sy=y;dy=0;on=0;ok=(y-r.top)<70?2:1},{passive:true});
 mw.addEventListener('touchmove',e=>{if(!md)return;const d=e.touches[0].clientY-sy;
 if(!on){if(d<=8)return;const el=e.target.closest('.frmb')||md;if(ok===1&&el.scrollTop>0){md=null;return}on=1;md.style.transition='none'}
 dy=Math.max(0,d);md.style.translate='0 '+dy+'px';md.parentNode.style.background='rgba(0,0,0,'+(.55*(1-Math.min(1,dy/520))).toFixed(3)+')';if(e.cancelable)e.preventDefault()},{passive:false});
@@ -2852,6 +2860,9 @@ html body nav#nav.snap .ind{transition:transform var(--m-4) var(--m-spring)}
     if(!md)return;
     if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
     if(md.scrollTop>0)return;
+    /* v95: نفس قاعدة الطبقة التانية — لو اللمسة جوه قايمة بتتمرر ومش من الرأس، سيبها تمرر. */
+    var sc=e.target.closest&&(e.target.closest('.frmb')||md);
+    if(sc&&sc.scrollHeight>sc.clientHeight+4&&(e.touches[0].clientY-md.getBoundingClientRect().top)>=70)return;
     dragging=true;moved=false;startY=e.touches[0].clientY;lastY=startY;lastT=performance.now();vel=0;cur=0;
   },{passive:true});
 
