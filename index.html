@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.93">
+<meta name="app-version" content="2026-12-23.94">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.93';
+const APP_V='2026-12-23.94';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -748,6 +748,19 @@ document.querySelectorAll('[data-tgl]').forEach(b=>b.innerHTML=t==='dark'?IC.moo
 function iconBtns(cls){return`<button class="${cls} addbtn" data-add="1" aria-label="إضافة" title="إضافة">${IC.add}</button><button class="${cls}" data-tgl="1" aria-label="تبديل المظهر">${curTheme()==='dark'?IC.moon:IC.sun}</button><button class="${cls}" data-bk="1" data-bki="1" aria-label="نسخة احتياطية" title="نسخة احتياطية">${IC.bk}<span class="dot"></span></button>`}
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
 function stats(p){let g=0,s=0;(p.log||[]).forEach(l=>{l.type==='given'?g+=+l.qty:s+=+l.qty});return{g,s,l:g-s}}
+/* v94: تجميع حركات الصيدلية لكل منتج على حدة — ده اللي بيبني قايمة المنتجات والمتبقي */
+function prodStats(p){
+  const m={};
+  (p.log||[]).forEach(l=>{
+    const k=String(l.prod||'').trim();if(!k)return;
+    const r=m[k]||(m[k]={prod:k,g:0,s:0,last:''});
+    r[l.type==='given'?'g':'s']+=(+l.qty||0);
+    const d=String(l.date||'');if(d>r.last)r.last=d;
+  });
+  const rows=Object.keys(m).map(k=>({prod:m[k].prod,g:m[k].g,s:m[k].s,l:m[k].g-m[k].s,last:m[k].last}))
+    .sort((x,y)=>y.l-x.l||String(x.prod).localeCompare(String(y.prod)));
+  return {rows,n:rows.length,left:rows.reduce((t,r)=>t+Math.max(0,r.l),0)};
+}
 function wa(n){n=String(n||'').replace(/\D/g,'');if(n[0]==='0')n='20'+n.slice(1);return'https://wa.me/'+n}
 function nav(){const n=$('nav'),nT=(tab==='plan'?'today':tab),i=TABS.findIndex(t=>t[0]===nT);
 if(!n.firstChild)n.innerHTML='<span class="ind"></span>'+TABS.map(t=>`<button data-tab="${t[0]}" aria-label="${t[2]}"><i>${t[1]}</i><span>${t[2]}</span>${t[0]==='today'?'<b class="bdg" id="nbdg" hidden></b>':''}</button>`).join('');
@@ -1231,7 +1244,7 @@ function card(o,i){
 const d=(Math.min(i,8)*.04).toFixed(2),op=OP.has(tab+':'+o.id)?' open':'';
 if(tab==='calls')return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh" data-oc="${o.id}"><span class="t">${E(o.title)}</span>${o.tag?`<span class="chip">${E(o.tag)}</span>`:''}${IC.chev}</button><div class="exb"><div class="pre">${E(o.text)}</div><div class="row"><button class="btn p" data-copy="${o.id}">📋 نسخ</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`;
 if(tab==='products'){const c1=(PAL[o.id]||['#0f766e'])[0];return`<div class="card ex" style="animation-delay:${d}s;border-inline-start-color:${c1}"><button class="exh" data-pd="${o.id}" style="padding:12px 14px">${o.img?`<img class="pth" src="${E(o.img)}" alt="" width="46" height="46" loading="lazy" decoding="async">`:''}<span class="pdcol"><span class="t">${E(o.name)}</span>${o.price?`<span class="pprice">${E(o.price)}</span>`:''}</span>${IC.go}</button></div>`}
-if(tab==='pharmacies'){const s=stats(o);return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh" data-oc="${o.id}"><span class="t">${E(o.name)}</span><span class="chip">${E(o.area)}</span>${IC.chev}</button><div class="exb">
+if(tab==='pharmacies'){const s=stats(o);return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh" data-oc="${o.id}"><span class="t">${E(o.name)}</span><span class="chip">${E(o.area)}</span>${(()=>{const ps=prodStats(o);return ps.n?`<span class="chip pstkchip">📦 ${ps.n} · ${ps.left}</span>`:''})()}${IC.chev}</button><div class="exb">
 <div class="row"><span class="chip ${s.l>0?'r':''}">متبقي: ${s.l}</span>${+o.due>0?`<span class="chip w">مستحق ${E(o.due)} ج</span>`:''}<span class="mu" style="margin:0">استلموا ${s.g} · اتصرف ${s.s}</span></div>
 <div class="bar"><div style="width:${s.g?Math.round(s.s/s.g*100):0}%"></div></div>
 ${o.notes?`<div class="mu" style="margin-top:8px">${E(o.notes)}</div>`:''}
@@ -1276,7 +1289,7 @@ modal(`<div class="pdh" style="--c1:${c1};--c2:${c2}">${p.img?`<img src="${E(p.i
 function form(kind,id){
 const c=CFG[kind],o=S[kind].find(x=>x.id===id)||{};
 const fs=c.f.map(f=>{const[k,l,t]=f,v=t==='vst'?(((o.vis||[]).slice(-1)[0]||{}).v||''):(o[k]||'');let i;
-if(kind==='doctors'&&k==='notes')return id?`<label>ملاحظات</label><button type="button" class="btn" style="width:100%" data-notes="${id}">📝 الملاحظات (${nlog(o).length})</button><div class="mu" style="margin:-6px 0 12px;font-size:11.5px">كل ملاحظة بتاريخها — تعدّلها أو تشيلها من هناك</div>`:'';
+if(kind==='doctors'&&k==='notes')return id?`<label>ملاحظات</label><button type="button" class="btn" style="width:100%" data-notes="${id}">📝 الملاحظات (${nlog(o).length})</button><div class="mu" style="margin:9px 0 14px;font-size:11.5px;line-height:1.6">كل ملاحظة بتاريخها — تعدّلها أو تشيلها من هناك</div>`:'';
 if(t==='area')i=`<textarea name="${k}">${E(v)}</textarea>`;
 else if(t==='sel')i=`<select name="${k}">${AREAS.map(a=>`<option ${a===(v||af)?'selected':''}>${a}</option>`).join('')}</select>`;
 else if(t==='spec'){const cur=String(v||'').trim();
@@ -3348,5 +3361,93 @@ html[data-mode=app] #mw .md.frm{max-height:100%}
 :root[data-theme=light] #mw .md.frm::before{background:rgba(15,42,40,.16)}
 :root[data-theme=dark] #mw .md.frm .frmb,:root[data-theme=light] #mw .md.frm .frmb{padding-bottom:26px;scroll-padding-bottom:22px}
 </style>
+<style id="v94-stock">
+/* ===== v94: منتجات الصيدلية جوه شاشة التعديل =====
+   كل منتج في سطر: الاسم، اللي دخل واللي خرج وآخر حركة، والمتبقي محسوب لوحده، وتحته
+   خانة عدد وزرارين (سحب / تسليم) بيسجلوا حركة بتاريخ اليوم في نفس p.log القديم —
+   مفيش أي حقل جديد في البيانات، فالبيانات القديمة بتشتغل زي ما هي. */
+#pstk{margin:6px 0 4px}
+#pstk .pstk-h{display:flex;align-items:baseline;justify-content:space-between;margin:2px 8px 10px}
+#pstk .pstk-h b{font-size:13.5px;color:#cfe0dd}
+#pstk .pstk-h span{font-size:11.5px;color:#647b78;font-weight:700}
+#pstk .pstk-r{background:#0b1011;border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 22px rgba(0,0,0,.5)}
+#pstk .pstk-t{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+#pstk .pstk-n{font-size:15px;font-weight:700;color:#e8f1ef}
+#pstk .pstk-m{font-size:11.5px;color:#647b78}
+#pstk .pstk-a{display:none}
+#pstk .pstk-b{display:flex;gap:7px;align-items:center}
+#pstk .pstk-q,#pstk .pstk-q2{width:64px;min-height:36px;height:36px;border:0;border-radius:12px;background:#141b1c;color:#e8f1ef;text-align:center;font-size:15px;padding:0 8px;margin:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+#pstk .pstk-x,#pstk .pstk-g,#pstk [data-padd]{flex:1;min-height:36px;height:36px;border:0;border-radius:12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+#pstk .pstk-x{background:rgba(251,113,133,.12);color:#fb7185}
+#pstk .pstk-g{background:rgba(45,212,191,.12);color:#2dd4bf}
+#pstk [data-padd]{background:rgba(255,255,255,.06);color:#9fb3b0;flex:0 0 auto;padding:0 14px}
+#pstk .pstk-add{display:flex;gap:7px;align-items:center;margin-top:4px}
+#pstk .pstk-sel{flex:1;min-height:36px;height:36px;border:0;border-radius:12px;background:#141b1c;color:#e8f1ef;font-size:14px;padding:0 10px;margin:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+#pstk .pstk-e{font-size:12px;color:#647b78;padding:2px 8px 10px}
+/* ملخص المنتجات على كارت الصيدلية */
+.chip.pstkchip{background:rgba(45,212,191,.12);color:#2dd4bf;font-weight:800}
+</style>
+<script id="v94-stockjs">
+/* v94: قايمة منتجات الصيدلية جوه شيت التعديل + تسجيل سحب/تسليم لكل منتج */
+(function(){
+  var _form=window.form;
+  if(typeof _form!=='function')return;
+  window.__bad=window.__bad||[];
+  window.form=function(kind,id){try{_form(kind,id)}catch(err){window.__bad.push(String(kind)+' :: '+String(err&&err.message))}if(kind==='pharmacies'&&id)setTimeout(function(){mount(id)},0)};
+  function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+  function ph(id){return S.pharmacies.find(function(x){return x.id===id})}
+  function mount(id){
+    var box=document.querySelector('#mw .frmb');if(!box)return;
+    if(box.querySelector('#pstk'))return;
+    var d=document.createElement('div');d.id='pstk';box.appendChild(d);
+    d.addEventListener('click',function(e){
+      var t=e.target.closest?e.target:e.target.parentNode;if(!t||!t.closest)return;
+      var p=ph(id);if(!p)return;p.log=p.log||[];
+      var row=t.closest('.pstk-r');
+      if(t.closest('[data-sell]')||t.closest('[data-give]')){
+        var q=row?row.querySelector('.pstk-q'):null;
+        var n=Math.max(1,Math.round(+(q&&q.value)||1));
+        var prod=row?row.getAttribute('data-p'):'';
+        if(t.closest('[data-sell]')){
+          var cur=prodStats(p).rows.filter(function(r){return r.prod===prod})[0];
+          var left=cur?cur.l:0;
+          if(n>left){toast('المتبقي من '+prod+' هو '+left+' بس');return}
+          p.log.push({id:uid(),type:'sold',prod:prod,qty:n,date:today()});
+        }else{
+          p.log.push({id:uid(),type:'given',prod:prod,qty:n,date:today()});
+        }
+        save();render(id);draw();toast('اتسجلت ✅');return;
+      }
+      if(t.closest('[data-padd]')){
+        var sel=document.querySelector('#pstk .pstk-sel'),q2=document.querySelector('#pstk .pstk-q2');
+        var name=String((sel&&sel.value)||'').trim();
+        var n2=Math.max(1,Math.round(+(q2&&q2.value)||1));
+        if(!name){toast('اختار منتج');return}
+        p.log.push({id:uid(),type:'given',prod:name,qty:n2,date:today()});
+        save();render(id);draw();toast('اتضاف ✅');
+      }
+    });
+    render(id);
+  }
+  function render(id){
+    var el=document.getElementById('pstk');if(!el)return;
+    var p=ph(id);if(!p)return;
+    var ps=prodStats(p);
+    var rows=ps.rows.map(function(r){
+      return '<div class="pstk-r" data-p="'+esc(r.prod)+'">'
+        +'<div class="pstk-t"><span class="pstk-n">'+esc(r.prod)+'</span>'
+        +'<span class="pstk-m">'+r.g+' دخل · '+r.s+' خرج · متبقي '+r.l+(r.last?' · آخر حركة '+esc(r.last):'')+'</span></div>'
+        +'<div class="pstk-b"><input class="pstk-q" type="number" min="1" value="1" inputmode="numeric">'
+        +'<button type="button" class="pstk-x" data-sell="1">سحب</button>'
+        +'<button type="button" class="pstk-g" data-give="1">تسليم</button></div></div>';
+    }).join('');
+    var prods=(S.products||[]).map(function(x){return '<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>'}).join('');
+    el.innerHTML='<div class="pstk-h"><b>منتجات الصيدلية</b><span>'+(ps.n?ps.n+' منتج · '+ps.left+' متبقي':'لسه مفيش منتجات')+'</span></div>'
+      +(rows||'<div class="pstk-e">سجّل أول منتج ودّيته للصيدلية من تحت.</div>')
+      +'<div class="pstk-add">'+(prods?'<select class="pstk-sel">'+prods+'</select>':'<input class="pstk-sel" placeholder="اسم المنتج">')
+      +'<input class="pstk-q2" type="number" min="1" value="1" inputmode="numeric"><button type="button" data-padd="1">+ ضيف</button></div>';
+  }
+})();
+</script>
 </body>
 </html>
