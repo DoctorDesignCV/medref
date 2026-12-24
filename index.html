@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.106">
+<meta name="app-version" content="2026-12-23.107">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -578,6 +578,28 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 .tadd.just svg{animation:tpop .45s cubic-bezier(.34,1.8,.5,1)}
 @keyframes tpop{from{transform:scale(.3) rotate(-30deg)}}
 @media print{html,html body{position:static!important;height:auto!important;overflow:visible!important;display:block!important}}
+
+/* v107: صفحة الكول والمنتجات — كروت منتجات ملونة بتأثير ضوء + سحب ببكرة، والكول تحتها */
+.kw{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 2px 16px;margin:0 -2px;scrollbar-width:none}
+.kw::-webkit-scrollbar{display:none}
+.pc{position:relative;flex:0 0 76%;min-height:142px;border:0;scroll-snap-align:center;border-radius:26px;padding:14px 16px;text-align:right;overflow:hidden;font-family:inherit;color:#fff;display:flex;flex-direction:column;align-items:flex-start;
+background:linear-gradient(150deg,var(--c1),var(--c2));
+box-shadow:0 16px 34px -14px var(--c1),0 0 26px -10px var(--c2),inset 0 0 0 1px rgba(255,255,255,.16);
+transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.pc:active{transform:scale(.96)}
+.pc .glow{position:absolute;inset:-60% -30% auto auto;width:80%;height:170%;background:radial-gradient(circle at 60% 30%,rgba(255,255,255,.5),transparent 62%);pointer-events:none}
+.pc .pimg{position:relative;width:78px;height:78px;object-fit:contain;border-radius:16px;background:rgba(255,255,255,.94);padding:6px;margin-bottom:10px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.pc .pnm{position:relative;font-weight:800;font-size:15px;line-height:1.35}
+.pc .pr{position:relative;margin-top:5px;font-size:12px;line-height:1.5;font-weight:700;color:rgba(255,255,255,.95)}
+.rip{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);background:radial-gradient(circle,rgba(255,255,255,.8),rgba(255,255,255,.06) 72%);animation:rip .62s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.ksec{display:flex;align-items:center;gap:8px;margin:6px 2px 10px;font-weight:800;font-size:14px;color:var(--mu)}
+.ksec b{font-size:11.5px;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:1px 8px;color:var(--mu)}
+.kcall{width:100%;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:13px 14px;margin-bottom:9px;font-family:inherit;color:var(--tx);text-align:right;box-shadow:var(--sh);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.kcall:active{transform:scale(.985)}
+.kcall .kc-t{flex:1;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcall .kc-ch{color:var(--mu);display:flex;flex:none}
+.kcall .chip{flex:none}
 </style>
 </head>
 <body>
@@ -602,7 +624,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.106';
+const APP_V='2026-12-23.107';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -767,7 +789,7 @@ doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','ا
 };
 /* ألوان كل منتج مأخوذة من صورة العلبة نفسها */
 const PAL={tatsho:['#d21f26','#7d0f14'],floreen:['#1b4bc4','#0c2563'],joblo:['#0f80d6','#083a6b'],mazenger:['#e8801f','#7a3d05'],omega:['#0aa6c4','#04465e'],folid:['#d62a25','#1b3f9e']};
-const TABS=[['home','<svg viewBox="0 0 24 24"><path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6h-3.2v-5.4H8.8v5.4H5.6A1.6 1.6 0 0 1 4 19z"/></svg>','الرئيسية'],['today','<svg viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M8.2 3.4v4M15.8 3.4v4M3.6 10.4h16.8"/></svg>','اليوم'],['calls','<svg viewBox="0 0 24 24"><path d="M6.4 3.6h3l1.5 3.9-2 1.5a12.2 12.2 0 0 0 6.1 6.1l1.5-2 3.9 1.5v3a2 2 0 0 1-2 2A16.6 16.6 0 0 1 4.4 5.6a2 2 0 0 1 2-2z"/></svg>','الكول'],['products','<svg viewBox="0 0 24 24"><rect x="2.6" y="8.6" width="18.8" height="6.8" rx="3.4" transform="rotate(-45 12 12)"/><path d="M9.6 9.6 14.4 14.4"/></svg>','المنتجات'],['pharmacies','<svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>','الصيدليات'],['doctors','<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.6 20.2a7.4 7.4 0 0 1 14.8 0"/></svg>','الدكاترة']];
+const TABS=[['home','<svg viewBox="0 0 24 24"><path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6h-3.2v-5.4H8.8v5.4H5.6A1.6 1.6 0 0 1 4 19z"/></svg>','الرئيسية'],['today','<svg viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M8.2 3.4v4M15.8 3.4v4M3.6 10.4h16.8"/></svg>','اليوم'],['kit','<svg viewBox="0 0 24 24"><path d="M5.4 3.8h2.7l1.3 3.5-1.8 1.3a10.8 10.8 0 0 0 5.5 5.5l1.3-1.8 3.5 1.3v2.7a1.7 1.7 0 0 1-1.7 1.7A14.7 14.7 0 0 1 3.7 5.5a1.7 1.7 0 0 1 1.7-1.7z"/><rect x="15" y="5.6" width="7" height="3.2" rx="1.6" transform="rotate(-38 18.5 7.2)"/></svg>','الكول والمنتجات'],['pharmacies','<svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>','الصيدليات'],['doctors','<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.6 20.2a7.4 7.4 0 0 1 14.8 0"/></svg>','الدكاترة']];
 let tab='home',q='',af='',sf='',sT=0,mk=0,sw=0,__drew=0,pFrom='home';const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const OP=new Set();
 function curTheme(){return document.documentElement.dataset.theme||'dark'}
@@ -1200,6 +1222,7 @@ const fw=$('fabw');if(fw.firstChild)fw.innerHTML='';
 if(tab==='home'){$('phw').innerHTML='';home(a);pgStore();return}
 if(tab==='today')return drawToday(a);
 if(tab==='plan')return drawPlan(a);
+if(tab==='kit')return drawKit(a);
 const c=CFG[tab];
 $('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">${c.ic}</div><h1>${c.t}</h1></div></div>`;
 let h=`<div class="ph"><div class="pht"><span class="phc" id="phc">${(S[tab]||[]).length} ${c.one}</span><div class="sp"></div></div><input class="srch" id="q" placeholder="🔍 بحث في ${c.t}" value="${E(q)}"></div>`;
@@ -1317,6 +1340,68 @@ function modal(h,cls){mk++;bodyLock();document.body.classList.add('mo');$('mw').
 function closeM(){const o=document.querySelector('#mw .ov');document.body.classList.remove('mo');if(!o){bodyUnlock();return}const k=++mk;o.classList.add('bye');setTimeout(()=>{if(k===mk){$('mw').innerHTML='';bodyUnlock()}},170)}
 function addMenu(){const items=[['calls','📞','كول جديد'],['products','💊','منتج جديد'],['pharmacies','🏥','صيدلية جديدة'],['doctors','👨‍⚕️','دكتور جديد']];
 modal(`<h2 style="font-size:16px;margin-bottom:10px">➕ إضافة</h2><div class="mng">${items.map(x=>`<button data-new="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('')}</div><button class="btn" data-x="1" style="width:100%;justify-content:center">إغلاق</button>`,'mnu')}
+
+/* ================= صفحة الكول والمنتجات ================= */
+function dropSfx(){
+ if(!on)return;
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.setValueAtTime(1250,t);o.frequency.exponentialRampToValueAtTime(330,t+.15);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+.30);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.32);
+ }catch(e){}
+}
+function rippleAt(el,ev){
+ if(!el||RM||!el.appendChild)return;
+ const r=el.getBoundingClientRect(),x=(ev&&ev.clientX?ev.clientX-r.left:r.width/2),y=(ev&&ev.clientY?ev.clientY-r.top:r.height/2);
+ const sz=Math.max(r.width,r.height)*2.3,sp=document.createElement('span');
+ sp.className='rip';sp.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+x+'px;top:'+y+'px';
+ el.appendChild(sp);setTimeout(()=>sp.remove(),680);
+}
+function kitBody(){
+ const s=arN(q);
+ const prods=(S.products||[]).filter(p=>!s||arN(JSON.stringify(p)).includes(s));
+ const calls=(S.calls||[]).filter(c=>!s||arN(JSON.stringify(c)).includes(s));
+ let h='';
+ if(prods.length){
+  h+='<div class="kw">'+prods.map(p=>{
+   const c=PAL[p.id]||['#0f766e','#14b8a6'];
+   return '<button class="pc" data-pg="'+p.id+'" style="--c1:'+c[0]+';--c2:'+c[1]+'"><span class="glow"></span>'+
+    (p.img?'<img class="pimg" src="'+E(p.img)+'" alt="" loading="lazy" decoding="async">':'')+
+    '<span class="pnm">'+E(p.name)+'</span>'+(p.price?'<span class="pr">'+E(p.price)+'</span>':'')+'</button>';
+  }).join('')+'</div>';
+ }else h+='<div class="emp"><i>💊</i>مفيش منتجات مطابقة</div>';
+ h+='<div class="ksec"><span>الكول</span><b>'+calls.length+'</b></div>';
+ h+=calls.length?calls.map(c=>'<button class="kcall" data-cg="'+c.id+'"><span class="kc-t">'+E(c.title)+'</span>'+(c.tag?'<span class="chip">'+E(c.tag)+'</span>':'')+'<span class="kc-ch">'+IC.chev+'</span></button>').join(''):'<div class="emp"><i>📞</i>مفيش كول مطابق</div>';
+ return h;
+}
+function drawKit(a){
+ const prods=(S.products||[]).length,calls=(S.calls||[]).length;
+ $('phw').innerHTML='<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">'+iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button></div></div><div class="hcontent"><div class="hlogo">💊</div><h1>الكول والمنتجات</h1></div></div>';
+ const v=$('view');
+ v.innerHTML='<div class="ph"><div class="pht"><span class="phc" id="phc">'+prods+' منتج · '+calls+' كول</span><div class="sp"></div></div><input class="srch" id="kq" placeholder="🔍 بحث في المنتجات والكول" value="'+E(q)+'"></div><div id="kwrap">'+kitBody()+'</div>';
+ const kq=$('kq');if(kq)kq.oninput=ev=>{q=ev.target.value;clearTimeout(sT);sT=setTimeout(()=>{const w=$('kwrap');if(w)w.innerHTML=kitBody()},90)};
+ stag();pgStore();
+}
+function pdetailGlow(id){
+ const p=(S.products||[]).find(x=>x.id===id);if(!p)return;
+ const c=PAL[id]||['#0f766e','#14b8a6'];
+ modal('<div style="border-radius:26px;padding:2px;background:linear-gradient(150deg,'+c[0]+','+c[1]+');box-shadow:0 0 36px -10px '+c[1]+'"><div style="border-radius:24px;background:var(--card);padding:16px 15px 18px">'+
+  '<div style="display:flex;gap:12px;align-items:center">'+(p.img?'<img src="'+E(p.img)+'" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:16px;background:#fff;padding:6px">':'')+
+  '<div style="flex:1"><h2 style="margin:0;font-size:17px">'+E(p.name)+'</h2>'+(p.price?'<div style="margin-top:4px;font-weight:800;font-size:15px;color:'+c[1]+'">'+E(p.price)+'</div>':'')+'</div></div>'+
+  (p.desc?'<div class="pre" style="margin-top:12px">'+E(p.desc)+'</div>':'')+
+  '<div class="row" style="margin-top:14px">'+(p.url?'<a class="btn p" target="_blank" rel="noopener" href="'+E(p.url)+'">🌐 الموقع الأصلي</a>':'')+'<button class="btn" data-editk="products|'+p.id+'">تعديل</button><button class="btn" data-x="1">إغلاق</button></div>'+
+  '</div></div>','pdm');
+ SFX.open();
+}
+function cdetailGlow(id){
+ const o=(S.calls||[]).find(x=>x.id===id);if(!o)return;
+ modal('<div style="padding:2px"><h2 style="font-size:17px;margin:0 0 6px">'+E(o.title)+'</h2>'+
+  (o.tag?'<span class="chip">'+E(o.tag)+'</span>':'')+
+  '<div class="pre" style="margin-top:10px;white-space:pre-wrap">'+E(o.text)+'</div>'+
+  '<div class="row" style="margin-top:14px"><button class="btn p" data-copy="'+o.id+'">📋 نسخ</button><button class="btn" data-editk="calls|'+o.id+'">تعديل</button><button class="btn" data-x="1">إغلاق</button></div></div>','pdm');
+ SFX.open();
+}
 function pdetail(id){const p=S.products.find(x=>x.id===id);if(!p)return;const[c1,c2]=PAL[id]||['#0f766e','#14b8a6'];
 modal(`<div class="pdh" style="--c1:${c1};--c2:${c2}">${p.img?`<img src="${E(p.img)}" alt="${E(p.name)}">`:''}</div><div class="pdb" style="--c1:${c1};--c2:${c2}"><h2>${E(p.name)}</h2>${p.price?`<span class="pdprice">${E(p.price)}</span>`:''}<div class="pre">${E(p.desc)}</div><div class="row">${p.url?`<a class="btn p" target="_blank" rel="noopener" href="${E(p.url)}">🌐 الموقع الأصلي</a>`:''}<button class="btn p" data-pde="${p.id}">تعديل</button><button class="btn" data-x="1">إغلاق</button></div></div>`,'pdm')}
 function form(kind,id){
@@ -1449,6 +1534,9 @@ if(d.oc){const k=tab+':'+d.oc,c=t.closest('.ex');OP.has(k)?OP.delete(k):OP.add(k
 if(d.pd)return pdetail(d.pd);
 if(d.pde)return form('products',d.pde);
 if(d.edit)return form(tab,d.edit);
+if(d.editk){const[k,i]=String(d.editk).split('|');return form(k,i)}
+if(d.pg){rippleAt(t,e);dropSfx();const id=d.pg;setTimeout(()=>pdetailGlow(id),175);return}
+if(d.cg){SFX.open();const id=d.cg;setTimeout(()=>cdetailGlow(id),110);return}
 if(d.save){const[k,i]=d.save.split('|');return saveForm(k,i)}
 if(d.askdel){const[k,i]=d.askdel.split('|');modal(`<h2>تأكيد الحذف</h2><div class="mu">هتتحذف نهائيًا. متأكد؟</div><div class="row"><button class="btn d" data-del="${k}|${i}">أيوه احذف</button><button class="btn" data-x="1">لأ</button></div>`);return}
 if(d.del){const[k,i]=d.del.split('|');S[k]=S[k].filter(x=>x.id!==i);save();closeM();draw();toast('تم الحذف');return}
