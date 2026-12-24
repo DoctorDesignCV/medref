@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.97">
+<meta name="app-version" content="2026-12-23.98">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.97';
+const APP_V='2026-12-23.98';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -695,6 +695,17 @@ function wdOf(d){const p=String(d).split('-');return p.length===3?new Date(+p[0]
 function migrateFb(){let ch=0;(S.doctors||[]).forEach(o=>{
 if(Array.isArray(o.fb)){if(o.fb.length){o.vis=o.vis||[];o.fb.forEach(f=>{if(f&&(f.t||'').trim())o.vis.push({d:f.d||today(),n:String(f.t).trim(),v:''})})}delete o.fb;ch=1}});
 if(ch)save()}
+/* v98: التخصصات بقت قايمة ثابتة بالإنجليزي — مكان واحد بس في الكود، فأي تعديل عليها
+   (زي باطنة لو اتغيرت لـ GP) بيتعمل من السطر ده. */
+const SPECS=['Gyn','Pedia','Ortho','GP','Neuro','Derm','IM'];
+const SPEC_AR={'نسا':'Gyn','أطفال':'Pedia','عظام':'Ortho','طبيب عام':'GP','مخ وأعصاب':'Neuro','جلدية':'Derm','باطنة':'IM'};
+/* تحويل مرة واحدة للدكاترة اللي في التخزين المحلي لسه بتخصصات عربي */
+function migrateSpecs(){
+  let ch=0;
+  (S.doctors||[]).forEach(o=>{const v=String(o.spec||'').trim();if(SPEC_AR[v]){o.spec=SPEC_AR[v];ch=1}});
+  if(Array.isArray(S.specs)){const nx=[];S.specs.forEach(v=>{const e=SPEC_AR[String(v||'').trim()]||String(v||'').trim();if(e&&nx.indexOf(e)<0)nx.push(e)});if(nx.join('|')!==S.specs.join('|')){S.specs=nx;ch=1}}
+  if(ch)save();
+}
 function specList(){const L=(Array.isArray(S.specs)?S.specs:[]).map(x=>String(x||'').trim()).filter(Boolean);
 const u=[];L.forEach(x=>{if(u.indexOf(x)<0)u.push(x)});return u.sort((a,b)=>a.localeCompare(b,'ar'))}
 function addSpec(v){v=String(v||'').trim();if(!v)return;if(!Array.isArray(S.specs))S.specs=[];
@@ -706,9 +717,9 @@ el.innerHTML=`<div class="spsh"><div class="frmhd"><h2>التخصص</h2><div cla
 document.body.appendChild(el)}
 function specSet(v){const h=$('specval'),t=$('spectxt');if(h)h.value=v;if(t)t.textContent=v||'بدون تخصص';
 const o=$('spov');if(o)o.remove()}
-function specsIn(area){const st=new Set();S.doctors.forEach(d=>{if(area&&d.area!==area)return;st.add((d.spec||'').trim())});
-if(!area)specList().forEach(x=>st.add(x));
-return [...st].sort((x,y)=>{if(!x)return 1;if(!y)return -1;return x.localeCompare(y,'ar')})}
+function specsIn(area){const st=new Set();SPECS.forEach(x=>st.add(x));
+S.doctors.forEach(d=>{if(area&&d.area!==area)return;const v=(d.spec||'').trim();if(v&&SPECS.indexOf(v)<0)st.add(v)});
+return [...st].sort((x,y)=>{const i=SPECS.indexOf(x),j=SPECS.indexOf(y);if(i>=0&&j>=0)return i-j;if(i>=0)return -1;if(j>=0)return 1;return String(x).localeCompare(String(y))})}
 function migrateDays(){let ch=0;const D=daysObj();
 if(S.tdy&&typeof S.tdy==='object'){const k=S.tdy.d||today(),ids=Array.isArray(S.tdy.ids)?S.tdy.ids:[];if(!Array.isArray(D[k]))D[k]=[];ids.forEach(id=>{if(D[k].indexOf(id)<0)D[k].push(id)});delete S.tdy;ch=1}
 Object.keys(D).forEach(k=>{if(!Array.isArray(D[k])){D[k]=[];ch=1}});
@@ -1312,7 +1323,7 @@ if(kind==='doctors'&&k==='notes')return id?`<label>ملاحظات</label><button
 if(t==='area')i=`<textarea name="${k}">${E(v)}</textarea>`;
 else if(t==='sel')i=`<select name="${k}">${AREAS.map(a=>`<option ${a===(v||af)?'selected':''}>${a}</option>`).join('')}</select>`;
 else if(t==='spec'){const cur=String(v||'').trim();
- i=`<input type="hidden" name="${k}" id="specval" value="${E(cur)}"><button type="button" class="pick" data-specpick="1"><span id="spectxt">${cur?E(cur):'بدون تخصص'}</span><span class="pc">▾</span></button>`}
+ i=`<select name="${k}">${['',...SPECS].map(a=>`<option value="${E(a)}" ${a===cur?'selected':''}>${a||'بدون تخصص'}</option>`).join('')}</select>`}
 else if(t==='cls')i=`<select name="${k}">${['','A','B','C'].map(a=>`<option ${a===v?'selected':''}>${a}</option>`).join('')}</select>`;
 else if(t==='vst')i=`<select name="${k}">${[['','غير محدد'],['met','اتقابل'],['absent','غايب'],['closed','قافل']].map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
 else if(t==='ap'){const ap=o.ap||{},ds=ap.days||[];i=`<div class="dps">${DAYS.map(x=>`<button type="button" class="dp${ds.indexOf(x[0])>=0?' on':''}" data-dp="${x[0]}">${x[1]}</button>`).join('')}</div><input type="hidden" name="ap" value="${ds.join(',')}"><div class="tr2"><div><label>من الساعة</label><input type="time" name="apf" value="${E(ap.from||'')}"></div><div><label>لحد الساعة</label><input type="time" name="apt" value="${E(ap.to||'')}"></div></div>`}
@@ -1510,7 +1521,7 @@ S.specs.sort((a,b)=>a.localeCompare(b,'ar'));
 if(!S.target)S.target=60;migrateDays();migrateFb();S.dday=today();save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 applyTheme(document.documentElement.dataset.theme||'dark',false);
 $('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
-try{mergeSeed()}catch(e){}initAreas();try{clearSeedVisits()}catch(e){}
+try{mergeSeed()}catch(e){}try{migrateSpecs()}catch(e){}initAreas();try{clearSeedVisits()}catch(e){}
 let __td=today();setInterval(()=>{const n=today();if(n===__td)return;const wasToday=curDay()===__td;__td=n;if(wasToday){S.dday=n;save()}if(tab==='today')drawToday();else if(tab==='plan')drawPlan();},60000);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw(1);
 (function(){const cv=$('fx');if(!cv||!cv.getContext)return;const hd=cv.parentNode,cx=cv.getContext('2d');
 let W=0,H=0,P=[],pl=[],pt={x:0,y:0,on:0},run=0,raf=0,vis=0,col='94,234,212';
