@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.79">
+<meta name="app-version" content="2026-12-23.80">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.79';
+const APP_V='2026-12-23.80';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3106,20 +3106,57 @@ body[data-tab=calls] .phero .ecg,body[data-tab=products] .phero .ecg,body[data-t
    في وضع التطبيق المثبّت نفس الحتة كانت --card أصلاً، وده اللي خلّى المشكلة تبان على الآيفون
    (سفاري) بس ومتبانش على الأندرويد.
 
-   الحل من غير ما الدوك يتحرك ولا مليمتر: الشريط كله بقى بلون الدوك (--card) في الوضعين.
-   1) كانفس الصفحة (اللي تحت الصندوق) بقى --card مش --bg.
-   2) المسافة بين حرف الدوك وحرف الصندوق بقت بلون الدوك برضه، فالبا بيوصل لآخر الشاشة.
-   ولما الدوك يختفي وانت بتنزل، الشريط بيختفي معاه بنفس حركته. */
+   الحل من غير ما الدوك يتحرك ولا مليمتر: كانفس الصفحة بقى --card مش --bg، فمفيش شريط
+   أسود فاضل تحت الصندوق.
+   (v80 شال الشريط اللي كان بيتقفل فوق آخر ٢٨px من المحتوى — شوف تحت — لأن المحتوى نفسه
+   بقى بيوصل للحافة السفلية، فمش محتاجين حاجة تتقفل فوقه.) */
 html{background:var(--card)}
-html body::before{content:"";position:absolute;left:0;right:0;bottom:0;
-  height:14px;
-  height:calc(max(8px,env(safe-area-inset-bottom,0px) - 12px) + 6px);
-  background:var(--card);pointer-events:none;z-index:3;
-  transform-origin:50% 100%;transition:transform .3s cubic-bezier(.22,1,.36,1)}
-html body:has(nav#nav.dock-hide)::before{transform:scaleY(0)}
-html[data-mode=app] body::before{display:none}
-html body.kb::before{display:none}
-@media (prefers-reduced-motion:reduce){html body::before{transition:none}}
 </style>
+
+<style id="v80-full-bleed">
+/* ===== v80: الصفحة بتمشي لآخر الشاشة، والدوك عايم فوقها =====
+   بعد v79 كان الشريط تحت الدوك بقى بلون الدوك، بس لسه فاضي: المحتوى بيقف فوق الدوك،
+   آخر ١٦px من الاسكرول كانوا مستخفيين ورا ماسك شفاف بيرجّع لون الصفحة، وشريط --card
+   من v79 كان بيتقفل فوق آخر ٢٨px من المحتوى. النتيجة حتة فاضية عند الحافة السفلية.
+
+   دلوقتي:
+   1) الشل بيغطي الشاشة لآخرها في وضع المتصفح كمان (100lvh مش 100dvh)، فالمحتوى هو اللي
+      بيوصل للحافة السفلية، مش كانفس فاضي. الدوك بياخد نفس فرق (lvh - dvh) في الـ bottom،
+      فمكانه ثابت بالظبط زي ما هو. على الأندرويد والكمبيوتر lvh = dvh فمفيش أي تغيير،
+      ولو المتصفح مش بيدعم lvh القاعدة كلها مش بتتطبق. */
+@supports (height:100lvh){
+  html:not([data-mode=app]) body:not(.kb){height:100lvh!important}
+  html:not([data-mode=app]) body nav#nav{bottom:calc(max(8px,env(safe-area-inset-bottom,0px) - 12px) + max(var(--navb,0px),calc(100lvh - 100dvh)))}
+}
+/* 2) مفيش حاجة بتترسم فوق المحتوى عند الحافة: لا شريط --card ولا ماسك بيخفي آخر ١٦px */
+html body::before{display:none!important}
+html #scr{-webkit-mask-image:none!important;mask-image:none!important}
+/* 3) المساحة المحجوزة تحت المحتوى = ارتفاع الدوك + مكانه + ١٤px، مقاسة من الدوك نفسه في
+   سكريبت v80 تحت، فآخر كارت في أي صفحة بيعدّي الدوك وبيتقري كامل. */
+html #scr,html[data-mode] #scr{padding-bottom:var(--dockpad,calc(86px + env(safe-area-inset-bottom,0px)))!important}
+</style>
+<script id="v80-dockpad">
+/* v80: المساحة المحجوزة تحت المحتوى = الدوك + مكانه + ١٤px، مقاسة من الدوك نفسه.
+   بنقيس بـ offsetHeight/offsetTop مش getBoundingClientRect، لأن الدوك لما بيستخبى وانت
+   بتنزل بيتحرك بـ transform والقياس بيه ساعتها يبقى غلط. */
+(function(){
+var r=document.documentElement.style,n=document.getElementById('nav'),b=document.body;
+if(!n||!b)return;
+var last=-1,raf=0;
+function calc(){
+  raf=0;
+  var h=n.offsetHeight;
+  if(!h)return;
+  var pad=h+Math.max(0,Math.round(b.clientHeight-(n.offsetTop+h)))+14;
+  if(pad!==last){last=pad;r.setProperty('--dockpad',pad+'px')}
+}
+function soon(){if(!raf)raf=requestAnimationFrame(calc)}
+[0,120,400,900].forEach(function(ms){setTimeout(soon,ms)});
+addEventListener('resize',soon);
+addEventListener('orientationchange',function(){setTimeout(soon,300)});
+if(window.visualViewport){visualViewport.addEventListener('resize',soon);visualViewport.addEventListener('scroll',soon)}
+if(window.ResizeObserver)try{new ResizeObserver(soon).observe(n)}catch(e){}
+})();
+</script>
 </body>
 </html>
