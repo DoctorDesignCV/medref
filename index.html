@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.91">
+<meta name="app-version" content="2026-12-23.92">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.91';
+const APP_V='2026-12-23.92';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3271,6 +3271,67 @@ html body nav#nav .ind{background-image:radial-gradient(circle at 50% 50%,rgba(2
 @media (prefers-reduced-motion:reduce){
   .ph #q,.ph[data-s="1"] #q,.ph .pht{transition:none}
 }
+</style>
+<style id="v92-blacksheet">
+/* ===== v92: الشيتات بقت سودة بجد — باس تصميم كامل، مش تغيير لون =====
+   المرجع في اللون: زرار «استخدم موقعي الحالي» اللي لونه --bg في الثيم الغامق = #000000،
+   فخلفية الشيت بقت #000 بالظبط.
+   ومع السواد الكامل الحدود الرمادية بتبان رخيصة، فكل الفصل بين الحقول بقى بالعمق:
+   الحقل بقى كارت أغمق سنة (#0b1011) بحواف 16px، من غير أي border، وفوقه خط ضوء رفيع
+   1px وظل ناعم تحته. الفوكس بيطلع هالة تيل خفيفة بدل ما يرسم إطار.
+   الترتيب: الهيدر بقى أهدى (عنوان أكبر، زرار قفل دايرة صغيرة، مفيش خط تحته — تدرّج
+   بيذوب في السواد)، والحقول ليها إيقاع مسافات واحد 16px، واسم الدكتور أول حقل وبان
+   أكبر من الباقي لأنه أهم حاجة في الشاشة.
+   الأزرار: صف واحد قصير ملزوق تحت خالص (40px) وفوقه تدرّج مش خط، والحفظ جراديانت
+   تيل، والحذف أحمر خفيف، والإلغاء رمادي هادي. */
+:root[data-theme=dark] #mw .md.frm{background:#000;border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.8)}
+:root[data-theme=dark] #mw .md.frm .frmhd{padding:16px 16px 12px;border-bottom:0;background:linear-gradient(#000 62%,rgba(0,0,0,0))}
+:root[data-theme=dark] #mw .md.frm .frmhd h2{font-size:19px;font-weight:800;letter-spacing:-.2px;color:#eef5f3}
+:root[data-theme=dark] #mw .md.frm .frmx{width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:#9fb3b0;font-size:14px}
+:root[data-theme=dark] #mw .md.frm .frmb{padding:4px 14px 10px}
+:root[data-theme=dark] #mw .md.frm .frmb label{font-size:11.5px;font-weight:700;letter-spacing:.2px;color:#647b78;margin:0 8px 7px}
+:root[data-theme=dark] #mw .md.frm .frmb input,
+:root[data-theme=dark] #mw .md.frm .frmb select,
+:root[data-theme=dark] #mw .md.frm .frmb textarea,
+:root[data-theme=dark] #mw .md.frm .frmb .pick{
+  background:#0b1011;border:0;border-radius:16px;min-height:50px;padding:0 16px;margin-bottom:16px;
+  color:#e8f1ef;font-size:15px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 22px rgba(0,0,0,.55);
+  transition:box-shadow .22s ease,background .22s ease,transform .22s ease}
+:root[data-theme=dark] #mw .md.frm .frmb textarea{padding:14px 16px;min-height:96px;line-height:1.6}
+:root[data-theme=dark] #mw .md.frm .frmb input:focus,
+:root[data-theme=dark] #mw .md.frm .frmb select:focus,
+:root[data-theme=dark] #mw .md.frm .frmb textarea:focus{
+  background:#0e1415;outline:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 26px rgba(0,0,0,.6),0 0 0 2px rgba(45,212,191,.35)}
+/* أول حقل (اسم الدكتور) هو أهم حاجة في الشاشة — أكبر وأوضح */
+:root[data-theme=dark] #mw .md.frm .frmb>label:first-of-type+input{font-size:17.5px;font-weight:700;min-height:56px;letter-spacing:-.1px}
+/* أزرار جوه الفورم (زي «استخدم موقعي الحالي») بقت كروت سودة أخف، مش أزرار سودة على سواد */
+:root[data-theme=dark] #mw .md.frm .frmb .btn{background:#0b1011;color:#9fb3b0;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 22px rgba(0,0,0,.5);border:0;border-radius:16px;min-height:44px}
+:root[data-theme=dark] #mw .md.frm .frmf{
+  padding:5px 9px max(8px,calc(env(safe-area-inset-bottom,0px) - 12px));gap:7px;
+  border-top:0;background:linear-gradient(rgba(0,0,0,0),#000 46%)}
+:root[data-theme=dark] #mw .md.frm .frmf .btn{height:38px;min-height:38px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:800;border:0}
+:root[data-theme=dark] #mw .md.frm .frmf .btn.p{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#00120f;box-shadow:0 10px 24px rgba(20,184,166,.26)}
+:root[data-theme=dark] #mw .md.frm .frmf .btn.d{background:rgba(251,113,133,.10);color:#fb7185;box-shadow:none}
+:root[data-theme=dark] #mw .md.frm .frmf .btn:not(.p):not(.d){background:rgba(255,255,255,.05);color:#9fb3b0;box-shadow:none}
+/* نفس اللغة في الثيم الفاتح: أبيض، من غير حدود، والعمق بالظل */
+:root[data-theme=light] #mw .md.frm{background:#fff;border-top:0}
+:root[data-theme=light] #mw .md.frm .frmhd{border-bottom:0;background:linear-gradient(#fff 62%,rgba(255,255,255,0))}
+:root[data-theme=light] #mw .md.frm .frmhd h2{font-size:19px;font-weight:800}
+:root[data-theme=light] #mw .md.frm .frmx{border:0;border-radius:50%;background:#eef2f2;width:32px;height:32px}
+:root[data-theme=light] #mw .md.frm .frmb label{font-size:11.5px;font-weight:700;color:#7b8f8b;margin:0 8px 7px}
+:root[data-theme=light] #mw .md.frm .frmb input,
+:root[data-theme=light] #mw .md.frm .frmb select,
+:root[data-theme=light] #mw .md.frm .frmb textarea,
+:root[data-theme=light] #mw .md.frm .frmb .pick{background:#f4f7f7;border:0;border-radius:16px;min-height:50px;padding:0 16px;margin-bottom:16px;font-size:15px;box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(15,42,40,.06)}
+:root[data-theme=light] #mw .md.frm .frmb textarea{padding:14px 16px;min-height:96px;line-height:1.6}
+:root[data-theme=light] #mw .md.frm .frmb input:focus,
+:root[data-theme=light] #mw .md.frm .frmb select:focus,
+:root[data-theme=light] #mw .md.frm .frmb textarea:focus{background:#fff;outline:none;box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(15,42,40,.09),0 0 0 2px rgba(20,184,166,.35)}
+:root[data-theme=light] #mw .md.frm .frmf{padding:5px 9px max(8px,calc(env(safe-area-inset-bottom,0px) - 12px));gap:7px;border-top:0;background:linear-gradient(rgba(255,255,255,0),#fff 46%)}
+:root[data-theme=light] #mw .md.frm .frmf .btn{height:38px;min-height:38px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:800;border:0}
+@media (prefers-reduced-motion:reduce){:root[data-theme=dark] #mw .md.frm .frmb input,:root[data-theme=dark] #mw .md.frm .frmb textarea{transition:none}}
 </style>
 </body>
 </html>
