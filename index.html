@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.87">
+<meta name="app-version" content="2026-12-23.88">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
@@ -599,7 +599,7 @@ html body .toast{position:absolute;top:auto;bottom:calc(var(--nb,76px) + 12px);a
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.87';
+const APP_V='2026-12-23.88';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1267,7 +1267,7 @@ function bkSync(){navBadge();document.querySelectorAll('[data-bki]').forEach(b=>
 function banner(){let h='';if(!stOK())h+='<div class="card wn">⚠️ التخزين مش شغال في المتصفح ده (غالبًا تصفح خفي أو داخل تطبيق). البيانات مش هتتحفظ! افتح التطبيق في نافذة عادية.</div>';
 const n=S.pharmacies.length+S.doctors.length+S.calls.length+S.products.length;
 if(n&&window.PERSIST===false)h+='<div class="card wn" style="border-color:var(--ac)">ℹ️ المتصفح لم يؤكد التخزين الدائم. ثبّت التطبيق على الشاشة الرئيسية وخد نسخ احتياطية.</div>';return h}
-function modal(h,cls){mk++;bodyLock();document.body.classList.add('mo');$('mw').innerHTML=`<div class="ov" data-close="1"><div class="md ${cls||''}">${h}</div></div>`}
+function modal(h,cls){mk++;bodyLock();document.body.classList.add('mo');$('mw').innerHTML=`<div class="ov${/docfrm/.test(cls||'')?' docov':''}" data-close="1"><div class="md ${cls||''}">${h}</div></div>`}
 function closeM(){const o=document.querySelector('#mw .ov');document.body.classList.remove('mo');if(!o){bodyUnlock();return}const k=++mk;o.classList.add('bye');setTimeout(()=>{if(k===mk){$('mw').innerHTML='';bodyUnlock()}},170)}
 function addMenu(){const items=[['calls','📞','كول جديد'],['products','💊','منتج جديد'],['pharmacies','🏥','صيدلية جديدة'],['doctors','👨‍⚕️','دكتور جديد']];
 modal(`<h2 style="font-size:16px;margin-bottom:10px">➕ إضافة</h2><div class="mng">${items.map(x=>`<button data-new="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('')}</div><button class="btn" data-x="1" style="width:100%;justify-content:center">إغلاق</button>`,'mnu')}
@@ -1287,7 +1287,7 @@ else if(t==='ap'){const ap=o.ap||{},ds=ap.days||[];i=`<div class="dps">${DAYS.ma
 else if(t==='loc')i=`<input name="${k}" value="${E(v)}" placeholder="الصق رابط خرائط جوجل"><button type="button" class="btn" data-gps="1" style="margin:-4px 0 10px">📍 استخدم موقعي الحالي</button>`;
 else i=`<input name="${k}" type="${t==='num'?'number':t==='tel'?'tel':t==='date'?'date':t==='url'?'url':'text'}" value="${E(v)}">`;
 return`<label>${l}</label>${i}`}).join('');
-modal(`<div class="frmhd"><h2>${id?'تعديل':'إضافة'} ${c.one}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><form id="fm" onsubmit="return false"><div class="frmb">${fs}</div><div class="frmf"><button type="button" class="btn p" data-save="${kind}|${id||''}">حفظ</button>${id?`<button type="button" class="btn d" data-askdel="${kind}|${id}">حذف</button>`:''}<button type="button" class="btn" data-x="1">إلغاء</button></div></form>`,'frm');
+modal(`<div class="frmhd"><h2>${id?'تعديل':'إضافة'} ${c.one}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><form id="fm" onsubmit="return false"><div class="frmb">${fs}</div><div class="frmf"><button type="button" class="btn p" data-save="${kind}|${id||''}">حفظ</button>${id?`<button type="button" class="btn d" data-askdel="${kind}|${id}">حذف</button>`:''}<button type="button" class="btn" data-x="1">إلغاء</button></div></form>`,'frm'+(kind==='doctors'?' docfrm':''));
 }
 function saveForm(kind,id){
 const c=CFG[kind],fm=$('fm'),d={};
@@ -3157,6 +3157,19 @@ body.kb #mw .md,body.kb #mw .md.frm{max-height:calc(100% - 6px)}
 body.kb #mw .frmf{padding-bottom:10px}
 #mw .frmb,#mw .md{scroll-padding-block:14px}
 #mw .frmb input,#mw .frmb select,#mw .frmb textarea,#mw .md input,#mw .md select,#mw .md textarea{scroll-margin-block:14px}
+</style>
+<style id="v88-docsheet">
+/* ===== v88: شاشة تعديل/إضافة الدكتور بس (طلب أحمد، ٢٤ ديسمبر) =====
+   1) العنوان كان بيلزق في شريط الحالة فوق فبيبان مقصوص: الشيت بقى بيمتد لآخر الشاشة
+      الحقيقية (مش لآخر الـvisual viewport)، فبقاله مكان ينزل فيه والعنوان بان كامل.
+   2) زراير حفظ/حذف/إلغاء كانت عالية وواخدة مساحة: الحشوة تحت وبقت أصغر والصف نزل لتحت
+      لحد حافة الشاشة، وفوق مساحة الهوم إنديكيتور.
+   3) الشريط الأسود اللي كان تحت خالص بقى لون الشيت نفسه، فال شاشة بقت حتة واحدة.
+   كله محصور في .docfrm / .docov، باقي البرنامج زي ما هو. */
+html[data-mode=app] body.mo:not(.kb) #mw .ov.docov{height:100dvh}
+html[data-mode=app] body.kb #mw .docfrm .frmhd{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+html[data-mode=app] #mw .docfrm .frmf{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+html[data-mode=app] #mw .docfrm .frmf .btn{min-height:38px}
 </style>
 </body>
 </html>
