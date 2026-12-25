@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.123">
+<meta name="app-version" content="2026-12-23.124">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -891,6 +891,26 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 .afchips .f{padding:4px 10px!important;font-size:11px!important;border-radius:14px!important;line-height:1.6!important;font-weight:700}
 .afchips .f[data-am]{padding:4px 9px!important}
 </style>
+
+
+<style id="v124-sat">
+/* ===== v124: تشبع +10% ورفعة ضوء بسيطة في الهيدرات عشان تبان مضيئة ===== */
+:root[data-theme=dark]{--pr:#0cc0ac;--pr2:#25dcc5;--ac:#febc39;--rd:#ff6d82;--g1:linear-gradient(135deg,#085751,#08867b);--g2:linear-gradient(135deg,#4e18a3,#6b1fe2);--g3:linear-gradient(135deg,#a9330c,#d54003);--g4:linear-gradient(135deg,#ae0b39,#d10a3a);--g5:linear-gradient(135deg,#015f92,#006fac);--g6:linear-gradient(135deg,#125a2f,#108c3f);--hd:linear-gradient(160deg,#052a25,#063a35 55%,#040a0c)}
+:root:not([data-theme=dark]){--pr:#069b8e;--pr2:#0cc0ac;--ac:#ffa101;--rd:#eb1343;--g1:linear-gradient(135deg,#0a8178,#0ccab5);--g2:linear-gradient(135deg,#7a31f6,#a586ff);--g3:linear-gradient(135deg,#f55501,#ffa101);--g4:linear-gradient(135deg,#eb1343,#ff6d82);--g5:linear-gradient(135deg,#008bd3,#31c0ff);--g6:linear-gradient(135deg,#10b34c,#43e57e);--hd:linear-gradient(150deg,#07756d,#099b90 55%,#076861)}
+body[data-tab=calls]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
+body[data-tab=products]{--phg:linear-gradient(150deg,#864800,#eb8c03 58%,#623600)}
+body[data-tab=doctors]{--phg:linear-gradient(150deg,#3c1a83,#7a31f6 58%,#2b0f61)}
+body[data-tab=pharmacies]{--phg:linear-gradient(150deg,#860a2e,#eb1343 58%,#5e0720)}
+:root[data-theme=dark] body[data-tab=calls]{--phg:linear-gradient(160deg,#02192f,#06315f 55%,#010a10)}
+:root[data-theme=dark] body[data-tab=products]{--phg:linear-gradient(160deg,#281501,#764301 55%,#120a00)}
+:root[data-theme=dark] body[data-tab=doctors]{--phg:linear-gradient(160deg,#150932,#401b97 55%,#080410)}
+:root[data-theme=dark] body[data-tab=pharmacies]{--phg:linear-gradient(160deg,#2c020f,#8b0b30 55%,#13010b)}
+body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
+:root[data-theme=dark] body[data-tab=plan]{--phg:linear-gradient(160deg,#02192f,#06315f 55%,#010a10)}
+.kw .pc,.kcall .kc-i{filter:saturate(1.10)}
+.phero .mesh{filter:saturate(1.12) brightness(1.04)}
+.phero{filter:saturate(1.05)}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -914,7 +934,7 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.123';
+const APP_V='2026-12-23.124';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
