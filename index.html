@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.111">
+<meta name="app-version" content="2026-12-23.112">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -662,6 +662,31 @@ html[data-theme=light] nav#nav{
 .phero .hdots{position:absolute;inset:0;width:100%;height:100%;color:var(--hcol,rgba(255,255,255,.55));opacity:.55;pointer-events:none;z-index:-1;animation:hdfloat 16s ease-in-out infinite alternate}
 @keyframes hdfloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
 @media(prefers-reduced-motion:reduce){.phero .hdots{animation:none}}
+
+/* v112: حركة فتح البحث أهدى وأغنى + كارت الكول عائم في نص الشاشة + ترتيب الشريط */
+.ph[data-s="1"] #q{transform-origin:left center;opacity:1;transform:none;animation:kqopen .46s cubic-bezier(.2,.92,.16,1)!important;
+  box-shadow:0 0 0 3px rgba(20,184,166,.14),0 12px 28px -14px rgba(20,184,166,.55)!important}
+@keyframes kqopen{
+  0%{opacity:0;transform:scaleX(.10) scaleY(.84);filter:blur(1.4px)}
+  55%{opacity:1;transform:scaleX(1.035) scaleY(1.02);filter:blur(0)}
+  76%{transform:scaleX(.994) scaleY(1)}
+  100%{opacity:1;transform:none}}
+.ph[data-s="1"] .sbtn{transform:scale(.86) rotate(-8deg)!important;opacity:.55}
+.ph .sbtn{transition:transform .34s cubic-bezier(.2,1.5,.35,1),opacity .24s linear,background .2s linear,color .2s linear,border-color .2s linear!important}
+.ph .sbc{transition:opacity .2s linear,transform .34s cubic-bezier(.2,1.55,.35,1)!important}
+.ph[data-s="1"] .sbc{transition-delay:.12s!important}
+.ov.mid{align-items:center;padding:0 18px}
+.md.cdlg{width:100%;max-width:430px;border-radius:26px;border:1px solid var(--bd);border-top:1px solid var(--bd);
+  padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:72dvh;
+  box-shadow:0 26px 60px -18px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);
+  animation:cdin .44s cubic-bezier(.2,1.15,.3,1) both}
+@keyframes cdin{0%{opacity:0;transform:translateY(16px) scale(.92)}60%{opacity:1;transform:translateY(0) scale(1.015)}100%{opacity:1;transform:none}}
+.ov.bye .md.cdlg{animation:cdout .18s ease-in forwards}
+@keyframes cdout{to{opacity:0;transform:translateY(8px) scale(.96)}}
+.cdwrap .cdtop{display:flex;justify-content:center;padding:0 0 10px}
+.cdwrap .cdbar{width:38px;height:4px;border-radius:4px;background:var(--bd)}
+.cdwrap .cdttl{margin:0 0 8px;font-size:17px;line-height:1.4}
+.cdwrap .cdtxt{margin-top:10px;font-size:13.5px;line-height:1.9;white-space:pre-wrap;color:var(--tx);max-height:46dvh;overflow:auto;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
@@ -686,7 +711,7 @@ html[data-theme=light] nav#nav{
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.111';
+const APP_V='2026-12-23.112';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -851,7 +876,7 @@ doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','ا
 };
 /* ألوان كل منتج مأخوذة من صورة العلبة نفسها */
 const PAL={tatsho:['#d21f26','#7d0f14'],floreen:['#1b4bc4','#0c2563'],joblo:['#0f80d6','#083a6b'],mazenger:['#e8801f','#7a3d05'],omega:['#0aa6c4','#04465e'],folid:['#d62a25','#1b3f9e']};
-const TABS=[['home','<svg viewBox="0 0 24 24"><path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6h-3.2v-5.4H8.8v5.4H5.6A1.6 1.6 0 0 1 4 19z"/></svg>','الرئيسية'],['today','<svg viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M8.2 3.4v4M15.8 3.4v4M3.6 10.4h16.8"/></svg>','اليوم'],['plan','<svg viewBox="0 0 24 24"><rect x="3.4" y="4.6" width="17.2" height="16" rx="3"/><path d="M7.6 9.4h8.8M7.6 13h8.8M7.6 16.6h5.2"/></svg>','الخطة'],['kit','<svg viewBox="0 0 24 24"><path d="M5.4 3.8h2.7l1.3 3.5-1.8 1.3a10.8 10.8 0 0 0 5.5 5.5l1.3-1.8 3.5 1.3v2.7a1.7 1.7 0 0 1-1.7 1.7A14.7 14.7 0 0 1 3.7 5.5a1.7 1.7 0 0 1 1.7-1.7z"/><rect x="15" y="5.6" width="7" height="3.2" rx="1.6" transform="rotate(-38 18.5 7.2)"/></svg>','الكول والمنتجات'],['pharmacies','<svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>','الصيدليات'],['doctors','<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.6 20.2a7.4 7.4 0 0 1 14.8 0"/></svg>','الدكاترة']];
+const TABS=[['home','<svg viewBox="0 0 24 24"><path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6h-3.2v-5.4H8.8v5.4H5.6A1.6 1.6 0 0 1 4 19z"/></svg>','الرئيسية'],['plan','<svg viewBox="0 0 24 24"><rect x="3.4" y="4.6" width="17.2" height="16" rx="3"/><path d="M7.6 9.4h8.8M7.6 13h8.8M7.6 16.6h5.2"/></svg>','الخطة'],['today','<svg viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M8.2 3.4v4M15.8 3.4v4M3.6 10.4h16.8"/></svg>','اليوم'],['kit','<svg viewBox="0 0 24 24"><path d="M5.4 3.8h2.7l1.3 3.5-1.8 1.3a10.8 10.8 0 0 0 5.5 5.5l1.3-1.8 3.5 1.3v2.7a1.7 1.7 0 0 1-1.7 1.7A14.7 14.7 0 0 1 3.7 5.5a1.7 1.7 0 0 1 1.7-1.7z"/><rect x="15" y="5.6" width="7" height="3.2" rx="1.6" transform="rotate(-38 18.5 7.2)"/></svg>','الكول والمنتجات'],['pharmacies','<svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>','الصيدليات'],['doctors','<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.6 20.2a7.4 7.4 0 0 1 14.8 0"/></svg>','الدكاترة']];
 let tab='home',q='',af='',sf='',sT=0,mk=0,sw=0,__drew=0,pFrom='home';const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const OP=new Set();
 function curTheme(){return document.documentElement.dataset.theme||'dark'}
@@ -1398,7 +1423,7 @@ function bkSync(){navBadge();document.querySelectorAll('[data-bki]').forEach(b=>
 function banner(){let h='';if(!stOK())h+='<div class="card wn">⚠️ التخزين مش شغال في المتصفح ده (غالبًا تصفح خفي أو داخل تطبيق). البيانات مش هتتحفظ! افتح التطبيق في نافذة عادية.</div>';
 const n=S.pharmacies.length+S.doctors.length+S.calls.length+S.products.length;
 if(n&&window.PERSIST===false)h+='<div class="card wn" style="border-color:var(--ac)">ℹ️ المتصفح لم يؤكد التخزين الدائم. ثبّت التطبيق على الشاشة الرئيسية وخد نسخ احتياطية.</div>';return h}
-function modal(h,cls){mk++;bodyLock();document.body.classList.add('mo');$('mw').innerHTML=`<div class="ov${/docfrm/.test(cls||'')?' docov':''}${/frm/.test(cls||'')?' formov':''}" data-close="1"><div class="md ${cls||''}">${h}</div></div>`}
+function modal(h,cls){mk++;bodyLock();document.body.classList.add('mo');$('mw').innerHTML=`<div class="ov${/docfrm/.test(cls||'')?' docov':''}${/frm/.test(cls||'')?' formov':''}${/cdlg/.test(cls||'')?' mid':''}" data-close="1"><div class="md ${cls||''}">${h}</div></div>`}
 function closeM(){const o=document.querySelector('#mw .ov');document.body.classList.remove('mo');if(!o){bodyUnlock();return}const k=++mk;o.classList.add('bye');setTimeout(()=>{if(k===mk){$('mw').innerHTML='';bodyUnlock()}},170)}
 function addMenu(){const items=[['calls','📞','كول جديد'],['products','💊','منتج جديد'],['pharmacies','🏥','صيدلية جديدة'],['doctors','👨‍⚕️','دكتور جديد']];
 modal(`<h2 style="font-size:16px;margin-bottom:10px">➕ إضافة</h2><div class="mng">${items.map(x=>`<button data-new="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('')}</div><button class="btn" data-x="1" style="width:100%;justify-content:center">إغلاق</button>`,'mnu')}
@@ -1492,10 +1517,11 @@ function pdetailGlow(id){
 }
 function cdetailGlow(id){
  const o=(S.calls||[]).find(x=>x.id===id);if(!o)return;
- modal('<div style="padding:2px"><h2 style="font-size:17px;margin:0 0 6px">'+E(o.title)+'</h2>'+
+ modal('<div class="cdwrap"><div class="cdtop"><span class="cdbar"></span></div>'+
+  '<h2 class="cdttl">'+E(o.title)+'</h2>'+
   (o.tag?'<span class="chip">'+E(o.tag)+'</span>':'')+
-  '<div class="pre" style="margin-top:10px;white-space:pre-wrap">'+E(o.text)+'</div>'+
-  '<div class="row" style="margin-top:14px"><button class="btn p" data-copy="'+o.id+'">📋 نسخ</button><button class="btn" data-editk="calls|'+o.id+'">تعديل</button><button class="btn" data-x="1">إغلاق</button></div></div>','pdm');
+  '<div class="cdtxt">'+E(o.text)+'</div>'+
+  '<div class="row" style="margin-top:14px"><button class="btn p" data-copy="'+o.id+'">📋 نسخ</button><button class="btn" data-editk="calls|'+o.id+'">تعديل</button><button class="btn" data-x="1">إغلاق</button></div></div>','cdlg');
  openSfx();
 }
 function pdetail(id){const p=S.products.find(x=>x.id===id);if(!p)return;const[c1,c2]=PAL[id]||['#0f766e','#14b8a6'];
@@ -2901,10 +2927,9 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
     var on=!!(e&&String(e.value||'').trim());
     var btn=p.querySelector('[data-sbtn]');
     if(btn)btn.classList.toggle('on',on||sOpen);
-    if(sOpen)p.dataset.s='1';
+    p.dataset.s=sOpen?'1':'';
     /* v65: الحالة بقت في متغير مش في الـ DOM. أي إعادة رسم بتعمل .ph جديد فاضي،
        والبحث كان بيتقفل لوحده في اللحظة دي. دلوقتي بنطبّق الحالة على العنصر الجديد. */
-    p.dataset.s='';
   }
 
   var sTop=0,sOpen=false,sAt=0;
