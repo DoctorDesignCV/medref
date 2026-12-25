@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.115">
+<meta name="app-version" content="2026-12-23.116">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -785,6 +785,43 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 #mw .md.cdlg::-webkit-scrollbar{width:0;height:0}
 #mw .md.cdlg .row{position:sticky;bottom:0;background:linear-gradient(to top,var(--card) 72%,transparent);padding-top:10px;margin-top:12px}
 </style>
+<style id="v116-backup">
+/* ===== v116: شكل جديد لصفحة النسخ الاحتياطي ===== */
+.bkw{padding:2px 0 0}
+.bkh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bki{width:46px;height:46px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(140deg,rgba(20,184,166,.28),rgba(20,184,166,.07));
+  box-shadow:inset 0 0 0 1px rgba(20,184,166,.35),0 8px 20px -12px rgba(20,184,166,.7)}
+.bkt h2{margin:0;font-size:17px;line-height:1.3}
+.bks{font-size:11.5px;color:var(--mu);margin-top:3px;line-height:1.5}
+.bkstat{display:flex;align-items:center;gap:8px;font-size:12px;padding:9px 12px;border-radius:12px;
+  background:var(--bg);border:1px solid var(--bd);margin-bottom:12px;color:var(--mu)}
+.bkstat .bkdot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--mu)}
+.bkstat.ok .bkdot{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.14)}
+.bkstat.warn .bkdot{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.14)}
+.bkstat b{color:var(--tx);font-weight:800}
+.bkcard{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:13px 14px;border-radius:16px;
+  border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;cursor:pointer;margin-bottom:10px;
+  transition:transform var(--mo-fast,150ms) var(--mo-eout,cubic-bezier(.22,1,.36,1)),border-color 160ms linear,background 160ms linear}
+.bkcard:active{transform:scale(.985)}
+.bkcard .bkc-i{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:18px;
+  background:color-mix(in srgb,var(--tx) 8%,transparent)}
+.bkcard .bkc-t{flex:1;min-width:0}
+.bkcard .bkc-t b{display:block;font-size:13.5px;font-weight:800;line-height:1.4}
+.bkcard .bkc-t span{display:block;font-size:11px;color:var(--mu);margin-top:2px;line-height:1.5}
+.bkcard.p{border-color:rgba(20,184,166,.45);
+  background:linear-gradient(135deg,rgba(20,184,166,.18),rgba(20,184,166,.05))}
+.bkcard.p .bkc-i{background:rgba(20,184,166,.22);color:#2dd4bf}
+.bkacc{margin:2px 0 12px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);overflow:hidden}
+.bkacc>summary{list-style:none;cursor:pointer;padding:11px 13px;font-size:12.5px;font-weight:700;color:var(--mu);
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bkacc>summary::-webkit-details-marker{display:none}
+.bkacc>summary .bka-c{transition:transform var(--mo-norm,250ms) var(--mo-spring,cubic-bezier(.2,1.18,.3,1))}
+.bkacc[open]>summary .bka-c{transform:rotate(180deg)}
+.bkacc .bka-b{padding:0 13px 13px}
+.bkacc textarea{min-height:120px;direction:ltr;font-size:11px;line-height:1.6;border-radius:12px}
+.bkfoot{margin-top:4px}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -808,7 +845,7 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.115';
+const APP_V='2026-12-23.116';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1684,7 +1721,20 @@ ${S.products.length?`<select id="lp">${opts}</select>`:'<input id="lp" placehold
 }
 function bk(){
 const nbk=S.doctors.length+' دكتور · '+S.pharmacies.length+' صيدلية';
-modal(`<h2>🗂️ نسخة احتياطية</h2><div class="mu" style="font-size:11.5px;opacity:.75">الإصدار <bdi dir="ltr">${AVMETA}</bdi> · ${nbk}</div><div class="mu">نزّل ملف واحفظه في الملفات أو iCloud — ده أسهل وأأمن. أو انسخ النص واحفظه في ملاحظات.</div><textarea id="bt" style="min-height:130px;direction:ltr">${E(JSON.stringify(S))}</textarea><input type="file" id="bfile" accept="application/json,.json" hidden><div class="row"><button class="btn p" data-bd="1">⬇️ نزّل ملف</button><button class="btn" data-bu="1">📂 رجّع من ملف</button></div><div class="row"><button class="btn" data-bc="1">📋 نسخ النص</button><button class="btn d" data-br="1">استرجاع من النص</button><button class="btn" data-x="1">إغلاق</button></div>`);
+const bkDays=S.lastBk?Math.floor((Date.now()-S.lastBk)/864e5):null;
+const bkStat=bkDays===null?{cls:'warn',txt:'لسه معملتش نسخة على الجهاز ده، اعمل واحدة النهاردة'}
+:(bkDays<=0?{cls:'ok',txt:'آخر نسخة <b>النهاردة</b>، تمام كده'}
+:(bkDays<7?{cls:'ok',txt:'آخر نسخة قبل <b>'+bkDays+'</b> يوم'}
+:{cls:'warn',txt:'آخر نسخة قبل <b>'+bkDays+'</b> يوم، الأحسن تعمل واحدة جديدة'}));
+modal(`<div class="bkw">
+<div class="bkh"><div class="bki">🗂️</div><div class="bkt"><h2>النسخ الاحتياطي</h2><div class="bks">الإصدار <bdi dir="ltr">${AVMETA}</bdi> · ${nbk}</div></div></div>
+<div class="bkstat ${bkStat.cls}"><span class="bkdot"></span><span>${bkStat.txt}</span></div>
+<button class="bkcard p" data-bd="1"><span class="bkc-i">⬇️</span><span class="bkc-t"><b>نزّل نسخة على الجهاز</b><span>ملف واحد تحفظه في الملفات أو iCloud</span></span></button>
+<button class="bkcard" data-bu="1"><span class="bkc-i">📂</span><span class="bkc-t"><b>رجّع من ملف</b><span>اختار نسخة محفوظة قبل كده</span></span></button>
+<details class="bkacc"><summary>نسخ ولصق يدوي<span class="bka-c">⌄</span></summary><div class="bka-b"><textarea id="bt" style="min-height:120px;direction:ltr">${E(JSON.stringify(S))}</textarea><div class="row"><button class="btn" data-bc="1">📋 نسخ النص</button><button class="btn d" data-br="1">استرجاع من النص</button></div></div></details>
+<input type="file" id="bfile" accept="application/json,.json" hidden>
+<button class="btn bkfoot" data-x="1" style="width:100%;justify-content:center">إغلاق</button>
+</div>`);
 }
 /* v71: نسخة احتياطية كملف — تنزيل ورفع. النسخ بالنسخ/اللصق بيفضل شغال زي ما هو. */
 function bkName(){const d=new Date(),p2=x=>String(x).padStart(2,'0');return'medref-backup-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.json'}
