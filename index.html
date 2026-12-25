@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.119">
+<meta name="app-version" content="2026-12-23.120">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -823,18 +823,22 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 .bkfoot{margin-top:4px}
 </style>
 <style id="v117-callbar">
-/* ===== v117: كارت الكول بترتيب صحيح: العنوان ثابت فوق، النص بيتحرر في النص،
-   والأزرار ثابتة تحت بخط فاصل. مش شريط عائم فوق الكلام. ===== */
-#mw .md.cdlg{display:flex;flex-direction:column;overflow:hidden!important;max-height:76dvh}
-#mw .md.cdlg .cdwrap{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;max-height:100%}
-#mw .md.cdlg .cdttl,#mw .md.cdlg .chip{flex:none;align-self:flex-start}
-#mw .md.cdlg .cdtxt{flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
-  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
-#mw .md.cdlg .row{flex:none!important;position:static!important;background:none!important;box-shadow:none!important;
-  margin:12px 0 0!important;padding:12px 0 0!important;border-top:1px solid var(--bd);
-  display:flex!important;flex-wrap:nowrap!important;gap:8px!important}
-#mw .md.cdlg .row .btn{flex:1 1 0!important;min-width:0!important;justify-content:center!important;
-  padding:9px 6px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:hidden!important}
+/* ===== v117/v120: كارت الكول = سطح واحد بيتحرك كله، هيدر فيه ✕،
+   وأزرار صغيرة في الآخر بدل الشريط الكبير ===== */
+#mw .md.cdlg{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;
+  max-height:78dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#mw .md.cdlg .cdwrap{display:block}
+#mw .md.cdlg .cdhead{display:flex;align-items:flex-start;gap:10px;margin:0 0 8px}
+#mw .md.cdlg .cdttl{flex:1;min-width:0;margin:0;font-size:17px;line-height:1.45}
+#mw .md.cdlg .cdx{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);
+  background:rgba(255,255,255,.06);color:var(--tx);font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer}
+#mw .md.cdlg .cdx:active{transform:scale(.94)}
+#mw .md.cdlg .cdtxt{max-height:none!important;overflow:visible!important;padding-right:0}
+#mw .md.cdlg .cdmeta{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+#mw .md.cdlg .cdact{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:rgba(255,255,255,.06);
+  color:var(--tx);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+#mw .md.cdlg .cdact:active{transform:scale(.97)}
 </style>
 <style id="v119-bkblack">
 /* ===== v119: النسخ الاحتياطي على أسود ===== */
@@ -884,7 +888,7 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.119';
+const APP_V='2026-12-23.120';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1690,11 +1694,10 @@ function pdetailGlow(id){
 }
 function cdetailGlow(id){
  const o=(S.calls||[]).find(x=>x.id===id);if(!o)return;
- modal('<div class="cdwrap"><div class="cdtop"><span class="cdbar"></span></div>'+
-  '<h2 class="cdttl">'+E(o.title)+'</h2>'+
-  (o.tag?'<span class="chip">'+E(o.tag)+'</span>':'')+
-  '<div class="cdtxt">'+E(o.text)+'</div>'+
-  '<div class="row" style="margin-top:14px"><button class="btn p" data-copy="'+o.id+'">📋 نسخ</button><button class="btn" data-editk="calls|'+o.id+'">تعديل</button><button class="btn" data-x="1">إغلاق</button></div></div>','cdlg');
+ modal('<div class="cdwrap">'+
+  '<div class="cdhead"><h2 class="cdttl">'+E(o.title)+'</h2><button class="cdx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div>'+
+  '<div class="cdmeta">'+(o.tag?'<span class="chip">'+E(o.tag)+'</span>':'')+'<span class="sp"></span><button class="cdact" data-copy="'+o.id+'">📋 نسخ</button><button class="cdact" data-editk="calls|'+o.id+'">✏️ تعديل</button></div>'+
+  '<div class="cdtxt">'+E(o.text)+'</div></div>','cdlg');
  openSfx();
 }
 function pdetail(id){const p=S.products.find(x=>x.id===id);if(!p)return;const[c1,c2]=PAL[id]||['#0f766e','#14b8a6'];
