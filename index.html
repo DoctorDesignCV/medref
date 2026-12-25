@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.125">
+<meta name="app-version" content="2026-12-23.126">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -916,6 +916,17 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
   background:rgba(20,184,166,.10);border:1px solid rgba(20,184,166,.34);color:#2dd4bf}
 .pcard .pcopyb:active{transform:scale(.985)}
 </style>
+<style id="v126-blackplan">
+/* ===== v126: كروت خطة الأسبوع على أسود ===== */
+.pcard{background:#000!important;border:1px solid rgba(255,255,255,.09)!important}
+.pcard .phd{background:transparent}
+.pcard .parea,.pcard .pnote{background:#070808!important;border:1px solid rgba(255,255,255,.10)!important;color:var(--tx)!important}
+.pcard .prow{border-top-color:rgba(255,255,255,.08)!important}
+.pcard .btn.sm:not(.padd):not(.pcopyb){background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08)}
+.pcard .btn.sm.padd{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.08)}
+#mw .pitem{background:#000!important;border-color:rgba(255,255,255,.10)!important}
+#mw .pitem:active{background:rgba(255,255,255,.05)!important}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -939,7 +950,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.125';
+const APP_V='2026-12-23.126';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
