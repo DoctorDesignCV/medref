@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.127">
+<meta name="app-version" content="2026-12-23.128">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -917,6 +917,14 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 .pcard .pcopyb:active{transform:scale(.985)}
 </style>
 
+<style id="v128-blackpick">
+/* ===== v128: ليستة «استخدم قائمة يوم تاني» على أسود ===== */
+#mw .md.bkm .pitem{background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.09)!important;color:#fff}
+#mw .md.bkm .pitem .padr{color:rgba(255,255,255,.55)}
+#mw .md.bkm .pitem .pn{color:#fff}
+#mw .md.bkm .mu{color:rgba(255,255,255,.55)}
+#mw .md.bkm .btn{background:rgba(255,255,255,.07)!important;color:#fff;border:1px solid rgba(255,255,255,.09)}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -940,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.127';
+const APP_V='2026-12-23.128';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1393,7 +1401,7 @@ function copyPick(dd){
  if(!list.length){toast('مفيش يوم فيه دكاترة لسه');return}
  modal('<h2>📋 استخدم قائمة يوم تاني</h2><div class="mu" style="margin:-6px 0 12px">اختار يوم تنقل دكاترته لـ '+E(fmtD(dd))+'</div>'+
   list.map(function(x){return '<button class="pitem" data-pcsrc="'+dd+'|'+x.d+'" style="width:100%;margin-bottom:8px"><span class="pcol"><span class="prow1"><span class="pn">'+E(fmtD(x.d))+'</span></span><span class="padr">'+E(x.a||'')+(x.a?' · ':'')+x.ids.length+' دكتور</span></span></button>'}).join('')+
-  '<button class="btn" data-x="1" style="width:100%;justify-content:center">إلغاء</button>','mnu');
+  '<button class="btn" data-x="1" style="width:100%;justify-content:center">إلغاء</button>','mnu bkm');
 }
 function copyDayList(dd,src){
  const so=pGet(src),t=pEnsure(dd);
