@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.113">
+<meta name="app-version" content="2026-12-23.114">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -688,6 +688,90 @@ html[data-theme=light] nav#nav{
 .cdwrap .cdttl{margin:0 0 8px;font-size:17px;line-height:1.4}
 .cdwrap .cdtxt{margin-top:10px;font-size:13.5px;line-height:1.9;white-space:pre-wrap;color:var(--tx);max-height:46dvh;overflow:auto;-webkit-overflow-scrolling:touch}
 </style>
+<style id="v114-motion">
+/* ===== v114: نظام الحركة المركزي (Motion System) =====
+   كل المدد والمنحنيات في مكان واحد. كل الحركة على transform و opacity بس،
+   ومفيش أي تغيير في التصميم أو الألوان أو الخطوط أو الترتيب. */
+:root{
+  --mo-fast:150ms;--mo-norm:250ms;--mo-smooth:350ms;--mo-emph:450ms;
+  --mo-eout:cubic-bezier(.22,1,.36,1);
+  --mo-ein:cubic-bezier(.55,0,1,.45);
+  --mo-eio:cubic-bezier(.65,0,.35,1);
+  --mo-spring:cubic-bezier(.2,1.18,.3,1);
+  --mo-spring-soft:cubic-bezier(.34,1.32,.5,1);
+}
+@media (prefers-reduced-motion:reduce){
+  :root{--mo-fast:1ms;--mo-norm:1ms;--mo-smooth:1ms;--mo-emph:1ms}
+}
+
+/* ---- 1) انتقالات الصفحات: دخول fade + slide + scale، وخروج متناسق ---- */
+#view.view{animation:moIn var(--mo-smooth) var(--mo-eout)}
+#view.view[data-dir=n]{animation-name:moInN}
+#view.view[data-dir=p]{animation-name:moInP}
+#view.view.noa{animation:none!important}
+body[data-tab=home] #view.view{animation:none!important}
+body[data-tab=home] #view.view.out{animation:moOut 160ms var(--mo-ein) forwards!important;pointer-events:none}
+#view.view.out{animation:moOut 160ms var(--mo-ein) forwards!important;pointer-events:none}
+#view.view.out[data-dir=n]{animation-name:moOutN!important}
+#view.view.out[data-dir=p]{animation-name:moOutP!important}
+@keyframes moIn{from{opacity:0;transform:translateY(12px) scale(.994)}to{opacity:1;transform:none}}
+@keyframes moInN{from{opacity:0;transform:translateX(-18px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes moInP{from{opacity:0;transform:translateX(18px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes moOut{to{opacity:0;transform:translateY(-8px) scale(.996)}}
+@keyframes moOutN{to{opacity:0;transform:translateX(16px) scale(.99)}}
+@keyframes moOutP{to{opacity:0;transform:translateX(-16px) scale(.99)}}
+
+/* ---- 2) النوافذ: شيت من تحت + نافذة عائمة + ستارة ---- */
+#mw .ov{animation:moFade var(--mo-fast) linear!important}
+#mw .ov.bye{animation:moFadeOut 170ms linear forwards!important}
+#mw .md{animation:moSheet var(--mo-smooth) var(--mo-eout)!important;transform-origin:50% 100%}
+#mw .md.cdlg{animation:moDlg var(--mo-emph) var(--mo-spring)!important;transform-origin:50% 50%}
+#mw .ov.bye .md{animation:moSheetOut 180ms var(--mo-ein) forwards!important}
+#mw .ov.bye .md.cdlg{animation:moDlgOut 180ms var(--mo-ein) forwards!important}
+@keyframes moFade{from{opacity:0}to{opacity:1}}
+@keyframes moFadeOut{to{opacity:0}}
+@keyframes moSheet{from{opacity:0;transform:translateY(30px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes moSheetOut{to{opacity:0;transform:translateY(18px) scale(.995)}}
+@keyframes moDlg{0%{opacity:0;transform:scale(.94)}62%{opacity:1;transform:scale(1.008)}100%{opacity:1;transform:scale(1)}}
+@keyframes moDlgOut{to{opacity:0;transform:scale(.96)}}
+
+/* ---- 3) القوائم المنزلقة: سبرينج + تتابع خفيف للعناصر ---- */
+.drm{animation:moMenu var(--mo-norm) var(--mo-spring)!important;transform-origin:top center}
+.drmw.out .drm{animation:moMenuOut 140ms var(--mo-ein) both!important}
+@keyframes moMenu{from{opacity:0;transform:scale(.94) translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes moMenuOut{to{opacity:0;transform:scale(.97) translateY(-4px)}}
+.drm>*{animation:moItem 240ms var(--mo-eout)}
+.drm>*:nth-child(1){animation-delay:0ms}.drm>*:nth-child(2){animation-delay:18ms}
+.drm>*:nth-child(3){animation-delay:36ms}.drm>*:nth-child(4){animation-delay:54ms}
+.drm>*:nth-child(5){animation-delay:72ms}.drm>*:nth-child(6){animation-delay:90ms}
+.drm>*:nth-child(n+7){animation-delay:104ms}
+@keyframes moItem{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ---- 4) الأزرار والكروت ---- */
+@media (hover:hover) and (pointer:fine){
+  .card:hover,.pitem:hover,.prow:hover,.st:hover{transform:translateY(-2px)}
+}
+.card,.exh,.btn,.f,.tq,.st,.pitem,.prow,.chip,.ntsbtn,.tmore,.ib,.fab,.calnav,.pnav,.spchip,.fbl,.phc{
+  transition:transform var(--mo-fast) var(--mo-eout),filter var(--mo-fast) linear,box-shadow var(--mo-fast) linear;
+  -webkit-tap-highlight-color:transparent}
+.card:active,.pitem:active,.prow:active,.st:active,.btn:active,.f:active,.tq:active,.chip:active,.ntsbtn:active,.tmore:active,.ib:active,.fab:active,.calnav:active,.pnav:active,.spchip:active,.fbl:active,.exh:active{transform:scale(.972)}
+nav button{transition:transform var(--mo-fast) var(--mo-eout),color var(--mo-norm) linear}
+nav button:active{transform:scale(.92)}
+nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(--mo-smooth) var(--mo-spring-soft)}
+.ex .chev{transition:transform var(--mo-norm) var(--mo-spring)}
+
+/* ---- 5) التوست ---- */
+.toast{animation:moToast var(--mo-smooth) var(--mo-spring),moToastOut 300ms 2.1s var(--mo-ein) forwards!important}
+@keyframes moToast{from{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.94)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+@keyframes moToastOut{to{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.97)}}
+
+/* ---- 6) دخول قوائم النتائج والكروت بتتابع خفيف (مرة واحدة عند الرسم) ---- */
+@keyframes moRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mo-stagger>*{animation:moRise 300ms var(--mo-eout);animation-delay:calc(var(--i,0)*28ms)}
+@media (prefers-reduced-motion:reduce){
+  #view.view,#view.view.out,#mw .ov,#mw .md,#mw .md.cdlg,.drm,.drm>*,.toast,.mo-stagger>*{animation:none!important}
+}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -711,7 +795,7 @@ html[data-theme=light] nav#nav{
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.113';
+const APP_V='2026-12-23.114';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3730,6 +3814,40 @@ var phw=document.getElementById('phw');
 if(phw)new MutationObserver(paint).observe(phw,{childList:true});
 setTimeout(paint,0);
 document.addEventListener('click',function(){setTimeout(paint,60)},true);
+})();
+</script>
+<script id="v114-motion-js">
+/* v114: طبقة الحركة المركزية + دعم الرجوع/التقدم في المتصفح.
+   مفيش أي تغيير في وظائف التطبيق: بتلف حوالين go() وبتضيف history بس. */
+(function(){
+  if(window.MO)return;
+  var RM=false;
+  try{RM=window.matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+  window.MO={fast:150,norm:250,smooth:350,emph:450,reduced:RM};
+
+  /* الرجوع والتقدم: كل صفحة بتبقى خطوة في تاريخ المتصفح */
+  try{
+    if(!window.history||!history.pushState)return;
+    var startTab=(typeof tab!=='undefined')?tab:null;
+    if(startTab)history.replaceState({moTab:startTab},'');
+    var origGo=window.go;
+    if(typeof origGo!=='function')return;
+    var lastT='',lastAt=0;
+    window.go=function(t){
+      var now=Date.now();
+      if(t===lastT&&now-lastAt<220)return;   /* منع تكرار الأنيميشن عند الضغط السريع */
+      lastT=t;lastAt=now;
+      var before=(typeof tab!=='undefined')?tab:null;
+      var r=origGo.apply(this,arguments);
+      if(t&&t!==before){try{history.pushState({moTab:t},'')}catch(e){}}
+      return r;
+    };
+    window.addEventListener('popstate',function(e){
+      var t=(e.state&&e.state.moTab)||startTab;
+      if(!t||t===tab)return;
+      try{origGo(t)}catch(x){}
+    });
+  }catch(e){}
 })();
 </script>
 </body>
