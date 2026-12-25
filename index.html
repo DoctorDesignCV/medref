@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.121">
+<meta name="app-version" content="2026-12-23.122">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -885,6 +885,12 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 .phbar{height:3px;background:rgba(255,255,255,.07);margin:-2px 13px 10px;border-radius:3px;overflow:hidden}
 .phbar>span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#0d9488,#2dd4bf)}
 </style>
+<style id="v122-ph2">
+/* ===== v122: شريط المناطق بقى صغير في صفحة الصيدليات ===== */
+.afchips{padding:2px 2px 7px!important;gap:6px!important}
+.afchips .f{padding:4px 10px!important;font-size:11px!important;border-radius:14px!important;line-height:1.6!important;font-weight:700}
+.afchips .f[data-am]{padding:4px 9px!important}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -908,7 +914,7 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.121';
+const APP_V='2026-12-23.122';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1511,11 +1517,11 @@ const c=CFG[tab];
 $('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">${c.ic}</div><h1>${c.t}</h1></div></div>`;
 let h=`<div class="ph"><div class="pht"><span class="phc" id="phc">${(S[tab]||[]).length} ${c.one}</span><div class="sp"></div></div><input class="srch" id="q" placeholder="🔍 بحث في ${c.t}" value="${E(q)}"></div>`;
 if(tab==='pharmacies'){const dueT=S.pharmacies.reduce((n,p)=>n+(+p.due||0),0),dueN=S.pharmacies.filter(p=>+p.due>0).length,leftT=S.pharmacies.reduce((n,p)=>n+stats(p).l,0);
-h+='<div class="phsum"><div class="cell"><b>'+S.pharmacies.length+'</b><span>صيدلية</span></div>'
+h+='<div class="phsum">'
 +'<div class="cell '+(dueN?'w':'')+'"><b>'+dueN+'</b><span>عليهم مستحق</span></div>'
 +'<div class="cell '+(dueT?'w':'')+'"><b>'+(dueT?dueT.toLocaleString('en-US'):'0')+'</b><span>إجمالي المستحق (ج)</span></div>'
 +'<div class="cell '+(leftT?'p':'')+'"><b>'+leftT+'</b><span>عبوة تحت التصريف</span></div></div>'}
-if(tab==='pharmacies'||tab==='doctors')h+='<div class="chips">'+['',...AREAS].map(a=>`<button class="f ${af===a?'on':''}" data-af="${E(a)}">${a||'الكل'}</button>`).join('')+'<button class="f" data-am="1">⚙️ المناطق</button></div>';
+if(tab==='pharmacies'||tab==='doctors')h+='<div class="chips'+(tab==='pharmacies'?' afchips':'')+'">'+['',...AREAS].map(a=>`<button class="f ${af===a?'on':''}" data-af="${E(a)}">${a||'الكل'}</button>`).join('')+'<button class="f" data-am="1">⚙️ المناطق</button></div>';
 if(tab==='doctors')h+=specRow();
 v.innerHTML=h+'<div id="list"></div>';
 $('q').oninput=e=>{q=e.target.value;clearTimeout(sT);sT=setTimeout(()=>list(0),90)};list(a);stag();pgStore();
