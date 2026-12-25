@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.114">
+<meta name="app-version" content="2026-12-23.115">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -772,6 +772,19 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
   #view.view,#view.view.out,#mw .ov,#mw .md,#mw .md.cdlg,.drm,.drm>*,.toast,.mo-stagger>*{animation:none!important}
 }
 </style>
+<style id="v115-call">
+/* ===== v115: نافذة الكول بقت سطح واحد =====
+   كانت بتطلع بماسكتين (ماسكة الشيت + ماسكة الكارت) فبتبان طبقتين فوق بعض،
+   وكان جواها سكرول داخلي مقصوص فالسحب مكانش بيوصّل لباقي التفاصيل.
+   دلوقتي: كارت واحد عائم، والمحتوى كله بيتحرك مع بعضه في سكرول واحد. */
+#mw .md.cdlg::before{display:none!important}
+#mw .md.cdlg .cdtop{display:none!important}
+#mw .md.cdlg .cdtxt{max-height:none!important;overflow:visible!important;-webkit-overflow-scrolling:auto!important}
+#mw .md.cdlg{max-height:76dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;
+  padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+#mw .md.cdlg::-webkit-scrollbar{width:0;height:0}
+#mw .md.cdlg .row{position:sticky;bottom:0;background:linear-gradient(to top,var(--card) 72%,transparent);padding-top:10px;margin-top:12px}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -795,7 +808,7 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.114';
+const APP_V='2026-12-23.115';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
