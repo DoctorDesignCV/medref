@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.124">
+<meta name="app-version" content="2026-12-23.125">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -911,6 +911,11 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 .phero .mesh{filter:saturate(1.12) brightness(1.04)}
 .phero{filter:saturate(1.05)}
 </style>
+<style id="v125-copyday">
+.pcard .pcopyb{width:100%;justify-content:center;margin-top:8px;font-weight:700;
+  background:rgba(20,184,166,.10);border:1px solid rgba(20,184,166,.34);color:#2dd4bf}
+.pcard .pcopyb:active{transform:scale(.985)}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -934,7 +939,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.124';
+const APP_V='2026-12-23.125';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1374,12 +1379,38 @@ function pTidy(d){const P=planObj(),v=P[d];if(v&&!v.a&&!(v.d||[]).length&&!Strin
 function pAddr(o){return String((o.clinic||'')||(o.loc||'')).trim()}
 function pWeekDocs(d){const p=pGet(d);return((p&&p.d)||[]).filter(id=>S.doctors.some(o=>o.id===id))}
 function tPlanIds(d){return pWeekDocs(d)}
+function planDaysWithLists(exclude){
+ const P=planObj(),out=[];
+ Object.keys(P).forEach(function(k){const v=P[k];if(!v||k===exclude)return;
+  const ids=(v.d||[]).filter(function(id){return S.doctors.some(function(o){return o.id===id})});
+  if(ids.length)out.push({d:k,ids:ids,a:v.a||''})});
+ out.sort(function(x,y){return y.d.localeCompare(x.d)});
+ return out;
+}
+function copyPick(dd){
+ const list=planDaysWithLists(dd).slice(0,14);
+ if(!list.length){toast('مفيش يوم فيه دكاترة لسه');return}
+ modal('<h2>📋 استخدم قائمة يوم تاني</h2><div class="mu" style="margin:-6px 0 12px">اختار يوم تنقل دكاترته لـ '+E(fmtD(dd))+'</div>'+
+  list.map(function(x){return '<button class="pitem" data-pcsrc="'+dd+'|'+x.d+'" style="width:100%;margin-bottom:8px"><span class="pcol"><span class="prow1"><span class="pn">'+E(fmtD(x.d))+'</span></span><span class="padr">'+E(x.a||'')+(x.a?' · ':'')+x.ids.length+' دكتور</span></span></button>'}).join('')+
+  '<button class="btn" data-x="1" style="width:100%;justify-content:center">إلغاء</button>','mnu');
+}
+function copyDayList(dd,src){
+ const so=pGet(src),t=pEnsure(dd);
+ if(!so)return;
+ const ids=(so.d||[]).filter(function(id){return S.doctors.some(function(o){return o.id===id})});
+ let added=0;
+ ids.forEach(function(id){if(t.d.indexOf(id)<0){t.d.push(id);added++}});
+ if(!t.a&&so.a)t.a=so.a;
+ if(!String(t.n||'').trim()&&so.n)t.n=so.n;
+ save();closeM();drawPlan();
+ toast(added?'اتضاف '+added+' دكتور':'الدكاترة دول موجودين بالفعل');
+}
 function planDayCard(d){
 const p=pGet(d)||{a:'',d:[],n:''},ids=pWeekDocs(d),ws=wkStart(d),days=wkDays(ws);
 const rows=ids.map((id,i)=>{const o=S.doctors.find(x=>x.id===id);const last=(o.vis||[]).slice(-1)[0]||{};
  const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]);
  return `<div class="prow"><span class="ptxt"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار</span>':''}</span><span class="pacts"><button data-pup="${d}|${i}"${i?'':' disabled'} aria-label="فوق">↑</button><button data-pdn="${d}|${i}"${i<ids.length-1?'':' disabled'} aria-label="تحت">↓</button><button data-pmv="${d}|${i}" aria-label="نقل ليوم تاني">⇄</button><button data-prm="${d}|${i}" aria-label="شيل">✕</button></span></div>`}).join('');
-return `<div class="card pcard"><button class="phd" data-pday="${d}"><b>${DNL[wdOf(d)]}</b><span class="pdt">${fmtShort(d)}</span><span class="pgo">زيارات اليوم ›</span></button><select class="parea" data-parea="${d}"><option value="">اختار المنطقة</option>${AREAS.map(a=>`<option value="${E(a)}"${p.a===a?' selected':''}>${E(a)}</option>`).join('')}</select>${rows}<button class="btn sm padd" data-padd="${d}">➕ ضيف دكتور</button><textarea class="pnote" data-pnote="${d}" placeholder="ملاحظة اليوم (اختياري)">${E(p.n||'')}</textarea></div>`;
+return `<div class="card pcard"><button class="phd" data-pday="${d}"><b>${DNL[wdOf(d)]}</b><span class="pdt">${fmtShort(d)}</span><span class="pgo">زيارات اليوم ›</span></button><select class="parea" data-parea="${d}"><option value="">اختار المنطقة</option>${AREAS.map(a=>`<option value="${E(a)}"${p.a===a?' selected':''}>${E(a)}</option>`).join('')}</select>${rows}<button class="btn sm padd" data-padd="${d}">➕ ضيف دكتور</button><button class="btn sm pcopyb" data-pcopy="${d}">📋 استخدم قائمة يوم تاني</button><textarea class="pnote" data-pnote="${d}" placeholder="ملاحظة اليوم (اختياري)">${E(p.n||'')}</textarea></div>`;
 }
 function drawPlan(a){
 if(pgTry()){$('view').classList.add('noa');return}
@@ -1870,6 +1901,8 @@ if(d.wsend){sendWeek(planWeek());return}
 if(d.wcopy){planCopyPrev();return}
 if(d.wclear){planClear();return}
 if(d.wclear2){const P=planObj();wkDays(planWeek()).forEach(x=>{delete P[x]});save();closeM();drawPlan();toast('خطة الأسبوع اتشالت');return}
+if(d.pcopy){copyPick(d.pcopy);return}
+if(d.pcsrc){const q=String(d.pcsrc).split('|');copyDayList(q[0],q[1]);return}
 if(d.padd){const dd=d.padd;if(!(pGet(dd)||{}).a){toast('اختار المنطقة الأول');return}planPick(dd);return}
 if(d.paddd){const[dd,id]=String(d.paddd).split('|'),pr=pEnsure(dd),i=pr.d.indexOf(id);if(i>=0)pr.d.splice(i,1);else pr.d.push(id);pTidy(dd);save();ppList(dd);drawPlan();return}
 if(d.prm){const[dd,i]=String(d.prm).split('|'),pr=pEnsure(dd);pr.d.splice(+i,1);pTidy(dd);save();drawPlan();return}
