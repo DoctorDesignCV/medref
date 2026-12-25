@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.118">
+<meta name="app-version" content="2026-12-23.119">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -836,6 +836,31 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 #mw .md.cdlg .row .btn{flex:1 1 0!important;min-width:0!important;justify-content:center!important;
   padding:9px 6px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:hidden!important}
 </style>
+<style id="v119-bkblack">
+/* ===== v119: النسخ الاحتياطي على أسود ===== */
+#mw .md.bkm{background:#000!important;border:1px solid rgba(255,255,255,.10);border-bottom:0;
+  box-shadow:0 -22px 70px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+#mw .md.bkm::before{background:rgba(255,255,255,.22)}
+#mw .md.bkm h2{color:#fff}
+#mw .md.bkm .bks{color:rgba(255,255,255,.52)}
+#mw .md.bkm .bki{background:linear-gradient(140deg,rgba(45,212,191,.30),rgba(20,184,166,.06));
+  box-shadow:inset 0 0 0 1px rgba(45,212,191,.40),0 10px 26px -14px rgba(45,212,191,.85)}
+#mw .md.bkm .bkstat{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09);color:rgba(255,255,255,.62)}
+#mw .md.bkm .bkstat b{color:#fff}
+#mw .md.bkm .bkcard{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09);color:#fff}
+#mw .md.bkm .bkcard .bkc-i{background:rgba(255,255,255,.07)}
+#mw .md.bkm .bkcard .bkc-t span{color:rgba(255,255,255,.5)}
+#mw .md.bkm .bkcard.p{background:linear-gradient(135deg,rgba(20,184,166,.26),rgba(20,184,166,.07));
+  border-color:rgba(45,212,191,.5)}
+#mw .md.bkm .bkcard.p .bkc-i{background:rgba(45,212,191,.2);color:#5eead4}
+#mw .md.bkm .bkacc{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.09)}
+#mw .md.bkm .bkacc>summary{color:rgba(255,255,255,.62)}
+#mw .md.bkm .bkacc textarea{background:#070808!important;border-color:rgba(255,255,255,.12)!important;color:#dfe7e6!important}
+#mw .md.bkm .btn{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.09)}
+#mw .md.bkm .btn.p{background:rgba(45,212,191,.18);color:#7ff0e0;border-color:rgba(45,212,191,.4)}
+#mw .md.bkm .btn.d{background:rgba(239,68,68,.14);color:#fca5a5;border-color:rgba(239,68,68,.3)}
+#mw .md.bkm .bkfoot{background:rgba(255,255,255,.06)}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -859,7 +884,7 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.118';
+const APP_V='2026-12-23.119';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1748,7 +1773,7 @@ modal(`<div class="bkw">
 <details class="bkacc"><summary>نسخ ولصق يدوي<span class="bka-c">⌄</span></summary><div class="bka-b"><textarea id="bt" style="min-height:120px;direction:ltr">${E(JSON.stringify(S))}</textarea><div class="row"><button class="btn" data-bc="1">📋 نسخ النص</button><button class="btn d" data-br="1">استرجاع من النص</button></div></div></details>
 <input type="file" id="bfile" accept="application/json,.json" hidden>
 <button class="btn bkfoot" data-x="1" style="width:100%;justify-content:center">إغلاق</button>
-</div>`);
+</div>`,'bkm');
 }
 /* v71: نسخة احتياطية كملف — تنزيل ورفع. النسخ بالنسخ/اللصق بيفضل شغال زي ما هو. */
 function bkName(){const d=new Date(),p2=x=>String(x).padStart(2,'0');return'medref-backup-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.json'}
