@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-23.116">
+<meta name="app-version" content="2026-12-23.118">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -822,6 +822,20 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 .bkacc textarea{min-height:120px;direction:ltr;font-size:11px;line-height:1.6;border-radius:12px}
 .bkfoot{margin-top:4px}
 </style>
+<style id="v117-callbar">
+/* ===== v117: كارت الكول بترتيب صحيح: العنوان ثابت فوق، النص بيتحرر في النص،
+   والأزرار ثابتة تحت بخط فاصل. مش شريط عائم فوق الكلام. ===== */
+#mw .md.cdlg{display:flex;flex-direction:column;overflow:hidden!important;max-height:76dvh}
+#mw .md.cdlg .cdwrap{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;max-height:100%}
+#mw .md.cdlg .cdttl,#mw .md.cdlg .chip{flex:none;align-self:flex-start}
+#mw .md.cdlg .cdtxt{flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+#mw .md.cdlg .row{flex:none!important;position:static!important;background:none!important;box-shadow:none!important;
+  margin:12px 0 0!important;padding:12px 0 0!important;border-top:1px solid var(--bd);
+  display:flex!important;flex-wrap:nowrap!important;gap:8px!important}
+#mw .md.cdlg .row .btn{flex:1 1 0!important;min-width:0!important;justify-content:center!important;
+  padding:9px 6px!important;font-size:12.5px!important;white-space:nowrap!important;overflow:hidden!important}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -845,7 +859,7 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-23.116';
+const APP_V='2026-12-23.118';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
