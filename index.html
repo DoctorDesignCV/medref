@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.153">
+<meta name="app-version" content="2026-12-26.154">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -687,6 +687,13 @@ html[data-theme=light] nav#nav{
 .cdwrap .cdbar{width:38px;height:4px;border-radius:4px;background:var(--bd)}
 .cdwrap .cdttl{margin:0 0 8px;font-size:17px;line-height:1.4}
 .cdwrap .cdtxt{margin-top:10px;font-size:13.5px;line-height:1.9;white-space:pre-wrap;color:var(--tx);max-height:46dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+/* v154: drag-to-reorder rows in the weekly plan */
+.pdhint{font-size:11px;color:var(--mu);opacity:.75;margin:-2px 2px 10px;text-align:center}
+.prow{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;border-radius:14px;transition:background .18s,box-shadow .2s}
+.prow.pdrag{background:rgba(45,212,191,.13);box-shadow:0 20px 44px rgba(0,0,0,.5),0 0 0 1.5px rgba(45,212,191,.6);z-index:6;will-change:transform}
+.prow.pdrag .ptxt{color:#eafffb}
+.prow.pdrag .pacts{opacity:.25;pointer-events:none}
+.pcard.pdrag-on .prow:not(.pdrag){opacity:.82;transition:transform .2s cubic-bezier(.22,1,.36,1),opacity .2s}
 </style>
 <style id="v114-motion">
 /* ===== v114: نظام الحركة المركزي (Motion System) =====
@@ -948,7 +955,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.153';
+const APP_V='2026-12-26.154';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1445,8 +1452,8 @@ function planDayCard(d){
 const p=pGet(d)||{a:'',d:[],n:''},ids=pWeekDocs(d),ws=wkStart(d),days=wkDays(ws);
 const rows=ids.map((id,i)=>{const o=S.doctors.find(x=>x.id===id);const last=(o.vis||[]).slice(-1)[0]||{};
  const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]&&v.v==='met');
- return `<div class="prow"><span class="ptxt"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار</span>':''}</span><span class="pacts"><button data-dinfo="${o.id}" aria-label="تفاصيل الدكتور" title="تفاصيل الدكتور">ℹ️</button><button data-pup="${d}|${i}"${i?'':' disabled'} aria-label="فوق">↑</button><button data-pdn="${d}|${i}"${i<ids.length-1?'':' disabled'} aria-label="تحت">↓</button><button data-pmv="${d}|${i}" aria-label="نقل ليوم تاني">⇄</button><button data-prm="${d}|${i}" aria-label="شيل">✕</button></span></div>`}).join('');
-return `<div class="card pcard"><button class="phd" data-pday="${d}"><b>${DNL[wdOf(d)]}</b><span class="pdt">${fmtShort(d)}</span><span class="pgo">زيارات اليوم ›</span></button><select class="parea" data-parea="${d}"><option value="">اختار المنطقة</option>${AREAS.map(a=>`<option value="${E(a)}"${p.a===a?' selected':''}>${E(a)}</option>`).join('')}</select>${rows}<button class="btn sm padd" data-padd="${d}">➕ ضيف دكتور</button><button class="btn sm pcopyb" data-pcopy="${d}">📋 استخدم قائمة يوم تاني</button><textarea class="pnote" data-pnote="${d}" placeholder="ملاحظة اليوم (اختياري)">${E(p.n||'')}</textarea></div>`;
+ return `<div class="prow" data-pid="${o.id}" data-pday="${d}"><span class="ptxt"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار</span>':''}</span><span class="pacts"><button data-dinfo="${o.id}" aria-label="تفاصيل الدكتور" title="تفاصيل الدكتور">ℹ️</button><button data-pmv="${d}|${i}" aria-label="نقل ليوم تاني">⇄</button><button data-prm="${d}|${i}" aria-label="شيل">✕</button></span></div>`}).join('');
+return `<div class="card pcard" data-pcard="${d}"><button class="phd" data-pday="${d}"><b>${DNL[wdOf(d)]}</b><span class="pdt">${fmtShort(d)}</span><span class="pgo">زيارات اليوم ›</span></button><select class="parea" data-parea="${d}"><option value="">اختار المنطقة</option>${AREAS.map(a=>`<option value="${E(a)}"${p.a===a?' selected':''}>${E(a)}</option>`).join('')}</select>${rows}<button class="btn sm padd" data-padd="${d}">➕ ضيف دكتور</button><button class="btn sm pcopyb" data-pcopy="${d}">📋 استخدم قائمة يوم تاني</button><textarea class="pnote" data-pnote="${d}" placeholder="ملاحظة اليوم (اختياري)">${E(p.n||'')}</textarea></div>`;
 }
 function drawPlan(a){
 if(pgTry()){$('view').classList.add('noa');return}
@@ -1456,6 +1463,7 @@ let h='';
 h+=`<div class="pwk"><button class="pnav" data-pwk="-1" aria-label="الأسبوع اللي فات">›</button><b>${weekLabel(ws)}</b><button class="pnav" data-pwk="1" aria-label="الأسبوع الجاي">‹</button></div>`;
 if(!isNow)h+=`<div class="row" style="margin-bottom:8px"><button class="btn sm" data-pwnow="1" style="flex:1">↩ الأسبوع الحالي</button></div>`;
 h+=`<div class="row" style="margin-bottom:10px"><button class="btn p sm" data-wpdf="1" style="flex:1">📄 PDF</button><button class="btn sm" data-wsend="1" style="flex:1">📤 ابعت للـ Instinct</button></div>`;
+h+=`<div class="pdhint">اضغط مطول على أي دكتور واسحبه فوق أو تحت لتغيير ترتيبه</div>`;
 h+=days.map(d=>planDayCard(d)).join('');
 h+=`<div class="row" style="margin:4px 0 16px"><button class="btn sm" data-wcopy="1" style="flex:1">📋 انسخ خطة الأسبوع اللي فات</button><button class="btn sm d" data-wclear="1" style="flex:none">🗑</button></div>`;
 $('view').innerHTML=h;stag();
@@ -4234,5 +4242,100 @@ document.addEventListener('click',function(){setTimeout(paint,60)},true);
   }catch(e){}
 })();
 </script>
+<script id="v154-drag">
+/* v154: اضغط مطول على الدكتور واسحبه لتغيير ترتيبه في خطة اليوم */
+(function(){
+var st=null,suppressUntil=0;
+function rowsOf(card){return Array.prototype.slice.call(card.querySelectorAll('.prow[data-pid]'))}
+function vibe(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(_){}}
+document.addEventListener('pointerdown',function(e){
+  if(Date.now()<suppressUntil)return;
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest('button,a,select,input,textarea'))return;
+  var row=t.closest('.prow[data-pid]');if(!row)return;
+  var card=row.closest('.pcard');if(!card||!card.dataset.pcard)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  st={row:row,card:card,y:e.clientY,x:e.clientX,pid:e.pointerId,on:false};
+  st.timer=setTimeout(function(){startDrag()},240);
+},{passive:true});
+function startDrag(){
+  if(!st||st.on)return;
+  st.on=true;
+  var row=st.row;
+  try{row.setPointerCapture(st.pid)}catch(_){}
+  row.classList.add('pdrag');
+  st.card.classList.add('pdrag-on');
+  st.baseTop=row.offsetTop;
+  st.baseLeft=row.offsetLeft;
+  st.h=row.offsetHeight;
+  vibe(12);
+  if(!document.getElementById('pdrag-shim')){var s=document.createElement('style');s.id='pdrag-shim';s.textContent='body.pdrag-lock{touch-action:none;overscroll-behavior:none}body.pdrag-lock *{-webkit-user-select:none;user-select:none}';document.head.appendChild(s)}
+  document.body.classList.add('pdrag-lock');
+}
+document.addEventListener('pointermove',function(e){
+  if(!st)return;
+  if(!st.on){
+    if(Math.abs(e.clientY-st.y)>9||Math.abs(e.clientX-st.x)>9){clearTimeout(st.timer);st=null}
+    return;
+  }
+  if(e.cancelable)e.preventDefault();
+  var card=st.card,row=st.row;
+  var others=rowsOf(card).filter(function(r){return r!==row});
+  var before=others.map(function(r){return r.offsetTop});
+  var idx=others.length;
+  for(var i=0;i<others.length;i++){
+    var rc=others[i].getBoundingClientRect();
+    if(e.clientY<rc.top+rc.height/2){idx=i;break}
+  }
+  var ref=others[idx]||null;
+  var need=ref?row.nextElementSibling!==ref:row!==card.lastElementChild;
+  if(need){
+    if(ref)card.insertBefore(row,ref);else card.appendChild(row);
+    others.forEach(function(r,j){
+      var d=before[j]-r.offsetTop;
+      if(!d)return;
+      r.style.transition='none';
+      r.style.transform='translateY('+d+'px)';
+      requestAnimationFrame(function(){
+        r.style.transition='transform .22s cubic-bezier(.22,1,.36,1)';
+        r.style.transform='';
+      });
+    });
+  }
+  var want=st.baseTop+(e.clientY-st.y);
+  var off=want-row.offsetTop;
+  row.style.transition='none';
+  row.style.transform='translateY('+off+'px) scale(1.035) rotate(-.6deg)';
+},{passive:false});
+document.addEventListener('touchmove',function(e){
+  if(st&&st.on&&e.cancelable)e.preventDefault();
+},{passive:false});
+function finish(){
+  if(!st)return;
+  clearTimeout(st.timer);
+  if(!st.on){st=null;return}
+  var card=st.card,row=st.row,d=card.dataset.pcard;
+  var ids=rowsOf(card).map(function(r){return r.dataset.pid});
+  row.style.transition='transform .28s cubic-bezier(.22,1.4,.36,1),box-shadow .2s';
+  row.style.transform='';
+  row.classList.remove('pdrag');
+  card.classList.remove('pdrag-on');
+  document.body.classList.remove('pdrag-lock');
+  rowsOf(card).forEach(function(r){if(r!==row){r.style.transition='';r.style.transform=''}});
+  setTimeout(function(){row.style.transition='';row.style.transform=''},320);
+  try{if(d&&typeof pEnsure==='function'){var pr=pEnsure(d);pr.d=ids;if(typeof save==='function')save()}}catch(_){}
+  vibe(8);
+  suppressUntil=Date.now()+350;
+  st=null;
+}
+document.addEventListener('pointerup',finish);
+document.addEventListener('pointercancel',finish);
+document.addEventListener('click',function(e){
+  if(Date.now()<suppressUntil&&e.target&&e.target.closest&&e.target.closest('button,a')){e.stopPropagation();e.preventDefault()}
+},true);
+})();
+</script>
 </body>
+
 </html>
