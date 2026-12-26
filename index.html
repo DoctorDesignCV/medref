@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.148">
+<meta name="app-version" content="2026-12-26.149">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -948,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.148';
+const APP_V='2026-12-26.149';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1426,11 +1426,26 @@ function copyDayList(dd,src){
  save();closeM();drawPlan();
  toast(added?'اتضاف '+added+' دكتور':'الدكاترة دول موجودين بالفعل');
 }
+function docInfo(id){const o=S.doctors.find(x=>x.id===id);if(!o)return;
+const ap=apText(o.ap)||'مفيش مواعيد مسجلة';
+const last=(o.vis||[]).slice(-1)[0]||{};
+const st=last.d?((VST[last.v]||'زيارة')+' - '+fmtD(last.d)):'مفيش زيارات';
+const addr=(o.clinic||'').trim()||(o.loc||'').trim();
+let h='<div class="frmhd"><h2>'+E(o.name)+'</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="اغلاق">X</button></div><div class="frmb">';
+h+='<div class="row"><span class="fspec">'+E(o.spec||'')+'</span><span class="chip areac">'+E(o.area||'')+'</span></div>';
+h+='<div class="mu" style="margin-top:10px">المواعيد: '+E(ap)+'</div>';
+if(addr)h+='<div class="mu">'+E(addr)+'</div>';
+h+='<div class="mu">آخر زيارة: '+E(st)+'</div>';
+h+='<div class="row" style="margin-top:12px">';
+if(o.phone)h+='<a class="btn" href="tel:'+E(o.phone)+'">📞</a>';
+if(o.loc)h+='<a class="btn" target="_blank" rel="noopener" href="'+E(o.loc)+'">📍</a>';
+h+='<button class="btn p" data-notes="'+o.id+'">📝 الملاحظات</button><button class="btn" data-edit="'+o.id+'">تعديل</button></div></div>';
+modal(h,'frm')}
 function planDayCard(d){
 const p=pGet(d)||{a:'',d:[],n:''},ids=pWeekDocs(d),ws=wkStart(d),days=wkDays(ws);
 const rows=ids.map((id,i)=>{const o=S.doctors.find(x=>x.id===id);const last=(o.vis||[]).slice(-1)[0]||{};
  const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]&&v.v==='met');
- return `<div class="prow"><span class="ptxt"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار</span>':''}</span><span class="pacts"><button data-pup="${d}|${i}"${i?'':' disabled'} aria-label="فوق">↑</button><button data-pdn="${d}|${i}"${i<ids.length-1?'':' disabled'} aria-label="تحت">↓</button><button data-pmv="${d}|${i}" aria-label="نقل ليوم تاني">⇄</button><button data-prm="${d}|${i}" aria-label="شيل">✕</button></span></div>`}).join('');
+ return `<div class="prow"><span class="ptxt"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار</span>':''}</span><span class="pacts"><button data-dinfo="${o.id}" aria-label="تفاصيل الدكتور" title="تفاصيل الدكتور">ℹ️</button><button data-pup="${d}|${i}"${i?'':' disabled'} aria-label="فوق">↑</button><button data-pdn="${d}|${i}"${i<ids.length-1?'':' disabled'} aria-label="تحت">↓</button><button data-pmv="${d}|${i}" aria-label="نقل ليوم تاني">⇄</button><button data-prm="${d}|${i}" aria-label="شيل">✕</button></span></div>`}).join('');
 return `<div class="card pcard"><button class="phd" data-pday="${d}"><b>${DNL[wdOf(d)]}</b><span class="pdt">${fmtShort(d)}</span><span class="pgo">زيارات اليوم ›</span></button><select class="parea" data-parea="${d}"><option value="">اختار المنطقة</option>${AREAS.map(a=>`<option value="${E(a)}"${p.a===a?' selected':''}>${E(a)}</option>`).join('')}</select>${rows}<button class="btn sm padd" data-padd="${d}">➕ ضيف دكتور</button><button class="btn sm pcopyb" data-pcopy="${d}">📋 استخدم قائمة يوم تاني</button><textarea class="pnote" data-pnote="${d}" placeholder="ملاحظة اليوم (اختياري)">${E(p.n||'')}</textarea></div>`;
 }
 function drawPlan(a){
@@ -1968,6 +1983,7 @@ if(!(qn>0)||!pr){toast('اكتب المنتج والعدد');return}
 const s=stats(p);if($('lt').value==='sold'&&qn>s.l){toast('التصريف أكبر من المتبقي ('+s.l+')');return}
 p.log=p.log||[];p.log.push({id:uid(),type:$('lt').value,prod:pr,qty:qn,date:today()});save();ph(p.id);draw();toast('تمت الإضافة ✅');return}
 if(d.dl){const[pi,li]=d.dl.split('|'),p=S.pharmacies.find(x=>x.id===pi);p.log=p.log.filter(l=>l.id!==li);save();ph(pi);draw();return}
+if(d.dinfo)return docInfo(d.dinfo);
 if(d.notes)return docNotes(d.notes);
 if(d.nadd)return noteEd(d.nadd,'');
 if(d.ned){const[a,b]=d.ned.split('|');return noteEd(a,b)}
