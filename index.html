@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.132">
+<meta name="app-version" content="2026-12-26.133">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -948,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.132';
+const APP_V='2026-12-26.133';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1379,7 +1379,7 @@ function wkDays(ws){return [0,1,2,3,4,5].map(i=>dAdd(ws,i))}
 function fmtDFull(s){if(!s)return'';const p=String(s).split('-');if(p.length!==3)return String(s);return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 function fmtShort(d){const p=String(d).split('-');if(p.length!==3)return String(d);return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}
 function weekLabel(ws){const a=wkDays(ws);return 'من السبت '+fmtShort(a[0])+' لـ الخميس '+fmtShort(a[5])}
-let pwk=null,vDay=null;
+let pwk=null,vDay=null,vDoc="";
 function planWeek(){if(!pwk)pwk=wkStart(today());return pwk}
 function planObj(){if(!S.plan||typeof S.plan!=='object'||Array.isArray(S.plan))S.plan={};return S.plan}
 function pGet(d){const v=planObj()[d];return(v&&typeof v==='object')?v:null}
@@ -1975,9 +1975,9 @@ if(d.pdel){const[id,dv2]=String(d.pdel).split('|'),pp=pGet(dv2);if(pp){pp.d=(pp.
 if(d.pday){setDay(d.pday);go('today');return}
 if(d.pback){go(pFrom||'home');return}
 function vapEd(ap){const a=ap||{},ds=a.days||[];return `<div class="vapb"><div class="dps">${DAYS.map(x=>`<button type="button" class="dp${ds.indexOf(x[0])>=0?' on':''}" data-vdp="${x[0]}">${x[1]}</button>`).join('')}</div><input type="hidden" id="vap" value="${ds.join(',')}"><div class="tr2"><div><label>من الساعة</label><input id="vapf" type="time" value="${E(a.from||'')}"></div><div><label>لحد الساعة</label><input id="vapt" type="time" value="${E(a.to||'')}"></div></div></div>`}
-function openVisit(vid,day){vDay=day||curDay();const o=S.doctors.find(x=>x.id===vid),n=ymd(new Date(Date.now()+14*864e5));
+function openVisit(vid,day){vDay=day||curDay();vDoc=vid;const o=S.doctors.find(x=>x.id===vid),n=ymd(new Date(Date.now()+14*864e5));
 const recs=(o.vis||[]).filter(v=>v.d===vDay),curSt=(recs.length?((recs[recs.length-1]||{}).v||''):'');
-modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm${curSt==='met'?' on':''}" data-vs="${o.id}|met">اتقابل</button><button class="va${curSt==='absent'?' on':''}" data-vs="${o.id}|absent">غايب</button><button class="vc${curSt==='closed'?' on':''}" data-vs="${o.id}|closed">قافل</button></div><div class="mu" style="margin:-8px 0 12px;font-size:11.5px;opacity:.75">اضغط نفس النتيجة تاني لو عايز تشيلها</div>${geoBlock(o)}<label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات..."></textarea><label>مواعيد الزيارة</label>${o.ap?`<details><summary style="cursor:pointer;font-size:12.5px;opacity:.8;margin:2px 0 8px">${E(apText(o.ap))}</summary>${vapEd(o.ap)}</details>`:vapEd(null)}<label>الزيارة الجاية</label><input id="vx" type="date" value="${n}"><button class="btn" data-x="1" style="width:100%;justify-content:center">إلغاء</button>`);return}
+modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm${curSt==='met'?' on':''}" data-vsel="met">اتقابل</button><button class="va${curSt==='absent'?' on':''}" data-vsel="absent">غايب</button><button class="vc${curSt==='closed'?' on':''}" data-vsel="closed">قافل</button></div><input type="hidden" id="vst" value="${curSt}"><div class="mu" style="margin:-8px 0 12px;font-size:11.5px;opacity:.75">اضغط نفس النتيجة تاني لو عايز تشيلها</div>${geoBlock(o)}<label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات..."></textarea><label>مواعيد الزيارة</label>${o.ap?`<details><summary style="cursor:pointer;font-size:12.5px;opacity:.8;margin:2px 0 8px">${E(apText(o.ap))}</summary>${vapEd(o.ap)}</details>`:vapEd(null)}<label>الزيارة الجاية</label><input id="vx" type="date" value="${n}"><div class="row" style="margin-top:2px"><button class="btn" data-x="1" style="flex:1;justify-content:center">إلغاء</button><button class="btn p" data-vsave="1" style="flex:1.5;justify-content:center">حفظ</button></div>`,"vsd");return}
 if(d.specpick){specPick();return}
 if(d.spx){const o=$('spov');if(o)o.remove();return}
 if(d.specset!==undefined){specSet(d.specset);return}
@@ -1987,12 +1987,23 @@ if(d.share){vSheet(d.share);return}
 if(d.shnow){vShare(d.shnow);return}
 if(d.shcopy){const o=S.doctors.find(x=>x.id===d.shcopy);if(o)vCopy(vMsg(o));return}
 if(d.geo){geoGet(d.geo);return}
-if(d.vs){const pz=d.vs.split('|'),o=S.doctors.find(x=>x.id===pz[0]),st=pz[1],vd=vDay||curDay(),nt=($('vn').value||'').trim();o.vis=o.vis||[];
-const recs=o.vis.filter(v=>v.d===vd),lastR=recs.length?recs[recs.length-1]:null;
-if(!nt&&lastR&&(lastR.v||'')===st){if(String(lastR.n||'').trim())lastR.v='';else o.vis=o.vis.filter(v=>v!==lastR);
-o.ue=o.ue||{};o.ue.vis=1;o.last=(o.vis.map(v=>v.d).filter(Boolean).sort().pop())||'';save();closeM();draw();toast('اتشالت — النتيجة رجعت غير محددة');if(o.geo)vSheet(o.id);return}
+if(d.vsel!==undefined){const hid=$('vst');if(!hid)return;const v=String(d.vsel);hid.value=(hid.value===v?'':v);const box=t.closest('.vst3');if(box)box.querySelectorAll('[data-vsel]').forEach(x=>x.classList.toggle('on',x.dataset.vsel===hid.value));return}
+if(d.vsave){
+const o=S.doctors.find(x=>x.id===vDoc);if(!o){closeM();return}
+const st=($('vst')||{}).value||'',vd=vDay||curDay(),nt=($('vn').value||'').trim();
 try{const vh=$('vap'),vf=$('vapf'),vt=$('vapt');if(vh||vf||vt){const dd=((vh||{}).value||'').split(',').filter(Boolean),f=(vf||{}).value||'',tt=(vt||{}).value||'';o.ap=(dd.length||f||tt)?{days:dd,from:f,to:tt}:null}}catch(x){}
-o.vis.push({d:vd,n:nt,v:st});if(nt){const L=nlog(o);L.push({id:uid(),t:vd,ts:Date.now(),n:nt})}o.ue=o.ue||{};o.ue.vis=1;o.last=vd;o.next=$('vx').value;try{addDay(vd,o.id)}catch(x){}save();closeM();draw();boom();toast(st==='met'?'تم تسجيل زيارة ✅':st==='absent'?'تم تسجيل إنه كان غايب':'تم تسجيل إنه كان قافل');if(o.geo)vSheet(o.id);return}
+o.vis=o.vis||[];
+const recs=o.vis.filter(v=>v.d===vd),lastR=recs.length?recs[recs.length-1]:null;let pushed=false;
+if(st){if(lastR&&(lastR.v||'')===st){if(nt)lastR.n=nt}else{o.vis.push({d:vd,n:nt,v:st});pushed=true}}
+else if(nt&&!lastR){o.vis.push({d:vd,n:nt,v:''});pushed=true}
+if(nt&&pushed){const L=nlog(o);L.push({id:uid(),t:vd,ts:Date.now(),n:nt})}
+o.ue=o.ue||{};o.ue.vis=1;
+o.last=(o.vis.map(v=>v.d).filter(Boolean).sort().pop())||'';
+const nx=$('vx');if(nx&&nx.value)o.next=nx.value;
+try{addDay(vd,o.id)}catch(x){}
+save();closeM();draw();boom();
+toast(st==='met'?'تم تسجيل زيارة ✅':st==='absent'?'تم تسجيل إنه كان غايب':st==='closed'?'تم تسجيل إنه كان قافل':'تم الحفظ');
+if(o.geo)vSheet(o.id);return}
 if(d.hist){const o=S.doctors.find(x=>x.id===d.hist),vs=(o.vis||[]).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))).reverse();modal(`<h2>📜 ${E(o.name)}</h2>${vs.length?vs.map(v=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b class="sp">${E(fmtD(v.d))}</b>${v.v?`<span class="vchip ${v.v}">${VST[v.v]}</span>`:''}</div>${(v.n||'').trim()?`<div class="pre" style="margin-top:4px">${E(v.n)}</div>`:''}</div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1">إغلاق</button>`);return}
 if(d.gps){const i=document.querySelector('#fm [name=loc]');try{navigator.geolocation.getCurrentPosition(p=>{i.value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);toast('تم التقاط الموقع 📍')},()=>toast('الموقع غير متاح، الصق رابط الخريطة'),{enableHighAccuracy:true,timeout:10000})}catch(x){toast('الموقع غير متاح، الصق رابط الخريطة')}return}
 if(d.am)return am();
@@ -3951,6 +3962,18 @@ html[data-mode=app] #mw .md.frm{max-height:100%}
 .tcard>.row:last-child{margin-top:6px!important;gap:6px}
 .tcard .btn{padding:6px 10px;font-size:12px;min-height:33px;border-radius:10px}
 .pchip{font-size:9.5px;padding:1px 6px}
+
+/* ---- v133: شيت تسجيل الزيارة أصغر وبيتحفظ بزرار ---- */
+.md.vsd{padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.md.vsd h2{font-size:16px;margin-bottom:2px}
+.md.vsd .mu{font-size:11.5px}
+.md.vsd label{font-size:12px;margin-top:2px}
+.md.vsd input,.md.vsd textarea{margin-bottom:8px;padding:8px 10px}
+.md.vsd textarea{min-height:62px}
+.md.vsd .vst3{gap:6px;margin:6px 0 10px}
+.md.vsd .vst3 button{padding:11px 4px;font-size:13px;border-radius:12px}
+.md.vsd .dps{gap:4px;margin-bottom:6px}
+.md.vsd .dp{padding:5px 6px;font-size:11px}
 </style>
 <script id="v94-stockjs">
 /* v94: قايمة منتجات الصيدلية جوه شيت التعديل + تسجيل سحب/تسليم لكل منتج */
