@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.152">
+<meta name="app-version" content="2026-12-26.153">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -948,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.152';
+const APP_V='2026-12-26.153';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -4094,6 +4094,19 @@ html[data-theme="dark"] .md.ctr .frmhd{background:#283a43}
 html[data-theme="dark"] .md.ctr .frmf{background:#22323a}
 html[data-theme="dark"] .md.ctr .card{background:#2b3f48;border-color:rgba(255,255,255,.12)}
 html[data-theme="dark"] .md.ctr .frmb{background:#22323a}
+
+/* v153: #mw wins over the sheet rule (#000), so the floating card really is light */
+:root[data-theme=dark] #mw .md.ctr.frm{background:#2a3f49;border:1px solid rgba(255,255,255,.16);border-radius:22px;box-shadow:0 26px 60px rgba(0,0,0,.55)}
+:root[data-theme=dark] #mw .md.ctr.frm .frmhd{background:linear-gradient(#334b56 62%,rgba(51,75,86,0));border-radius:22px 22px 0 0}
+:root[data-theme=dark] #mw .md.ctr.frm .frmb{background:#2a3f49}
+:root[data-theme=dark] #mw .md.ctr.frm .frmf{background:#2a3f49}
+:root[data-theme=dark] #mw .md.ctr .frmx{background:rgba(255,255,255,.16);color:#eaf3f1}
+:root[data-theme=dark] #mw .md.ctr .frmb .btn{background:rgba(255,255,255,.10);color:#e3efec;box-shadow:none}
+:root[data-theme=dark] #mw .md.ctr .frmb .btn.p{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#00120f}
+:root[data-theme=dark] #mw .md.ctr .frmb input,
+:root[data-theme=dark] #mw .md.ctr .frmb select,
+:root[data-theme=dark] #mw .md.ctr .frmb textarea,
+:root[data-theme=dark] #mw .md.ctr .frmb .pick{background:#22333b;border:0;color:#e6f1ef}
 </style>
 <script id="v94-stockjs">
 /* v94: قايمة منتجات الصيدلية جوه شيت التعديل + تسجيل سحب/تسليم لكل منتج */
