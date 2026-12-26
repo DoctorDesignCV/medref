@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.149">
+<meta name="app-version" content="2026-12-26.150">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -948,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.149';
+const APP_V='2026-12-26.150';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1439,8 +1439,8 @@ h+='<div class="mu">آخر زيارة: '+E(st)+'</div>';
 h+='<div class="row" style="margin-top:12px">';
 if(o.phone)h+='<a class="btn" href="tel:'+E(o.phone)+'">📞</a>';
 if(o.loc)h+='<a class="btn" target="_blank" rel="noopener" href="'+E(o.loc)+'">📍</a>';
-h+='<button class="btn p" data-notes="'+o.id+'">📝 الملاحظات</button><button class="btn" data-edit="'+o.id+'">تعديل</button></div></div>';
-modal(h,'frm')}
+h+='<button class="btn p" data-notes="'+o.id+'">📝 الملاحظات</button><button class="btn" data-dinfoedit="'+o.id+'">تعديل</button></div></div>';
+modal(h,'frm ctr')}
 function planDayCard(d){
 const p=pGet(d)||{a:'',d:[],n:''},ids=pWeekDocs(d),ws=wkStart(d),days=wkDays(ws);
 const rows=ids.map((id,i)=>{const o=S.doctors.find(x=>x.id===id);const last=(o.vis||[]).slice(-1)[0]||{};
@@ -1866,7 +1866,7 @@ L.forEach(n=>{if(used[n.id])return;const txt=String(n.n||'').trim();if(!txt)retu
 rows.sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts);
 const cnt={};rows.forEach(r=>{if(r.d)cnt[r.d]=(cnt[r.d]||0)+1});
 const body=rows.map(r=>`<div class="card nrow" style="padding:10px;margin-bottom:8px"><div class="row"><span class="nd">${r.d?E(fmtNote(r.d,r.ts,cnt[r.d]>1)):'بدون تاريخ'}</span>${r.st?`<span class="vchip ${r.st}">${VST[r.st]}</span>`:''}<span class="sp"></span>${r.nid?`<button class="btn sm" data-ned="${o.id}|${r.nid}">تعديل</button><button class="btn sm d" data-ndel="${o.id}|${r.nid}">✕</button>`:''}</div>${r.txt?`<div class="pre" style="margin:4px 0 0">${E(r.txt)}</div>`:''}</div>`).join('');
-modal(`<div class="frmhd"><h2>📝 ${E(o.name)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="mu" style="margin:0 0 10px">الزيارات والملاحظات — كلها بتاريخها</div><button class="btn p" data-nadd="${o.id}" style="width:100%;margin-bottom:12px">➕ أضف ملاحظة</button>${body||'<div class="mu" style="padding:6px 2px 14px">مفيش زيارات أو ملاحظات لسه</div>'}</div><div class="frmf"><button class="btn" data-x="1">إغلاق</button></div>`,'frm')}
+modal(`<div class="frmhd"><h2>📝 ${E(o.name)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="mu" style="margin:0 0 10px">الزيارات والملاحظات — كلها بتاريخها</div><button class="btn p" data-nadd="${o.id}" style="width:100%;margin-bottom:12px">➕ أضف ملاحظة</button>${body||'<div class="mu" style="padding:6px 2px 14px">مفيش زيارات أو ملاحظات لسه</div>'}</div><div class="frmf"><button class="btn" data-x="1">إغلاق</button></div>`,'frm ctr')}
 function noteEd(id,nid){const o=S.doctors.find(x=>x.id===id);if(!o)return;
 const n=nid?nlog(o).find(x=>x.id===nid):null;
 modal(`<div class="frmhd"><h2>${nid?'تعديل ملاحظة':'ملاحظة جديدة'}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><form id="nf" onsubmit="return false"><div class="frmb"><div class="mu" style="margin:0 0 10px">${E(o.name)}</div><label>الملاحظة</label><textarea id="nn" style="min-height:130px" placeholder="اكتب الملاحظة...">${E(n?n.n:'')}</textarea>${n?(n.t?`<div class="mu">تاريخها: ${E(fmtNote(n.t,n.ts,false))}</div>`:'<div class="mu">الملاحظة دي بدون تاريخ</div>'):'<div class="mu">التاريخ هيتسجل لوحده</div>'}</div><div class="frmf"><button type="button" class="btn p" data-nsave="${id}|${nid||''}">حفظ</button><button type="button" class="btn" data-x="1">إلغاء</button></div></form>`,'frm');
@@ -1969,6 +1969,7 @@ if(d.new)return form(d.new);
 if(d.oc){const k=tab+':'+d.oc,c=t.closest('.ex');OP.has(k)?OP.delete(k):OP.add(k);if(c)c.classList.toggle('open',OP.has(k));return}
 if(d.pd)return pdetail(d.pd);
 if(d.pde)return form('products',d.pde);
+if(d.dinfoedit)return form('doctors',d.dinfoedit);
 if(d.edit)return form(tab,d.edit);
 if(d.editk){const[k,i]=String(d.editk).split('|');return form(k,i)}
 if(d.pg){rippleAt(t,e);dropSfx();const id=d.pg;setTimeout(()=>pdetailGlow(id),175);return}
@@ -4073,6 +4074,13 @@ html[data-mode=app] #mw .md.frm{max-height:100%}
 body:has(#mw .ov) nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* v141: day count badge sits inside the chip so it is not clipped */
 .dchip i{top:-2px;inset-inline-start:auto;inset-inline-end:-2px}
+
+/* v150: centered floating card modals */
+.md.ctr{margin:auto;width:calc(100% - 34px);max-width:470px;border-radius:22px;max-height:84dvh;box-shadow:0 26px 60px rgba(0,0,0,.55);border:1px solid var(--bd)}
+.md.frm.ctr{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.md.ctr .frmhd{border-radius:22px 22px 0 0}
+.md.ctr .frmf{border-radius:0 0 22px 22px}
+@media (max-width:380px){.md.ctr{width:calc(100% - 22px)}}
 </style>
 <script id="v94-stockjs">
 /* v94: قايمة منتجات الصيدلية جوه شيت التعديل + تسجيل سحب/تسليم لكل منتج */
