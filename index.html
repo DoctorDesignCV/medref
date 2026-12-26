@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.154">
+<meta name="app-version" content="2026-12-26.156">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -690,7 +690,7 @@ html[data-theme=light] nav#nav{
 /* v154: drag-to-reorder rows in the weekly plan */
 .pdhint{font-size:11px;color:var(--mu);opacity:.75;margin:-2px 2px 10px;text-align:center}
 .prow{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;border-radius:14px;transition:background .18s,box-shadow .2s}
-.prow.pdrag{background:rgba(45,212,191,.13);box-shadow:0 20px 44px rgba(0,0,0,.5),0 0 0 1.5px rgba(45,212,191,.6);z-index:6;will-change:transform}
+.prow.pdrag{background:rgba(45,212,191,.13);box-shadow:0 10px 24px rgba(0,0,0,.42),0 0 0 1.5px rgba(45,212,191,.6);z-index:6;will-change:transform;transition:none!important;transform:translateZ(0)}
 .prow.pdrag .ptxt{color:#eafffb}
 .prow.pdrag .pacts{opacity:.25;pointer-events:none}
 .pcard.pdrag-on .prow:not(.pdrag){opacity:.82;transition:transform .2s cubic-bezier(.22,1,.36,1),opacity .2s}
@@ -955,7 +955,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.154';
+const APP_V='2026-12-26.156';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -4242,12 +4242,14 @@ document.addEventListener('click',function(){setTimeout(paint,60)},true);
   }catch(e){}
 })();
 </script>
-<script id="v154-drag">
-/* v154: اضغط مطول على الدكتور واسحبه لتغيير ترتيبه في خطة اليوم */
+<script id="v155-drag">
+/* v155: سحب الكارت لتغيير الترتيب — rAF واحد لكل فريم وقراءة/كتابة مفصولة */
 (function(){
-var st=null,suppressUntil=0;
+var st=null,suppressUntil=0,frame=0,pendY=0,tok=0;
 function rowsOf(card){return Array.prototype.slice.call(card.querySelectorAll('.prow[data-pid]'))}
 function vibe(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(_){}}
+function clearT(el){el.style.transition='';el.style.transform=''}
+
 document.addEventListener('pointerdown',function(e){
   if(Date.now()<suppressUntil)return;
   var t=e.target;
@@ -4256,23 +4258,22 @@ document.addEventListener('pointerdown',function(e){
   var row=t.closest('.prow[data-pid]');if(!row)return;
   var card=row.closest('.pcard');if(!card||!card.dataset.pcard)return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
-  st={row:row,card:card,y:e.clientY,x:e.clientX,pid:e.pointerId,on:false};
-  st.timer=setTimeout(function(){startDrag()},240);
+  st={row:row,card:card,y:e.clientY,x:e.clientX,pid:e.pointerId,on:false,cur:0};
+  st.timer=setTimeout(startDrag,240);
 },{passive:true});
+
 function startDrag(){
   if(!st||st.on)return;
   st.on=true;
-  var row=st.row;
+  var row=st.row,card=st.card;
   try{row.setPointerCapture(st.pid)}catch(_){}
+  st.top0=row.getBoundingClientRect().top;
   row.classList.add('pdrag');
-  st.card.classList.add('pdrag-on');
-  st.baseTop=row.offsetTop;
-  st.baseLeft=row.offsetLeft;
-  st.h=row.offsetHeight;
-  vibe(12);
-  if(!document.getElementById('pdrag-shim')){var s=document.createElement('style');s.id='pdrag-shim';s.textContent='body.pdrag-lock{touch-action:none;overscroll-behavior:none}body.pdrag-lock *{-webkit-user-select:none;user-select:none}';document.head.appendChild(s)}
+  card.classList.add('pdrag-on');
   document.body.classList.add('pdrag-lock');
+  vibe(12);
 }
+
 document.addEventListener('pointermove',function(e){
   if(!st)return;
   if(!st.on){
@@ -4280,53 +4281,79 @@ document.addEventListener('pointermove',function(e){
     return;
   }
   if(e.cancelable)e.preventDefault();
-  var card=st.card,row=st.row;
-  var others=rowsOf(card).filter(function(r){return r!==row});
-  var before=others.map(function(r){return r.offsetTop});
-  var idx=others.length;
-  for(var i=0;i<others.length;i++){
-    var rc=others[i].getBoundingClientRect();
-    if(e.clientY<rc.top+rc.height/2){idx=i;break}
-  }
-  var ref=others[idx]||null;
-  var need=ref?row.nextElementSibling!==ref:row!==card.lastElementChild;
-  if(need){
-    if(ref)card.insertBefore(row,ref);else card.appendChild(row);
-    others.forEach(function(r,j){
-      var d=before[j]-r.offsetTop;
-      if(!d)return;
-      r.style.transition='none';
-      r.style.transform='translateY('+d+'px)';
-      requestAnimationFrame(function(){
-        r.style.transition='transform .22s cubic-bezier(.22,1,.36,1)';
-        r.style.transform='';
-      });
-    });
-  }
-  var want=st.baseTop+(e.clientY-st.y);
-  var off=want-row.offsetTop;
-  row.style.transition='none';
-  row.style.transform='translateY('+off+'px) scale(1.035) rotate(-.6deg)';
+  pendY=e.clientY;
+  schedule();
 },{passive:false});
+
 document.addEventListener('touchmove',function(e){
   if(st&&st.on&&e.cancelable)e.preventDefault();
 },{passive:false});
+
+function schedule(){
+  if(frame)return;
+  var my=++tok;frame=1;
+  requestAnimationFrame(function(){if(my!==tok)return;tok++;frame=0;apply()});
+  setTimeout(function(){if(my!==tok)return;tok++;frame=0;apply()},70);
+}
+function apply(){
+  frame=0;
+  if(!st||!st.on)return;
+  var card=st.card,row=st.row;
+  var kids=rowsOf(card);
+  /* قراءة واحدة لكل الفريم */
+  var rects=[],i,b;
+  for(i=0;i<kids.length;i++){b=kids[i].getBoundingClientRect();rects.push({el:kids[i],top:b.top,h:b.height})}
+  var self=null,others=[];
+  for(i=0;i<rects.length;i++){ if(rects[i].el===row)self=rects[i]; else others.push(rects[i]) }
+  if(!self)return;
+  /* مكان الإدخال الجديد */
+  var idx=others.length;
+  for(i=0;i<others.length;i++){ if(pendY<others[i].top+others[i].h/2){idx=i;break} }
+  var ref=others[idx]?others[idx].el:null;
+  var oldIdx=kids.indexOf(row);
+  var newIdx=ref?kids.indexOf(ref):kids.length-1;
+  if(ref?row.nextElementSibling!==ref:row!==card.lastElementChild){
+    if(ref)card.insertBefore(row,ref);else card.appendChild(row);
+    var shift=self.h*(newIdx>oldIdx?-1:1);
+    var lo=Math.min(oldIdx,newIdx),hi=Math.max(oldIdx,newIdx);
+    var moved=[];
+    for(i=0;i<kids.length;i++){
+      var el=kids[i];
+      if(el===row)continue;
+      var k=i;
+      var inRange=(newIdx>oldIdx)?(k>lo&&k<=hi):(k>=lo&&k<hi);
+      if(inRange){el.style.transition='none';el.style.transform='translate3d(0,'+shift+'px,0)';moved.push(el)}
+    }
+    if(moved.length)requestAnimationFrame(function(){
+      for(var j=0;j<moved.length;j++){moved[j].style.transition='transform .22s cubic-bezier(.22,1,.36,1)';moved[j].style.transform=''}
+      setTimeout(function(){for(var j=0;j<moved.length;j++)clearT(moved[j])},280);
+    });
+  }
+  /* الكارت يتبع الصباع */
+  var layoutTop=self.top-st.cur;
+  var want=st.top0+(pendY-st.y);
+  st.cur=want-layoutTop;
+  row.style.transform='translate3d(0,'+st.cur+'px,0) scale(1.03)';
+}
+
 function finish(){
   if(!st)return;
   clearTimeout(st.timer);
+  if(frame){cancelAnimationFrame(frame);frame=0}
   if(!st.on){st=null;return}
   var card=st.card,row=st.row,d=card.dataset.pcard;
-  var ids=rowsOf(card).map(function(r){return r.dataset.pid});
-  row.style.transition='transform .28s cubic-bezier(.22,1.4,.36,1),box-shadow .2s';
+  var kids=rowsOf(card);
+  var ids=kids.map(function(r){return r.dataset.pid});
+  row.style.transition='transform .26s cubic-bezier(.22,1.4,.36,1)';
   row.style.transform='';
   row.classList.remove('pdrag');
   card.classList.remove('pdrag-on');
   document.body.classList.remove('pdrag-lock');
-  rowsOf(card).forEach(function(r){if(r!==row){r.style.transition='';r.style.transform=''}});
-  setTimeout(function(){row.style.transition='';row.style.transform=''},320);
+  setTimeout(function(){clearT(row)},300);
+  kids.forEach(function(r){if(r!==row)clearT(r)});
   try{if(d&&typeof pEnsure==='function'){var pr=pEnsure(d);pr.d=ids;if(typeof save==='function')save()}}catch(_){}
   vibe(8);
-  suppressUntil=Date.now()+350;
+  suppressUntil=Date.now()+400;
   st=null;
 }
 document.addEventListener('pointerup',finish);
@@ -4336,6 +4363,8 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+</body>
+
 </body>
 
 </html>
