@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.134">
+<meta name="app-version" content="2026-12-26.135">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -948,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.134';
+const APP_V='2026-12-26.135';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -3988,6 +3988,13 @@ html[data-mode=app] #mw .md.frm{max-height:100%}
 .md.vsd .dps{gap:3px;margin-bottom:5px}
 .md.vsd .btn{min-height:34px;padding:7px 10px;font-size:12px;border-radius:10px}
 .md.vsd .btn.sm{min-height:30px;padding:5px 8px;font-size:11.5px}
+
+/* v135: sheet back to full width, no sideways drag, time fields fixed */
+.md.vsd{width:100%;max-width:none;border-radius:22px 22px 0 0;margin-bottom:0;overflow-x:hidden;touch-action:pan-y}
+.md.vsd .tr2{grid-template-columns:1fr 1fr;gap:8px}
+.md.vsd .tr2>div{min-width:0}
+.md.vsd .tr2 input{min-width:0;width:100%;box-sizing:border-box}
+.md.vsd .dps{flex-wrap:wrap}
 </style>
 <script id="v94-stockjs">
 /* v94: قايمة منتجات الصيدلية جوه شيت التعديل + تسجيل سحب/تسليم لكل منتج */
