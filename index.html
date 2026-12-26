@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.139">
+<meta name="app-version" content="2026-12-26.140">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -948,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.139';
+const APP_V='2026-12-26.140';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -4030,6 +4030,9 @@ html[data-mode=app] #mw .md.frm{max-height:100%}
 
 /* v139: time boxes stay short */
 .md.vsd input[type=time]{height:32px;min-height:0;padding:0 6px;line-height:30px;font-size:16px;text-align:center;border-radius:10px}
+
+/* v140: time fields fit their column */
+.md.vsd .tr2 input[type=time]{-webkit-appearance:none;appearance:none;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;white-space:nowrap}
 </style>
 <script id="v94-stockjs">
 /* v94: قايمة منتجات الصيدلية جوه شيت التعديل + تسجيل سحب/تسليم لكل منتج */
