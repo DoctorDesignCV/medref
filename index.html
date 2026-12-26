@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.135">
+<meta name="app-version" content="2026-12-26.136">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -948,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.135';
+const APP_V='2026-12-26.136';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2117,7 +2117,7 @@ document.addEventListener('focusin',e=>{const T=e.target;if(T.matches&&T.matches
 document.addEventListener('focusout',()=>setTimeout(kbApply,80));
 kbApply();
 const scrEl=()=>document.getElementById('scr');
-function navBadge(){const b=document.getElementById('nbdg');if(!b)return;let n=0;try{const td=today();dayIds(td).forEach(id=>{const d=S.doctors.find(x=>x.id===id);if(!d)return;const l=(d.vis||[]).slice(-1)[0]||{};if(!(l.d===td&&l.v))n++})}catch(e){}
+function navBadge(){const b=document.getElementById('nbdg');if(!b)return;let n=0;try{const td=today(),ids=[];dayIds(td).concat(tPlanIds(td)).forEach(function(x){if(ids.indexOf(x)<0)ids.push(x)});ids.forEach(id=>{const d=S.doctors.find(x=>x.id===id);if(!d)return;const l=(d.vis||[]).slice(-1)[0]||{};if(!(l.d===td&&l.v))n++})}catch(e){}
 const s=n>99?'99+':String(n);if(b.textContent!==s){b.textContent=s;if(n){b.classList.remove('pp');void b.offsetWidth;b.classList.add('pp')}}b.hidden=!n}
 /* The app is a fixed shell sized to the *visible* viewport: the bar is its last flex row, so it can
    never drift behind a browser toolbar, the home indicator or the keyboard, on any browser. */
