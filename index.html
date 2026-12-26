@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.147">
+<meta name="app-version" content="2026-12-26.148">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -948,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.147';
+const APP_V='2026-12-26.148';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1429,7 +1429,7 @@ function copyDayList(dd,src){
 function planDayCard(d){
 const p=pGet(d)||{a:'',d:[],n:''},ids=pWeekDocs(d),ws=wkStart(d),days=wkDays(ws);
 const rows=ids.map((id,i)=>{const o=S.doctors.find(x=>x.id===id);const last=(o.vis||[]).slice(-1)[0]||{};
- const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]);
+ const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]&&v.v==='met');
  return `<div class="prow"><span class="ptxt"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار</span>':''}</span><span class="pacts"><button data-pup="${d}|${i}"${i?'':' disabled'} aria-label="فوق">↑</button><button data-pdn="${d}|${i}"${i<ids.length-1?'':' disabled'} aria-label="تحت">↓</button><button data-pmv="${d}|${i}" aria-label="نقل ليوم تاني">⇄</button><button data-prm="${d}|${i}" aria-label="شيل">✕</button></span></div>`}).join('');
 return `<div class="card pcard"><button class="phd" data-pday="${d}"><b>${DNL[wdOf(d)]}</b><span class="pdt">${fmtShort(d)}</span><span class="pgo">زيارات اليوم ›</span></button><select class="parea" data-parea="${d}"><option value="">اختار المنطقة</option>${AREAS.map(a=>`<option value="${E(a)}"${p.a===a?' selected':''}>${E(a)}</option>`).join('')}</select>${rows}<button class="btn sm padd" data-padd="${d}">➕ ضيف دكتور</button><button class="btn sm pcopyb" data-pcopy="${d}">📋 استخدم قائمة يوم تاني</button><textarea class="pnote" data-pnote="${d}" placeholder="ملاحظة اليوم (اختياري)">${E(p.n||'')}</textarea></div>`;
 }
@@ -1466,7 +1466,7 @@ if(term)arr=arr.filter(o=>arN((o.name||'')+' '+(o.spec||'')+' '+(o.clinic||'')+'
 arr.sort((x,y)=>String(x.name||'').localeCompare(String(y.name||''),'ar'));
 $('pplist').innerHTML=arr.length?arr.map(o=>{
  const on=ids.indexOf(o.id)>=0,last=(o.vis||[]).slice(-1)[0]||{};
- const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]);
+ const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]&&v.v==='met');
  const ad=pAddr(o);
  return `<button class="pitem${on?' on':''}" data-paddd="${d}|${o.id}"><span class="pcol"><span class="prow1"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار الأسبوع ده</span>':''}</span>${ad?`<span class="padr">${E(ad)}</span>`:`<span class="padr">${E(o.area||'')}</span>`}</span><span class="pck">${on?'✓':''}</span></button>`}).join(''):'<div class="mu">مفيش دكاترة في المنطقة دي.</div>';
 }
