@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.129">
+<meta name="app-version" content="2026-12-26.130">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -948,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.129';
+const APP_V='2026-12-26.130';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1935,6 +1935,7 @@ if(c&&!RM){c.style.setProperty('--h',c.offsetHeight+'px');c.classList.add('gone'
 if(d.tclear){const dv=curDay();modal(`<h2>مسح زيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="mu">هتتشال ${dayIds(dv).length} دكتور من قايمة ${fmtD(dv)} بس. باقي الأيام وبيانات الدكاترة نفسها مش هتتأثر.</div><div class="row"><button class="btn d" data-tdoclear="${dv}">أيوه امسح</button><button class="btn" data-x="1">لأ</button></div>`);return}
 if(d.tdoclear){const dv=d.tdoclear||curDay(),D=daysObj();D[dv]=[];save();closeM();draw();toast('قايمة '+fmtD(dv)+' اتفرغت');return}
 if(d.tnewday){setDay(today());save();draw();toast('يوم جديد ✅');return}
+if(d.vdp!==undefined){const hid=$('vap');if(!hid)return;const cur=(hid.value||'').split(',').filter(x=>x!==''),v=String(d.vdp),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);hid.value=cur.join(',');const box=t.closest('.vapb');if(box)box.querySelectorAll('[data-vdp]').forEach(x=>x.classList.toggle('on',cur.indexOf(x.dataset.vdp)>=0));return}
 if(d.dp!==undefined){const hid=document.querySelector('#fm [name=ap]');if(!hid)return;const cur=(hid.value||'').split(',').filter(x=>x!==''),v=String(d.dp),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);hid.value=cur.join(',');const box=t.closest('.dps');if(box)box.querySelectorAll('[data-dp]').forEach(x=>x.classList.toggle('on',cur.indexOf(x.dataset.dp)>=0));return}
 if(d.new)return form(d.new);
 if(d.oc){const k=tab+':'+d.oc,c=t.closest('.ex');OP.has(k)?OP.delete(k):OP.add(k);if(c)c.classList.toggle('open',OP.has(k));return}
@@ -1973,9 +1974,10 @@ if(d.pvisit){const[id,dv2]=String(d.pvisit).split('|');addDay(dv2,id);save();dra
 if(d.pdel){const[id,dv2]=String(d.pdel).split('|'),pp=pGet(dv2);if(pp){pp.d=(pp.d||[]).filter(x=>x!==id);pTidy(dv2);save()}drawToday();toast('اتشال من الخطة');return}
 if(d.pday){setDay(d.pday);go('today');return}
 if(d.pback){go(pFrom||'home');return}
+const vapEd=ap=>{const a=ap||{},ds=a.days||[];return `<div class="vapb"><div class="dps">${DAYS.map(x=>`<button type="button" class="dp${ds.indexOf(x[0])>=0?' on':''}" data-vdp="${x[0]}">${x[1]}</button>`).join('')}</div><input type="hidden" id="vap" value="${ds.join(',')}"><div class="tr2"><div><label>من الساعة</label><input id="vapf" type="time" value="${E(a.from||'')}"></div><div><label>لحد الساعة</label><input id="vapt" type="time" value="${E(a.to||'')}"></div></div></div>`};
 function openVisit(vid,day){vDay=day||curDay();const o=S.doctors.find(x=>x.id===vid),n=ymd(new Date(Date.now()+14*864e5));
 const recs=(o.vis||[]).filter(v=>v.d===vDay),curSt=(recs.length?((recs[recs.length-1]||{}).v||''):'');
-modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm${curSt==='met'?' on':''}" data-vs="${o.id}|met">اتقابل</button><button class="va${curSt==='absent'?' on':''}" data-vs="${o.id}|absent">غايب</button><button class="vc${curSt==='closed'?' on':''}" data-vs="${o.id}|closed">قافل</button></div><div class="mu" style="margin:-8px 0 12px;font-size:11.5px;opacity:.75">اضغط نفس النتيجة تاني لو عايز تشيلها</div>${geoBlock(o)}<label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات..."></textarea><label>الزيارة الجاية</label><input id="vx" type="date" value="${n}"><button class="btn" data-x="1" style="width:100%;justify-content:center">إلغاء</button>`);return}
+modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm${curSt==='met'?' on':''}" data-vs="${o.id}|met">اتقابل</button><button class="va${curSt==='absent'?' on':''}" data-vs="${o.id}|absent">غايب</button><button class="vc${curSt==='closed'?' on':''}" data-vs="${o.id}|closed">قافل</button></div><div class="mu" style="margin:-8px 0 12px;font-size:11.5px;opacity:.75">اضغط نفس النتيجة تاني لو عايز تشيلها</div>${geoBlock(o)}<label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات..."></textarea><label>مواعيد الزيارة</label>${o.ap?`<details><summary style="cursor:pointer;font-size:12.5px;opacity:.8;margin:2px 0 8px">${E(apText(o.ap))}</summary>${vapEd(o.ap)}</details>`:vapEd(null)}<label>الزيارة الجاية</label><input id="vx" type="date" value="${n}"><button class="btn" data-x="1" style="width:100%;justify-content:center">إلغاء</button>`);return}
 if(d.specpick){specPick();return}
 if(d.spx){const o=$('spov');if(o)o.remove();return}
 if(d.specset!==undefined){specSet(d.specset);return}
@@ -1989,6 +1991,7 @@ if(d.vs){const pz=d.vs.split('|'),o=S.doctors.find(x=>x.id===pz[0]),st=pz[1],vd=
 const recs=o.vis.filter(v=>v.d===vd),lastR=recs.length?recs[recs.length-1]:null;
 if(!nt&&lastR&&(lastR.v||'')===st){if(String(lastR.n||'').trim())lastR.v='';else o.vis=o.vis.filter(v=>v!==lastR);
 o.ue=o.ue||{};o.ue.vis=1;o.last=(o.vis.map(v=>v.d).filter(Boolean).sort().pop())||'';save();closeM();draw();toast('اتشالت — النتيجة رجعت غير محددة');if(o.geo)vSheet(o.id);return}
+try{const vh=$('vap'),vf=$('vapf'),vt=$('vapt');if(vh||vf||vt){const dd=((vh||{}).value||'').split(',').filter(Boolean),f=(vf||{}).value||'',tt=(vt||{}).value||'';o.ap=(dd.length||f||tt)?{days:dd,from:f,to:tt}:null}}catch(x){}
 o.vis.push({d:vd,n:nt,v:st});if(nt){const L=nlog(o);L.push({id:uid(),t:vd,ts:Date.now(),n:nt})}o.ue=o.ue||{};o.ue.vis=1;o.last=vd;o.next=$('vx').value;try{addDay(vd,o.id)}catch(x){}save();closeM();draw();boom();toast(st==='met'?'تم تسجيل زيارة ✅':st==='absent'?'تم تسجيل إنه كان غايب':'تم تسجيل إنه كان قافل');if(o.geo)vSheet(o.id);return}
 if(d.hist){const o=S.doctors.find(x=>x.id===d.hist),vs=(o.vis||[]).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))).reverse();modal(`<h2>📜 ${E(o.name)}</h2>${vs.length?vs.map(v=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b class="sp">${E(fmtD(v.d))}</b>${v.v?`<span class="vchip ${v.v}">${VST[v.v]}</span>`:''}</div>${(v.n||'').trim()?`<div class="pre" style="margin-top:4px">${E(v.n)}</div>`:''}</div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1">إغلاق</button>`);return}
 if(d.gps){const i=document.querySelector('#fm [name=loc]');try{navigator.geolocation.getCurrentPosition(p=>{i.value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);toast('تم التقاط الموقع 📍')},()=>toast('الموقع غير متاح، الصق رابط الخريطة'),{enableHighAccuracy:true,timeout:10000})}catch(x){toast('الموقع غير متاح، الصق رابط الخريطة')}return}
