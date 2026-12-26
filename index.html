@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.146">
+<meta name="app-version" content="2026-12-26.147">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -948,7 +948,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.146';
+const APP_V='2026-12-26.147';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1188,11 +1188,12 @@ const docs=tDocs().slice(),wd=wdOf(dv);
 const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
 docs.sort((x,y)=>repRank(x,dv)-repRank(y,dv)||off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
 const phs=phToday(dv);
-const rows=docs.map((d,i)=>{
+const metD=docs.filter(function(d){return repRank(d,dv)<=1}),restD=docs.filter(function(d){return repRank(d,dv)>1});
+const rows=metD.map((d,i)=>{
  const ns=dayNotes(d,dv);
  const addr=(d.clinic||'').trim()||(d.loc||'').trim();
  return `<div class="pr"><div class="prh"><b>${i+1}. ${E(d.name)}</b>${d.spec?`<span>${E(d.spec)}</span>`:''}</div>${addr?`<div class="prm">${E(addr)}</div>`:''}${ns.map(v=>`<div class="prf">${E(v.n)}</div>`).join('')}</div>`}).join('');
-return `<div class="prt-h"><div class="prt-t">${dv===today()?'تقرير زيارات اليوم':'تقرير زيارات '+DNL[wdOf(dv)]}</div><div class="prt-d">د أحمد التركي</div><div class="prt-d">${fmtDFull(dv)}</div></div><div class="prt-s"><span>${docs.length} دكتور</span>${phs.length?`<span>${phs.length} صيدلية</span>`:''}</div>${rows||'<div class="prf em">القايمة فاضية</div>'}`;
+return `<div class="prt-h"><div class="prt-t">${dv===today()?'تقرير زيارات اليوم':'تقرير زيارات '+DNL[wdOf(dv)]}</div><div class="prt-d">د أحمد التركي</div><div class="prt-d">${fmtDFull(dv)}</div></div><div class="prt-s"><span>${metD.length} دكتور</span>${phs.length?`<span>${phs.length} صيدلية</span>`:''}</div>${rows||'<div class="prf em">القايمة فاضية</div>'}${restD.length?('<div class="prt-d" style="font-weight:800;margin-top:14px">قافل / غايب</div>'+restD.map(function(d){var ns2=dayNotes(d,dv);var st=repRank(d,dv)===2?'غايب':'قافل';return '<div class="pr"><div class="prh"><b>'+E(d.name)+'</b><span>'+st+'</span></div>'+ns2.map(function(v){return '<div class="prf">'+E(v.n)+'</div>'}).join('')+'</div>'}).join('')):''}`;
 }
 function phToday(dv){return S.pharmacies.filter(p=>(p.log||[]).some(l=>l.date===dv))}
 function recRank(d,dv){const l=(d.vis||[]).slice(-1)[0]||{};return (l.d===dv&&l.v)?1:0}
@@ -1293,8 +1294,9 @@ const phs=phToday(dv);
 text(dv===today()?'تقرير زيارات اليوم':'تقرير زيارات '+DNL[wdOf(dv)],44,'800','#111',2);
 text('د أحمد التركي',23,'700','#333',2);
 text(fmtDFull(dv),21,'600','#555',8);
-const rows=docs.map(d=>({d,ns:dayNotes(d,dv)}));
-text(docs.length+' دكتور'+(phs.length?' · '+phs.length+' صيدلية':''),20,'700','#333',6);
+const metD=docs.filter(function(d){return repRank(d,dv)<=1}),restD=docs.filter(function(d){return repRank(d,dv)>1});
+const rows=metD.map(d=>({d,ns:dayNotes(d,dv)}));
+text(metD.length+' دكتور'+(phs.length?' · '+phs.length+' صيدلية':''),20,'700','#333',6);
 need(14);cx.fillStyle='#111';cx.fillRect(M,y,W-M*2,2);y+=20;
 rows.forEach((r,i)=>{
  text((i+1)+'. '+r.d.name,26,'800','#111',1);
@@ -1305,6 +1307,11 @@ rows.forEach((r,i)=>{
 
  y+=10;
 });
+if(restD.length){y+=8;text('قافل / غايب',23,'800','#333',6);
+restD.forEach(function(r0){var ns2=dayNotes(r0,dv);
+ text(r0.name+' - '+(repRank(r0,dv)===2?'غايب':'قافل'),21,'700','#333',1);
+ ns2.forEach(function(v){var ln=String(v.n||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);ln.forEach(function(x,j){text((j?'':'* ')+x,19,'400','#222',j?1:2)})});
+ y+=8})}
 pages.push(cv);
 return pages;
 }
