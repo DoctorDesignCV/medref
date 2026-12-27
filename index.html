@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.163">
+<meta name="app-version" content="2026-12-26.164">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -967,7 +967,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.163';
+const APP_V='2026-12-26.164';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1463,7 +1463,7 @@ h+='<div class="mu" style="margin-top:10px">المواعيد: '+E(ap)+'</div>';
 if(addr)h+='<div class="mu">'+E(addr)+'</div>';else if(locU)h+='<div class="mu"><a target="_blank" rel="noopener" href="'+E(locU)+'" style="color:var(--pr)">📍 الموقع على الخريطة</a></div>';
 h+='<div class="mu">آخر زيارة: '+E(st)+'</div>';
 h+='<div class="row" style="margin-top:12px">';
-if(o.phone)h+='<a class="btn" href="tel:'+E(o.phone)+'">📞</a>';
+if(o.phone)h+='<a class="btn" href="tel:'+E(o.phone)+'">📞</a><a class="btn" target="_blank" rel="noopener" href="'+E(wa(o.phone))+'">💬</a>';
 if(o.loc)h+='<a class="btn" target="_blank" rel="noopener" href="'+E(o.loc)+'">📍</a>';
 h+='<button class="btn p" data-notes="'+o.id+'">📝 الملاحظات</button><button class="btn" data-dinfoedit="'+o.id+'">تعديل</button></div></div>';
 modal(h,'frm ctr')}
