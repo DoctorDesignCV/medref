@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.164">
+<meta name="app-version" content="2026-12-26.165">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -967,7 +967,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.164';
+const APP_V='2026-12-26.165';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1985,7 +1985,7 @@ if(d.calmv!==undefined){calShift(+d.calmv);calRender();return}
 if(d.cald){setDay(d.cald);closeM();drawToday();toast('زيارات '+fmtD(d.cald));return}
 if(d.caltoday){setDay(today());closeM();drawToday();return}
 if(d.dtoday){setDay(today());drawToday();return}
-if(d.tdel){const pz=String(d.tdel).split('|'),dv=pz[1]||curDay(),c=t.closest('.tcard'),fin=()=>{const D=daysObj();D[dv]=(D[dv]||[]).filter(x=>x!==pz[0]);save();draw();toast('اتشال من زيارات '+fmtD(dv))};
+if(d.tdel){const pz=String(d.tdel).split('|'),dv=pz[1]||curDay(),c=t.closest('.tcard'),fin=()=>{const D=daysObj();D[dv]=(D[dv]||[]).filter(x=>x!==pz[0]);const PP=planObj();if(PP[dv]&&Array.isArray(PP[dv].d))PP[dv].d=PP[dv].d.filter(x=>x!==pz[0]);try{pTidy(dv)}catch(e){}save();draw();toast('اتشال من زيارات '+fmtD(dv))};
 if(c&&!RM){c.style.setProperty('--h',c.offsetHeight+'px');c.classList.add('gone');setTimeout(fin,240)}else fin();return}
 if(d.tclear){const dv=curDay();modal(`<h2>مسح زيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="mu">هتتشال ${dayIds(dv).length} دكتور من قايمة ${fmtD(dv)} بس. باقي الأيام وبيانات الدكاترة نفسها مش هتتأثر.</div><div class="row"><button class="btn d" data-tdoclear="${dv}">أيوه امسح</button><button class="btn" data-x="1">لأ</button></div>`);return}
 if(d.tdoclear){const dv=d.tdoclear||curDay(),D=daysObj();D[dv]=[];save();closeM();draw();toast('قايمة '+fmtD(dv)+' اتفرغت');return}
