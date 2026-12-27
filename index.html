@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.165">
+<meta name="app-version" content="2026-12-26.166">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -706,6 +706,10 @@ html[data-theme=light] nav#nav{
 /* v162: شيت «ابعت للجروب» كارت عائم + سكرول جوه الكارت */
 #mw .md.ctr .frmb{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #mw .md.ctr .shtx{max-height:44dvh;overflow-y:auto}
+/* v166: بيان حالة اللوكيشن في شاشة تعديل الدكتور */
+.gstat{font-size:11.5px;line-height:1.6;margin:-4px 0 10px;opacity:.72}
+.gstat.on{opacity:1;color:var(--pr)}
+.gstat a{color:inherit;text-decoration:underline}
 </style>
 <style id="v114-motion">
 /* ===== v114: نظام الحركة المركزي (Motion System) =====
@@ -967,7 +971,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.165';
+const APP_V='2026-12-26.166';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1861,7 +1865,8 @@ else if(t==='spec'){const cur=String(v||'').trim();
 else if(t==='cls')i=`<select name="${k}">${['','A','B','C'].map(a=>`<option ${a===v?'selected':''}>${a}</option>`).join('')}</select>`;
 else if(t==='vst')i=`<select name="${k}">${[['','غير محدد'],['met','اتقابل'],['absent','غايب'],['closed','قافل']].map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
 else if(t==='ap'){const ap=o.ap||{},ds=ap.days||[];i=`<div class="dps">${DAYS.map(x=>`<button type="button" class="dp${ds.indexOf(x[0])>=0?' on':''}" data-dp="${x[0]}">${x[1]}</button>`).join('')}</div><input type="hidden" name="ap" value="${ds.join(',')}"><div class="tr2"><div><label>من الساعة</label><input type="time" name="apf" value="${E(ap.from||'')}"></div><div><label>لحد الساعة</label><input type="time" name="apt" value="${E(ap.to||'')}"></div></div>`}
-else if(t==='loc')i=`<input name="${k}" value="${E(v)}" placeholder="الصق رابط خرائط جوجل"><button type="button" class="btn" data-gps="1" style="margin:-4px 0 10px">📍 استخدم موقعي الحالي</button>`;
+else if(t==='loc'){const gg=o.geo,hl=!!String(v||'').trim(),href=gg?geoHref(o):String(v||'').trim();
+ i=`<input name="${k}" value="${E(v)}" placeholder="الصق رابط خرائط جوجل"><button type="button" class="btn" data-gps="1" style="margin:-4px 0 10px">📍 استخدم موقعي الحالي</button><div class="gstat${(gg||hl)?' on':''}">${gg?`لوكيشن محفوظ ✓ · دقة ±${gg.acc||0}م · ${E(geoWhen(gg))}`:(hl?'لوكيشن محفوظ ✓ (لينك)':'لسه مفيش لوكيشن محفوظ للدكتور ده')}${href?` · <a href="${E(href)}" target="_blank" rel="noopener">افتح الخريطة</a>`:''}</div>`}
 else i=`<input name="${k}" type="${t==='num'?'number':t==='tel'?'tel':t==='date'?'date':t==='url'?'url':'text'}" value="${E(v)}">`;
 return`<label>${l}</label>${i}`}).join('');
 modal(`<div class="frmhd"><h2>${id?'تعديل':'إضافة'} ${c.one}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><form id="fm" onsubmit="return false"><div class="frmb">${fs}</div><div class="frmf"><button type="button" class="btn p" data-save="${kind}|${id||''}">حفظ</button>${id?`<button type="button" class="btn d" data-askdel="${kind}|${id}">حذف</button>`:''}<button type="button" class="btn" data-x="1">إلغاء</button></div></form>`,'frm'+(kind==='doctors'?' docfrm':''));
