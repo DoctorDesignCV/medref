@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.160">
+<meta name="app-version" content="2026-12-26.161">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -700,6 +700,9 @@ html[data-theme=light] nav#nav{
 /* v160: تنبيه الميعاد مع زرار تصحيح */
 .tcard .twarn{display:block;width:100%;text-align:start;margin:8px 0 0;padding:7px 10px;border-radius:11px;background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.34);color:var(--ac);font:inherit;font-size:11.5px;line-height:1.55;cursor:pointer}
 .tcard .twarn:active{opacity:.75}
+/* v161: كارت عائم من غير شريط السحب + عنوان صح */
+#mw .md.ctr::before{display:none!important}
+#mw .md.ctr .frmhd{padding-top:14px}
 </style>
 <style id="v114-motion">
 /* ===== v114: نظام الحركة المركزي (Motion System) =====
@@ -961,7 +964,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.160';
+const APP_V='2026-12-26.161';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1446,11 +1449,11 @@ function docInfo(id){const o=S.doctors.find(x=>x.id===id);if(!o)return;
 const ap=apText(o.ap)||'مفيش مواعيد مسجلة';
 const last=(o.vis||[]).slice(-1)[0]||{};
 const st=last.d?((VST[last.v]||'زيارة')+' - '+fmtD(last.d)):'مفيش زيارات';
-const addr=(o.clinic||'').trim()||(o.loc||'').trim();
+const addr=(o.clinic||'').trim(),locU=String(o.loc||'').trim();
 let h='<div class="frmhd"><h2>'+E(o.name)+'</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="اغلاق">X</button></div><div class="frmb">';
 h+='<div class="row"><span class="fspec">'+E(o.spec||'')+'</span><span class="chip areac">'+E(o.area||'')+'</span></div>';
 h+='<div class="mu" style="margin-top:10px">المواعيد: '+E(ap)+'</div>';
-if(addr)h+='<div class="mu">'+E(addr)+'</div>';
+if(addr)h+='<div class="mu">'+E(addr)+'</div>';else if(locU)h+='<div class="mu"><a target="_blank" rel="noopener" href="'+E(locU)+'" style="color:var(--pr)">📍 الموقع على الخريطة</a></div>';
 h+='<div class="mu">آخر زيارة: '+E(st)+'</div>';
 h+='<div class="row" style="margin-top:12px">';
 if(o.phone)h+='<a class="btn" href="tel:'+E(o.phone)+'">📞</a>';
