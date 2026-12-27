@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.162">
+<meta name="app-version" content="2026-12-26.163">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -967,7 +967,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.162';
+const APP_V='2026-12-26.163';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1364,11 +1364,15 @@ if(pgTry()){$('view').classList.add('noa');return}
 const dv=curDay(),isT=dv===today(),docs=tDocs(),now=new Date(),nm=now.getHours()*60+now.getMinutes(),wd=wdOf(dv);
 $('phw').innerHTML=`<div class="phero tp"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib').replace('data-add="1"','data-pickopen="1"')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">📅</div><h1>${isT?'زيارات اليوم':'زيارات '+DNL[wd]}</h1></div></div>`;
 const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
-docs.sort((x,y)=>recRank(x,dv)-recRank(y,dv)||off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
 const done=docs.filter(d=>{const l=(d.vis||[]).slice(-1)[0]||{};return l.d===dv&&l.v}).length;
-const plDocs=tPlanIds(dv).filter(id=>!docs.some(o=>o.id===id)).map(id=>S.doctors.find(o=>o.id===id)).filter(Boolean);
-const all=docs.map(function(d){return {d:d,pl:false}}).concat(plDocs.map(function(d){return {d:d,pl:true}}));
-all.sort(function(A,B){return recRank(A.d,dv)-recRank(B.d,dv)||off(A.d)-off(B.d)||apStart(A.d.ap)-apStart(B.d.ap)});
+const planIds=tPlanIds(dv),seenP={},all=[];
+planIds.forEach(function(id){
+ const inDay=docs.filter(function(o){return o.id===id})[0];
+ const o=inDay||S.doctors.filter(function(x){return x.id===id})[0];
+ if(!o||seenP[id])return;seenP[id]=1;all.push({d:o,pl:!inDay});
+});
+docs.forEach(function(o){if(!seenP[o.id])all.push({d:o,pl:false})});
+all.sort(function(A,B){return recRank(A.d,dv)-recRank(B.d,dv)});
 const total=all.length;
 let h='<div class="drow"><div class="dstrip">'+stripDays().map(d=>{const n=dayIds(d).length,on=d===dv;return`<button class="dchip${on?' on':''}" data-dday="${d}"><b>${+String(d).slice(8)}</b><span>${DNL[wdOf(d)]}</span></button>`}).join('')+'</div><button class="dcal" data-dcal="1" aria-label="كل الأيام" title="كل الأيام"><b>📅</b></button></div>';
 let bar='<div class="card tbar"><div class="row tba"><span class="phc">'+total+' دكتور</span>'+'<button class="btn p sm" data-pickopen="1">➕ ضيف</button>'+(total?'<button class="btn sm" data-tpdf="1">🖨 PDF</button><button class="btn d sm" data-tclear="1">🗑 مسح</button>':'')+(isT?'':'<button class="btn sm" data-dtoday="1">↩ اليوم</button>')+'</div>'+(total?'<div class="row" style="margin-top:6px"><button class="btn sm send" data-tsend="1" style="flex:1;justify-content:center">📤 ابعت للـ Instinct</button></div>':'')+'</div>';h+=bar;
