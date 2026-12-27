@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.168">
+<meta name="app-version" content="2026-12-26.169">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -718,6 +718,17 @@ html[data-theme=light] nav#nav{
 @media(max-width:360px){.f2{grid-template-columns:1fr}}#mw .md.docfrm .frmb input,#mw .md.docfrm .frmb select,#mw .md.docfrm .frmb textarea{min-height:46px;margin-bottom:12px}
 #mw .md.docfrm .frmb label{margin-bottom:5px}
 #mw .md.docfrm .frmb .btn{margin-bottom:10px}
+/* v169: بلوك اللوكيشن + قايمة عائمة + توحيد خانات الكتابة */
+.locbox{position:relative;margin:-6px 0 14px}
+.locstat{font-size:11.5px;line-height:1.6;opacity:.72;margin:0 4px 8px}
+.locbox.on .locstat{opacity:1;color:var(--pr)}
+.locpop{position:absolute;bottom:calc(100% + 8px);inset-inline-start:0;z-index:12;display:flex;flex-direction:column;gap:7px;min-width:220px;padding:9px;border-radius:16px;background:var(--card);border:1px solid var(--bd);box-shadow:0 20px 46px rgba(0,0,0,.5);animation:popin .18s cubic-bezier(.22,1,.36,1) both}
+.locpop[hidden]{display:none}
+.locpop .btn{width:100%;justify-content:center;margin:0}
+@keyframes popin{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+#mw .md.docfrm .frmb input,#mw .md.docfrm .frmb select{height:46px;min-height:46px;font-size:15px;border-radius:14px}
+#mw .md.docfrm .frmb select{padding-inline-end:34px}
+#mw .md.docfrm .frmb label{font-size:11.5px;letter-spacing:.2px}
 </style>
 <style id="v114-motion">
 /* ===== v114: نظام الحركة المركزي (Motion System) =====
@@ -979,7 +990,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.168';
+const APP_V='2026-12-26.169';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1873,15 +1884,16 @@ else if(t==='spec'){const cur=String(v||'').trim();
 else if(t==='cls')i=`<select name="${k}">${['','A','B','C'].map(a=>`<option value="${a}" ${a===v?'selected':''}>${a||'بدون تصنيف'}</option>`).join('')}</select>`;
 else if(t==='vst')i=`<select name="${k}">${[['','غير محدد'],['met','اتقابل'],['absent','غايب'],['closed','قافل']].map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
 else if(t==='ap'){const ap=o.ap||{},ds=ap.days||[];i=`<div class="dps">${DAYS.map(x=>`<button type="button" class="dp${ds.indexOf(x[0])>=0?' on':''}" data-dp="${x[0]}">${x[1]}</button>`).join('')}</div><input type="hidden" name="ap" value="${ds.join(',')}"><div class="tr2"><div><label>من الساعة</label><input type="time" name="apf" value="${E(ap.from||'')}"></div><div><label>لحد الساعة</label><input type="time" name="apt" value="${E(ap.to||'')}"></div></div>`}
-else if(t==='loc'){const gg=o.geo,hl=!!String(v||'').trim(),href=gg?geoHref(o):String(v||'').trim();
- i=`<input name="${k}" value="${E(v)}" placeholder="الصق رابط خرائط جوجل"><button type="button" class="btn" data-gps="1" style="margin:-4px 0 10px">📍 استخدم موقعي الحالي</button><div class="gstat${(gg||hl)?' on':''}">${gg?`لوكيشن محفوظ ✓ · دقة ±${gg.acc||0}م · ${E(geoWhen(gg))}`:(hl?'لوكيشن محفوظ ✓ (لينك)':'لسه مفيش لوكيشن محفوظ للدكتور ده')}${href?` · <a href="${E(href)}" target="_blank" rel="noopener">افتح الخريطة</a>`:''}</div>`}
+else if(t==='loc'){const gg=o.geo,hl=!!String(v||'').trim(),href=gg?geoHref(o):String(v||'').trim(),hasLoc=!!(gg||hl);
+ const stat=gg?`لوكيشن محفوظ ✓ · دقة ±${gg.acc||0}م · ${E(geoWhen(gg))}`:(hl?'لوكيشن محفوظ ✓ (لينك)':'لسه مفيش لوكيشن محفوظ للدكتور ده');
+ i=`<input name="${k}" value="${E(v)}" placeholder="الصق رابط خرائط جوجل"><div class="locbox${hasLoc?' on':''}"><div class="locstat">${stat}</div><button type="button" class="btn${hasLoc?'':' p'}" data-locmenu="1" style="width:100%">${hasLoc?'🗺️ تعديل اللوكيشن الحالي':'📍 حفظ اللوكيشن الحالي'}</button><div class="locpop" hidden><button type="button" class="btn p" data-gps="1">📍 استخدم موقعي الحالي</button>${href?`<a class="btn" href="${E(href)}" target="_blank" rel="noopener">🗺️ افتح الخريطة</a>`:''}<button type="button" class="btn" data-locclose="1">إلغاء</button></div></div>`}
 else i=`<input name="${k}" type="${t==='num'?'number':t==='tel'?'tel':t==='date'?'date':t==='url'?'url':'text'}" value="${E(v)}">`;
 F[k]=`<label>${l}</label>${i}`});
 let fs;
 if(kind==='doctors'){
  const sec=t=>`<div class="fsec">${t}</div>`;
  const two=(a,b)=>`<div class="f2"><div>${F[a]||''}</div><div>${F[b]||''}</div></div>`;
- fs=sec('البيانات الأساسية')+F.name+two('spec','area')+two('cls','phone')
+ fs=sec('البيانات الأساسية')+F.name+two('spec','area')+F.cls+F.phone
    +sec('المكان')+F.clinic+F.loc
    +sec('المواعيد')+F.ap
    +sec('الزيارات')+two('last','next')+F.vst
@@ -2103,7 +2115,9 @@ save();closeM();draw();boom();
 toast(st==='met'?'تم تسجيل زيارة ✅':st==='absent'?'تم تسجيل إنه كان غايب':st==='closed'?'تم تسجيل إنه كان قافل':'تم الحفظ');
 if(o.geo)vSheet(o.id);return}
 if(d.hist){const o=S.doctors.find(x=>x.id===d.hist),vs=(o.vis||[]).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))).reverse();modal(`<h2>📜 ${E(o.name)}</h2>${vs.length?vs.map(v=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b class="sp">${E(fmtD(v.d))}</b>${v.v?`<span class="vchip ${v.v}">${VST[v.v]}</span>`:''}</div>${(v.n||'').trim()?`<div class="pre" style="margin-top:4px">${E(v.n)}</div>`:''}</div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1">إغلاق</button>`);return}
-if(d.gps){const i=document.querySelector('#fm [name=loc]');try{navigator.geolocation.getCurrentPosition(p=>{i.value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);toast('تم التقاط الموقع 📍')},()=>toast('الموقع غير متاح، الصق رابط الخريطة'),{enableHighAccuracy:true,timeout:10000})}catch(x){toast('الموقع غير متاح، الصق رابط الخريطة')}return}
+if(d.locmenu){const pop=t.parentNode.querySelector('.locpop');if(pop)pop.hidden=!pop.hidden;return}
+if(d.locclose){const pop=t.closest('.locpop');if(pop)pop.hidden=true;return}
+if(d.gps){const pop=t.closest('.locpop');if(pop)pop.hidden=true;const i=document.querySelector('#fm [name=loc]');try{navigator.geolocation.getCurrentPosition(p=>{i.value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);toast('تم التقاط الموقع 📍')},()=>toast('الموقع غير متاح، الصق رابط الخريطة'),{enableHighAccuracy:true,timeout:10000})}catch(x){toast('الموقع غير متاح، الصق رابط الخريطة')}return}
 if(d.am)return am();
 if(d.aa){const v=($('na').value||'').trim();if(!v)return;if(AREAS.includes(v)){toast('المنطقة موجودة بالفعل');return}AREAS.push(v);save();am();draw();toast('تمت إضافة المنطقة ✅');return}
 if(d.da!==undefined){const a=AREAS[+d.da],n=[...S.pharmacies,...S.doctors].filter(o=>o.area===a).length;if(n){toast('فيها '+n+' سجل، غيّر منطقتهم الأول');return}AREAS.splice(+d.da,1);if(af===a)af='';save();am();draw();return}
