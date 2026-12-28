@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.171">
+<meta name="app-version" content="2026-12-26.172">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -733,6 +733,9 @@ html[data-theme=light] nav#nav{
 .tcard.v-met{border-color:rgba(16,185,129,.45);background:linear-gradient(180deg,rgba(16,185,129,.13),rgba(16,185,129,0) 62%),var(--card);box-shadow:inset 4px 0 0 #10b981,var(--sh)}
 .tcard.v-absent{border-color:rgba(245,158,11,.45);background:linear-gradient(180deg,rgba(245,158,11,.14),rgba(245,158,11,0) 62%),var(--card);box-shadow:inset 4px 0 0 #f59e0b,var(--sh)}
 .tcard.v-closed{border-color:rgba(225,29,72,.42);background:linear-gradient(180deg,rgba(225,29,72,.13),rgba(225,29,72,0) 62%),var(--card);box-shadow:inset 4px 0 0 #e11d48,var(--sh)}
+/* v172: أكتر من منطقة للدكتور */
+.areadps{flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.areadps .dp{font-size:11.5px;padding:6px 10px}
 </style>
 <style id="v114-motion">
 /* ===== v114: نظام الحركة المركزي (Motion System) =====
@@ -994,7 +997,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.171';
+const APP_V='2026-12-26.172';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1002,6 +1005,9 @@ try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catc
    update on records that already exist, and anything the user edited himself stays his. */
 const BFIELDS={calls:['title','tag','text'],products:['name','price','url','desc','img'],
 pharmacies:['name','area','phone','loc','due','notes'],doctors:['name','area','spec','cls','clinic','loc','phone','notes']};
+function oAreas(o){if(!o)return[];const a=[String(o.area||'').trim()].concat(Array.isArray(o.areas2)?o.areas2.map(function(x){return String(x||'').trim()}):[]).filter(Boolean);return a.filter(function(x,i){return a.indexOf(x)===i})}
+function inArea(o,a){return !a||oAreas(o).indexOf(a)>=0}
+function areasTxt(o){return oAreas(o).join(' · ')}
 function normApDays(){
  (S.doctors||[]).forEach(function(o){
   var a=o&&o.ap;if(!a||!Array.isArray(a.days))return;
@@ -1162,7 +1168,7 @@ const CFG={
 calls:{t:'الكول',ic:'📞',one:'كول',f:[['title','عنوان الكول','text'],['tag','التصنيف (دكتور / صيدلية / ...)','text'],['text','نص الكول','area']]},
 products:{t:'المنتجات',ic:'💊',one:'منتج',f:[['name','اسم المنتج','text'],['price','السعر','text'],['url','رابط المنتج في الموقع الأصلي','url'],['desc','الوصف والمميزات','area']]},
 pharmacies:{t:'الصيدليات',ic:'🏥',one:'صيدلية',f:[['name','اسم الصيدلية','text'],['area','المنطقة','sel'],['phone','التليفون','tel'],['loc','الموقع (رابط خرائط)','loc'],['due','المبلغ المستحق للتحصيل (ج.م)','num'],['notes','ملاحظات','area']]},
-doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','اسم الدكتور','text'],['area','المنطقة','sel'],['spec','التخصص','spec'],['cls','تصنيف الدكتور (A / B / C)','cls'],['clinic','العيادة / العنوان','text'],['loc','الموقع (رابط خرائط)','loc'],['phone','التليفون','tel'],['last','آخر زيارة','date'],['vst','حالة آخر زيارة','vst'],['next','الزيارة الجاية','date'],['ap','ميعاد الزيارة (أيام وساعات)','ap'],['notes','ملاحظات','area']]}
+doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','اسم الدكتور','text'],['area','المنطقة الأساسية','sel'],['areas2','مناطق تانية بيفتح فيها (اختياري)','areas'],['spec','التخصص','spec'],['cls','تصنيف الدكتور (A / B / C)','cls'],['clinic','العيادة / العنوان','text'],['loc','الموقع (رابط خرائط)','loc'],['phone','التليفون','tel'],['last','آخر زيارة','date'],['vst','حالة آخر زيارة','vst'],['next','الزيارة الجاية','date'],['ap','ميعاد الزيارة (أيام وساعات)','ap'],['notes','ملاحظات','area']]}
 };
 /* ألوان كل منتج مأخوذة من صورة العلبة نفسها */
 const PAL={tatsho:['#d21f26','#7d0f14'],floreen:['#1b4bc4','#0c2563'],joblo:['#0f80d6','#083a6b'],mazenger:['#e8801f','#7a3d05'],omega:['#0aa6c4','#04465e'],folid:['#d62a25','#1b3f9e']};
@@ -1419,7 +1425,7 @@ const inDay=!(ap.days&&ap.days.length)||ap.days.map(Number).indexOf(wd)>=0;
 const isNow=dv===today()&&st!==9999&&nm>=st&&(en==null||nm<=en);
 const l=(d.vis||[]).slice(-1)[0]||{},dDone=l.d===dv&&l.v;
 const ds=apDays(ap),f=hm(ap.from),to=hm(ap.to),tr=(f||to)?((f||'')+(to?' – '+to:'')):'',ns=dayNotes(d,dv);
-const sub=[(d.spec||''),(d.area||'')].filter(Boolean).join(' · ');
+const sub=[(d.spec||''),areasTxt(d)].filter(Boolean).join(' · ');
 const addr=String((d.clinic||'')||(d.loc||'')).trim();
 const warnHtml=(!inDay&&!dDone&&ds)?`<button class="twarn" data-dinfoedit="${d.id}">⚠️ ميعاده مش النهارده · مواعيده ${E(ds)} — اضغط تصحح</button>`:'';
 const addrHtml=addr?(d.loc?`<a class="mu taddr" href="${E(d.loc)}" target="_blank" rel="noopener">📍 ${E(addr)}</a>`:`<div class="mu taddr">📍 ${E(addr)}</div>`):'';
@@ -1440,7 +1446,7 @@ function pickList(){
 const el=$('plist');if(!el)return;
 const s=(($('pq')||{}).value||'').trim().toLowerCase(),dv=curDay(),cur=dayIds(dv);
 const fa=(($('pa')||{}).value||''),fs=(($('ps')||{}).value||'');
-const rows=S.doctors.filter(d=>{if(fa&&d.area!==fa)return false;if(fs){const sp=(d.spec||'').trim();if(fs==='#none'?sp!=='':sp!==fs)return false}return !s||JSON.stringify(d).toLowerCase().includes(s)});
+const rows=S.doctors.filter(d=>{if(fa&&!inArea(d,fa))return false;if(fs){const sp=(d.spec||'').trim();if(fs==='#none'?sp!=='':sp!==fs)return false}return !s||JSON.stringify(d).toLowerCase().includes(s)});
 el.innerHTML=rows.length?rows.map(d=>{const on=cur.indexOf(d.id)>=0,ap=apText(d.ap);return`<div class="pk"><div class="sp"><b>${E(d.name)}</b><div class="mu">${E([d.spec,d.area].filter(Boolean).join(' · '))}${ap?' · '+E(ap):''}</div></div><button class="tadd${on?' on':''}" data-pick="${d.id}" aria-label="ضيف" ${on?'disabled':''}>${on?IC.chk:IC.add}</button></div>`}).join(''):'<div class="mu" style="padding:14px 2px">مفيش نتايج</div>';
 }
 
@@ -1492,7 +1498,7 @@ const last=(o.vis||[]).slice(-1)[0]||{};
 const st=last.d?((VST[last.v]||'زيارة')+' - '+fmtD(last.d)):'مفيش زيارات';
 const addr=(o.clinic||'').trim(),locU=String(o.loc||'').trim();
 let h='<div class="frmhd"><h2>'+E(o.name)+'</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="اغلاق">X</button></div><div class="frmb">';
-h+='<div class="row"><span class="fspec">'+E(o.spec||'')+'</span><span class="chip areac">'+E(o.area||'')+'</span></div>';
+h+='<div class="row"><span class="fspec">'+E(o.spec||'')+'</span><span class="chip areac">'+E(areasTxt(o))+'</span></div>';
 h+='<div class="mu" style="margin-top:10px">المواعيد: '+E(ap)+'</div>';
 if(addr)h+='<div class="mu">'+E(addr)+'</div>';else if(locU)h+='<div class="mu"><a target="_blank" rel="noopener" href="'+E(locU)+'" style="color:var(--pr)">📍 الموقع على الخريطة</a></div>';
 h+='<div class="mu">آخر زيارة: '+E(st)+'</div>';
@@ -1536,9 +1542,9 @@ function ppList(d){
 const p=pGet(d)||{},ids=p.d||[],ws=wkStart(d),days=wkDays(ws);
 const term=(($('ppq')||{}).value||'').trim().toLowerCase();
 const fa=(($('ppa')||{}).value||''),fs=(($('pps')||{}).value||'');
-let arr=S.doctors.filter(o=>fa?o.area===fa:(!p.a||o.area===p.a));
+let arr=S.doctors.filter(o=>fa?inArea(o,fa):(!p.a||inArea(o,p.a)));
 if(fs)arr=arr.filter(o=>String(o.spec||'')===fs);
-if(term)arr=arr.filter(o=>arN((o.name||'')+' '+(o.spec||'')+' '+(o.clinic||'')+' '+(o.area||'')+' '+(o.loc||'')).includes(arN(term)));
+if(term)arr=arr.filter(o=>arN((o.name||'')+' '+(o.spec||'')+' '+areasTxt(o)+' '+(o.clinic||'')+' '+(o.loc||'')).includes(arN(term)));
 arr.sort((x,y)=>String(x.name||'').localeCompare(String(y.name||''),'ar'));
 $('pplist').innerHTML=arr.length?arr.map(o=>{
  const on=ids.indexOf(o.id)>=0,last=(o.vis||[]).slice(-1)[0]||{};
@@ -1675,7 +1681,7 @@ v.innerHTML=h+'<div id="list"></div>';
 $('q').oninput=e=>{q=e.target.value;clearTimeout(sT);sT=setTimeout(()=>list(0),90)};list(a);stag();pgStore();
 }
 function specOK(o){if(!sf)return true;const sp=(o.spec||'').trim();return sf==='#none'?sp==='':sp===sf}
-function match(o){const s=arN(q);if(af&&o.area!==af)return false;if(!specOK(o))return false;return!s||arN(JSON.stringify(o)).includes(s)}
+function match(o){const s=arN(q);if(af&&!inArea(o,af))return false;if(!specOK(o))return false;return!s||arN(JSON.stringify(o)).includes(s)}
 function specRow(){const list=specsIn(af).map(x=>x===''?'#none':x);return '<div class="chips" id="specrow">'+['',...list].map(v=>`<button class="f ${sf===v?'on':''}" data-sf="${E(v)}">${v===''?'كل التخصصات':(v==='#none'?'غير محدد':E(v))}</button>`).join('')+'</div>'}
 function list(an){
 const a=S[tab].filter(match),c=CFG[tab],pc=$('phc');$('list').className=an?'':'na';if(pc)pc.textContent=a.length+' '+c.one;
@@ -1728,7 +1734,7 @@ try{navigator.geolocation.getCurrentPosition(p=>{
 function vMsg(o){const g=o.geo||{};
 const map=(g.lat!=null&&g.lon!=null)?('https://maps.google.com/?q='+g.lat+','+g.lon):String(o.loc||'').trim();
 const nm=String(o.name||'').replace(/^\s*د\s*\/\s*/,'').trim();
-const who=['د/ '+nm,String(o.spec||'').trim(),String(o.area||'').trim()].filter(Boolean).join(' — ');
+const who=['د/ '+nm,String(o.spec||'').trim(),areasTxt(o)].filter(Boolean).join(' — ');
 return 'زيارة دكتور\n'+who}
 function vWa(t){try{const w=window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');if(!w)toast('افتح واتساب وابعت النص اللي نسخته')}catch(e){toast('افتح واتساب وابعت النص اللي نسخته')}}
 function vShare(id){const o=S.doctors.find(x=>x.id===id);if(!o)return;const t=vMsg(o);
@@ -1889,6 +1895,8 @@ const c=CFG[kind],o=S[kind].find(x=>x.id===id)||{};
 const F={};c.f.forEach(f=>{const[k,l,t]=f,v=t==='vst'?(((o.vis||[]).slice(-1)[0]||{}).v||''):(o[k]||'');let i;
 if(kind==='doctors'&&k==='notes'){F[k]=id?`<label>ملاحظات</label><button type="button" class="btn" style="width:100%" data-notes="${id}">📝 الملاحظات (${nlog(o).length})</button><div class="mu" style="margin:9px 0 14px;font-size:11.5px;line-height:1.6">كل ملاحظة بتاريخها — تعدّلها أو تشيلها من هناك</div>`:'';return}
 if(t==='area')i=`<textarea name="${k}">${E(v)}</textarea>`;
+else if(t==='areas'){const cur=Array.isArray(v)?v:(Array.isArray(o[k])?o[k]:[]);
+ i=`<div class="dps areadps">${AREAS.map(a=>`<button type="button" class="dp${cur.indexOf(a)>=0?' on':''}" data-areatog="${E(a)}">${E(a)}</button>`).join('')}</div><input type="hidden" name="${k}" value="${E(cur.join(','))}">`}
 else if(t==='sel')i=`<select name="${k}">${AREAS.map(a=>`<option ${a===(v||af)?'selected':''}>${a}</option>`).join('')}</select>`;
 else if(t==='spec'){const cur=String(v||'').trim();
  i=`<select name="${k}">${['',...SPECS].map(a=>`<option value="${E(a)}" ${a===cur?'selected':''}>${a||'بدون تخصص'}</option>`).join('')}</select>`}
@@ -1904,7 +1912,7 @@ let fs;
 if(kind==='doctors'){
  const sec=t=>`<div class="fsec">${t}</div>`;
  const two=(a,b)=>`<div class="f2"><div>${F[a]||''}</div><div>${F[b]||''}</div></div>`;
- fs=sec('البيانات الأساسية')+F.name+two('spec','area')+F.cls+F.phone
+ fs=sec('البيانات الأساسية')+F.name+two('spec','area')+(F.areas2||'')+F.cls+F.phone
    +sec('المكان')+F.clinic+F.loc
    +sec('المواعيد')+F.ap
    +sec('الزيارات')+two('last','next')+F.vst
@@ -1922,7 +1930,7 @@ const vst=d.vst;delete d.vst;const aps=d.ap,apf=(fm.elements['apf']||{}).value||
 if(id){rec=S[kind].find(x=>x.id===id);Object.assign(rec,d)}
 else{rec=Object.assign({id:uid()},kind==='doctors'?{vis:[]}:{log:[]},d);S[kind].unshift(rec)}
 rec.ue=rec.ue||{};c.f.forEach(f=>{const nm=f[0];if(nm!=='ap'&&nm!=='vst')rec.ue[nm]=1});if(vst!==undefined)rec.ue.vis=1;
-if(kind==='doctors'){const dd=String(aps||'').split(',').filter(x=>x!=='').map(Number).filter(x=>!isNaN(x));
+if(kind==='doctors'){rec.areas2=String(d.areas2||'').split(',').map(function(x){return x.trim()}).filter(Boolean);const dd=String(aps||'').split(',').filter(x=>x!=='').map(Number).filter(x=>!isNaN(x));
 rec.ap=(dd.length||apf||apt)?{days:dd,from:apf||'',to:apt||''}:null;
 if(vst!==undefined){rec.vis=rec.vis||[];if(rec.vis.length)rec.vis[rec.vis.length-1].v=vst;else if(vst&&rec.last)rec.vis.push({d:rec.last,n:'',v:vst})}}
 save();closeM();draw();if(!id)boom();toast('تم الحفظ ✅');
@@ -2126,6 +2134,9 @@ save();closeM();draw();boom();
 toast(st==='met'?'تم تسجيل زيارة ✅':st==='absent'?'تم تسجيل إنه كان غايب':st==='closed'?'تم تسجيل إنه كان قافل':'تم الحفظ');
 if(o.geo)vSheet(o.id);return}
 if(d.hist){const o=S.doctors.find(x=>x.id===d.hist),vs=(o.vis||[]).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))).reverse();modal(`<h2>📜 ${E(o.name)}</h2>${vs.length?vs.map(v=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b class="sp">${E(fmtD(v.d))}</b>${v.v?`<span class="vchip ${v.v}">${VST[v.v]}</span>`:''}</div>${(v.n||'').trim()?`<div class="pre" style="margin-top:4px">${E(v.n)}</div>`:''}</div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1">إغلاق</button>`);return}
+if(d.areatog!==undefined){const hid=t.closest('.areadps').parentNode.querySelector('input[name=areas2]'),box=t.closest('.areadps');
+ if(hid&&box){const cur=(hid.value||'').split(',').filter(Boolean),v=String(d.areatog),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);hid.value=cur.join(',');box.querySelectorAll('[data-areatog]').forEach(x=>x.classList.toggle('on',cur.indexOf(x.dataset.areatog)>=0))}
+ return}
 if(d.locmenu){const pop=t.parentNode.querySelector('.locpop');if(pop)pop.hidden=!pop.hidden;return}
 if(d.locclose){const pop=t.closest('.locpop');if(pop)pop.hidden=true;return}
 if(d.gps){const pop=t.closest('.locpop');if(pop)pop.hidden=true;const i=document.querySelector('#fm [name=loc]');try{navigator.geolocation.getCurrentPosition(p=>{i.value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);toast('تم التقاط الموقع 📍')},()=>toast('الموقع غير متاح، الصق رابط الخريطة'),{enableHighAccuracy:true,timeout:10000})}catch(x){toast('الموقع غير متاح، الصق رابط الخريطة')}return}
