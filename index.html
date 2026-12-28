@@ -1011,7 +1011,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.175';
+const APP_V='2026-12-26.176';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1466,11 +1466,11 @@ let addr=String(d.clinic||'').trim();
 let glink=d.geo?geoHref(d):String(d.loc||'').trim();
 if(!glink&&!addr){const a2l=a2List(d);for(let ai=0;ai<a2l.length;ai++){const aa=a2l[ai],ag=a2geo(d,aa),ac=String(a2of(d,aa).clinic||'').trim();if(ag||ac||a2of(d,aa).loc){addr=ac;glink=a2Href(d,aa);break}}}
 const warnHtml=(!inDay&&!dDone&&ds)?`<button class="twarn" data-dinfoedit="${d.id}">⚠️ ميعاده مش النهارده · مواعيده ${E(ds)} — اضغط تصحح</button>`:'';
-const addrHtml=glink?`<a class="mu taddr" href="${E(glink)}" target="_blank" rel="noopener">📍 ${E(addr||'اللوكيشن محفوظ — اضغط يفتح')}</a>`:(addr?`<div class="mu taddr">📍 ${E(addr)}</div>`:'');
+const addrHtml=addr?`<div class="mu taddr">${E(addr)}</div>`:'';
 const plTag=pl?'<span class="pchip">من الخطة</span>':'';
 const xb=pl?`<button class="xdel" data-pdel="${d.id}|${dv}" aria-label="شيل من الخطة" title="شيل من الخطة">✕</button>`:`<button class="xdel" data-tdel="${d.id}|${dv}" aria-label="شيل" title="شيل">✕</button>`;
 const vb=pl?`<button class="btn p" data-pvisit="${d.id}|${dv}">✔ سجّل زيارة</button>`:`<button class="btn p" data-visit="${d.id}">✔ سجّل زيارة</button>`;
-return`<div class="card tcard${pl?' pln':''}${(dDone&&lv)?' v-'+lv:''}" style="animation-delay:${(Math.min(i,8)*.03).toFixed(2)}s"><div class="row">${(!pl&&lv)?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b>${tr?`<span class="tchip${isNow&&!dDone&&!pl?' now':''}">${isNow&&!dDone&&!pl?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}${xb}</div><div class="mu tsub">${plTag}${tr?`<span class="tmore">${E(tr)} · </span>`:''}${E(sub)}${ds?' · '+E(ds):''}</div>${warnHtml}${addrHtml}${ns.length?`<div class="fbl">📝 ${E(ns[ns.length-1].n)}</div>`:''}${(!pl&&dDone&&lv)?`<div class="vrow"><span class="vchip ${lv}">${VST[lv]}</span></div>`:''}<div class="row" style="margin-top:8px">${vb}<button class="btn" data-hist="${d.id}">📜 السجل</button><button class="btn" data-dinfo="${d.id}" aria-label="تفاصيل الدكتور" title="تفاصيل الدكتور">ℹ️</button></div></div>`}
+return`<div class="card tcard${pl?' pln':''}${(dDone&&lv)?' v-'+lv:''}" style="animation-delay:${(Math.min(i,8)*.03).toFixed(2)}s"><div class="row">${(!pl&&lv)?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b>${tr?`<span class="tchip${isNow&&!dDone&&!pl?' now':''}">${isNow&&!dDone&&!pl?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}${xb}</div><div class="mu tsub">${plTag}${tr?`<span class="tmore">${E(tr)} · </span>`:''}${E(sub)}${ds?' · '+E(ds):''}</div>${warnHtml}${addrHtml}${ns.length?`<div class="fbl">📝 ${E(ns[ns.length-1].n)}</div>`:''}${(!pl&&dDone&&lv)?`<div class="vrow"><span class="vchip ${lv}">${VST[lv]}</span></div>`:''}<div class="row" style="margin-top:8px">${vb}<button class="btn" data-hist="${d.id}">📜 السجل</button><button class="btn" data-dinfo="${d.id}" aria-label="تفاصيل الدكتور" title="تفاصيل الدكتور">ℹ️</button>${glink?`<a class="btn" href="${E(glink)}" target="_blank" rel="noopener" aria-label="اللوكيشن" title="اللوكيشن">📍</a>`:''}</div></div>`}
 function pickDoc(){
 const dv=curDay(),sp=specsIn('');
 modal(`<div class="frmhd"><h2>ضيف دكتور لزيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="pkf"><select id="pa"><option value="">كل المناطق</option>${AREAS.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select><select id="ps"><option value="">كل التخصصات</option>${sp.map(x=>x===''?'#none':x).map(v=>`<option value="${E(v)}">${v==='#none'?'غير محدد':E(v)}</option>`).join('')}</select></div><input class="srch" id="pq" placeholder="🔍 دوّر باسم الدكتور"><div id="plist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
