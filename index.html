@@ -1011,7 +1011,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.174';
+const APP_V='2026-12-26.175';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1462,9 +1462,11 @@ const isNow=dv===today()&&st!==9999&&nm>=st&&(en==null||nm<=en);
 const l=(d.vis||[]).slice(-1)[0]||{},dDone=l.d===dv&&l.v;
 const ds=apDays(ap),f=hm(ap.from),to=hm(ap.to),tr=(f||to)?((f||'')+(to?' – '+to:'')):'',ns=dayNotes(d,dv);
 const sub=[(d.spec||''),areasTxt(d)].filter(Boolean).join(' · ');
-const addr=String((d.clinic||'')||(d.loc||'')).trim();
+let addr=String(d.clinic||'').trim();
+let glink=d.geo?geoHref(d):String(d.loc||'').trim();
+if(!glink&&!addr){const a2l=a2List(d);for(let ai=0;ai<a2l.length;ai++){const aa=a2l[ai],ag=a2geo(d,aa),ac=String(a2of(d,aa).clinic||'').trim();if(ag||ac||a2of(d,aa).loc){addr=ac;glink=a2Href(d,aa);break}}}
 const warnHtml=(!inDay&&!dDone&&ds)?`<button class="twarn" data-dinfoedit="${d.id}">⚠️ ميعاده مش النهارده · مواعيده ${E(ds)} — اضغط تصحح</button>`:'';
-const addrHtml=addr?(d.loc?`<a class="mu taddr" href="${E(d.loc)}" target="_blank" rel="noopener">📍 ${E(addr)}</a>`:`<div class="mu taddr">📍 ${E(addr)}</div>`):'';
+const addrHtml=glink?`<a class="mu taddr" href="${E(glink)}" target="_blank" rel="noopener">📍 ${E(addr||'اللوكيشن محفوظ — اضغط يفتح')}</a>`:(addr?`<div class="mu taddr">📍 ${E(addr)}</div>`:'');
 const plTag=pl?'<span class="pchip">من الخطة</span>':'';
 const xb=pl?`<button class="xdel" data-pdel="${d.id}|${dv}" aria-label="شيل من الخطة" title="شيل من الخطة">✕</button>`:`<button class="xdel" data-tdel="${d.id}|${dv}" aria-label="شيل" title="شيل">✕</button>`;
 const vb=pl?`<button class="btn p" data-pvisit="${d.id}|${dv}">✔ سجّل زيارة</button>`:`<button class="btn p" data-visit="${d.id}">✔ سجّل زيارة</button>`;
