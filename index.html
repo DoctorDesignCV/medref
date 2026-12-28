@@ -1011,7 +1011,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.173';
+const APP_V='2026-12-26.174';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1404,6 +1404,7 @@ rows.forEach((r,i)=>{
 if(restD.length){y+=8;text('قافل / غايب',23,'800','#333',6);
 restD.forEach(function(r0){var ns2=dayNotes(r0,dv);
  text(r0.name+' - '+(repRank(r0,dv)===2?'غايب':'قافل'),21,'700','#333',1);
+ if(r0.spec)text(oneLine(r0.spec),18,'600','#555',2);
  ns2.forEach(function(v){var ln=String(v.n||'').split('\n').map(function(x){return x.trim()}).filter(Boolean);ln.forEach(function(x,j){text((j?'':'* ')+x,19,'400','#222',j?1:2)})});
  y+=8})}
 pages.push(cv);
