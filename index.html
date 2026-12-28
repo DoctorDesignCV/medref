@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2026-12-26.170">
+<meta name="app-version" content="2026-12-26.171">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -994,7 +994,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.170';
+const APP_V='2026-12-26.171';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1002,6 +1002,13 @@ try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catc
    update on records that already exist, and anything the user edited himself stays his. */
 const BFIELDS={calls:['title','tag','text'],products:['name','price','url','desc','img'],
 pharmacies:['name','area','phone','loc','due','notes'],doctors:['name','area','spec','cls','clinic','loc','phone','notes']};
+function normApDays(){
+ (S.doctors||[]).forEach(function(o){
+  var a=o&&o.ap;if(!a||!Array.isArray(a.days))return;
+  var out=[];a.days.forEach(function(d){var n=Number(d);if(!isNaN(n)&&out.indexOf(n)<0)out.push(n)});
+  a.days=out;
+ });
+}
 function mergeSeed(){
 const sv=(window.SEED&&SEED.ver)||'',lv=localStorage.getItem('medref_seed_ver')||'';
 if(!sv||sv===lv)return;
@@ -1082,7 +1089,7 @@ const dOrd=d=>{const i=DAYS.findIndex(x=>x[0]===d);return i<0?99:i};
 const tmin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null};
 const hmm=v=>{if(v==null||isNaN(v))return'';let h=Math.floor(v/60),m=v%60,x=h<12?'ص':'م';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+x};
 const hm=t=>hmm(tmin(t));
-const apDays=ap=>(ap&&ap.days&&ap.days.length)?ap.days.slice().sort((a,b)=>dOrd(a)-dOrd(b)).map(d=>DNL[d]||'').filter(Boolean).join('، '):'';
+const apDays=ap=>(ap&&ap.days&&ap.days.length)?ap.days.map(Number).slice().sort((a,b)=>dOrd(a)-dOrd(b)).map(d=>DNL[d]||'').filter(Boolean).join('، '):'';
 const apText=ap=>{if(!ap)return'';const d=apDays(ap),f=hm(ap.from),t=hm(ap.to);let s=d;if(f||t)s+=(s?' · ':'')+(f||'')+(t?' – '+t:'');return s};
 const apStart=ap=>{const v=tmin(ap&&ap.from);return v==null?9999:v};
 function daysObj(){if(!S.days||typeof S.days!=='object'||Array.isArray(S.days))S.days={};return S.days}
@@ -1231,7 +1238,7 @@ return `<button class="fbl nbtn" data-notes="${o.id}">📝 ${nt?E(nt.n)+(nt.t?' 
 function todayReport(dv){
 dv=dv||curDay();
 const docs=tDocs().slice(),wd=wdOf(dv);
-const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
+const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.map(Number).indexOf(wd)<0?1:0};
 docs.sort((x,y)=>repRank(x,dv)-repRank(y,dv)||off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
 const phs=phToday(dv);
 const metD=docs.filter(function(d){return repRank(d,dv)<=1}),restD=docs.filter(function(d){return repRank(d,dv)>1});
@@ -1248,7 +1255,7 @@ function oneLine(t){return String(t==null?'':t).replace(/\r/g,'').replace(/\n+/g
 function dayPayload(dv){
 dv=dv||curDay();
 const docs=tDocs().slice(),wd=wdOf(dv);
-const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
+const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.map(Number).indexOf(wd)<0?1:0};
 docs.sort((x,y)=>off(x)-off(y)||apStart(x.ap)-apStart(y.ap)||String(x.name||'').localeCompare(String(y.name||''),'ar'));
 const areas=[];
 const blocks=docs.map((d,i)=>{
@@ -1334,7 +1341,7 @@ function text(t,size,weight,color,gap){
 }
 start();
 const docs=tDocs().slice(),wd=wdOf(dv);
-const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
+const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.map(Number).indexOf(wd)<0?1:0};
 docs.sort((x1,y1)=>repRank(x1,dv)-repRank(y1,dv)||off(x1)-off(y1)||apStart(x1.ap)-apStart(y1.ap)||String(x1.name||'').localeCompare(String(y1.name||''),'ar'));
 const phs=phToday(dv);
 text(dv===today()?'تقرير زيارات اليوم':'تقرير زيارات '+DNL[wdOf(dv)],44,'800','#111',2);
@@ -1390,7 +1397,7 @@ function drawToday(a){
 if(pgTry()){$('view').classList.add('noa');return}
 const dv=curDay(),isT=dv===today(),docs=tDocs(),now=new Date(),nm=now.getHours()*60+now.getMinutes(),wd=wdOf(dv);
 $('phw').innerHTML=`<div class="phero tp"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib').replace('data-add="1"','data-pickopen="1"')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">📅</div><h1>${isT?'زيارات اليوم':'زيارات '+DNL[wd]}</h1></div></div>`;
-const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.indexOf(wd)<0?1:0};
+const off=d=>{const a=d.ap;return a&&a.days&&a.days.length&&a.days.map(Number).indexOf(wd)<0?1:0};
 const done=docs.filter(d=>{const l=(d.vis||[]).slice(-1)[0]||{};return l.d===dv&&l.v}).length;
 const planIds=tPlanIds(dv),seenP={},all=[];
 planIds.forEach(function(id){
@@ -1408,7 +1415,7 @@ $('view').innerHTML=h;stag();pgStore();
 }
 function tcard(d,i,nm,wd,dv,pl){
 const lv=((d.vis||[]).slice(-1)[0]||{}).v||'',ap=d.ap||{},st=apStart(ap),en=tmin(ap.to);
-const inDay=!(ap.days&&ap.days.length)||ap.days.indexOf(wd)>=0;
+const inDay=!(ap.days&&ap.days.length)||ap.days.map(Number).indexOf(wd)>=0;
 const isNow=dv===today()&&st!==9999&&nm>=st&&(en==null||nm<=en);
 const l=(d.vis||[]).slice(-1)[0]||{},dDone=l.d===dv&&l.v;
 const ds=apDays(ap),f=hm(ap.from),to=hm(ap.to),tr=(f||to)?((f||'')+(to?' – '+to:'')):'',ns=dayNotes(d,dv);
@@ -1887,7 +1894,7 @@ else if(t==='spec'){const cur=String(v||'').trim();
  i=`<select name="${k}">${['',...SPECS].map(a=>`<option value="${E(a)}" ${a===cur?'selected':''}>${a||'بدون تخصص'}</option>`).join('')}</select>`}
 else if(t==='cls')i=`<select name="${k}">${['','A','B','C'].map(a=>`<option value="${a}" ${a===v?'selected':''}>${a||'بدون تصنيف'}</option>`).join('')}</select>`;
 else if(t==='vst')i=`<select name="${k}">${[['','غير محدد'],['met','اتقابل'],['absent','غايب'],['closed','قافل']].map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
-else if(t==='ap'){const ap=o.ap||{},ds=ap.days||[];i=`<div class="dps">${DAYS.map(x=>`<button type="button" class="dp${ds.indexOf(x[0])>=0?' on':''}" data-dp="${x[0]}">${x[1]}</button>`).join('')}</div><input type="hidden" name="ap" value="${ds.join(',')}"><div class="tr2"><div><label>من الساعة</label><input type="time" name="apf" value="${E(ap.from||'')}"></div><div><label>لحد الساعة</label><input type="time" name="apt" value="${E(ap.to||'')}"></div></div>`}
+else if(t==='ap'){const ap=o.ap||{},ds=ap.days||[];i=`<div class="dps">${DAYS.map(x=>`<button type="button" class="dp${ds.map(Number).indexOf(x[0])>=0?' on':''}" data-dp="${x[0]}">${x[1]}</button>`).join('')}</div><input type="hidden" name="ap" value="${ds.join(',')}"><div class="tr2"><div><label>من الساعة</label><input type="time" name="apf" value="${E(ap.from||'')}"></div><div><label>لحد الساعة</label><input type="time" name="apt" value="${E(ap.to||'')}"></div></div>`}
 else if(t==='loc'){const gg=o.geo,hl=!!String(v||'').trim(),href=gg?geoHref(o):String(v||'').trim(),hasLoc=!!(gg||hl);
  const stat=gg?`لوكيشن محفوظ ✓ · دقة ±${gg.acc||0}م · ${E(geoWhen(gg))}`:(hl?'لوكيشن محفوظ ✓ (لينك)':'لسه مفيش لوكيشن محفوظ للدكتور ده');
  i=`<input name="${k}" value="${E(v)}" placeholder="الصق رابط خرائط جوجل"><div class="locbox${hasLoc?' on':''}"><div class="locstat">${stat}</div><button type="button" class="btn${hasLoc?'':' p'}" data-locmenu="1" style="width:100%">${hasLoc?'🗺️ تعديل اللوكيشن الحالي':'📍 حفظ اللوكيشن الحالي'}</button><div class="locpop" hidden><button type="button" class="btn p" data-gps="1">📍 استخدم موقعي الحالي</button>${href?`<a class="btn" href="${E(href)}" target="_blank" rel="noopener">🗺️ افتح الخريطة</a>`:''}<button type="button" class="btn" data-locclose="1">إلغاء</button></div></div>`}
@@ -2071,7 +2078,7 @@ if(d.pdel){const[id,dv2]=String(d.pdel).split('|'),pp=pGet(dv2);if(pp){pp.d=(pp.
 if(d.pday){setDay(d.pday);go('today');return}
 if(d.pback){go(pFrom||'home');return}
 function vapEd(ap){
-const a=ap||{},ds=a.days||[],f=a.from||'',t=a.to||'';
+const a=ap||{},ds=(a.days||[]).map(Number),f=a.from||'',t=a.to||'';
 return '<div class="vapb"><div class="dps">'+DAYS.map(x=>'<button type="button" class="dp'+(ds.indexOf(x[0])>=0?' on':'')+'" data-vdp="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'
 +'<input type="hidden" id="vap" value="'+ds.join(',')+'">'
 +'<div class="tr2"><div><label>من الساعة</label><input id="vapf" type="time" value="'+f+'"></div>'
@@ -2105,7 +2112,7 @@ if(d.vsel!==undefined){const hid=$('vst');if(!hid)return;const v=String(d.vsel);
 if(d.vsave){
 const o=S.doctors.find(x=>x.id===vDoc);if(!o){closeM();return}
 const st=($('vst')||{}).value||'',vd=vDay||curDay(),nt=($('vn').value||'').trim();
-try{const vh=$('vap'),vf=$('vapf'),vt=$('vapt');if(vh||vf||vt){const dd=((vh||{}).value||'').split(',').filter(Boolean),f=(vf||{}).value||'',tt=(vt||{}).value||'';o.ap=(dd.length||f||tt)?{days:dd,from:f,to:tt}:null}}catch(x){}
+try{const vh=$('vap'),vf=$('vapf'),vt=$('vapt');if(vh||vf||vt){const dd=((vh||{}).value||'').split(',').filter(function(z){return z!==''}).map(Number).filter(function(z){return !isNaN(z)}),f=(vf||{}).value||'',tt=(vt||{}).value||'';o.ap=(dd.length||f||tt)?{days:dd,from:f,to:tt}:null}}catch(x){}
 o.vis=o.vis||[];
 const recs=o.vis.filter(v=>v.d===vd),lastR=recs.length?recs[recs.length-1]:null;let pushed=false;
 if(st){if(lastR&&(lastR.v||'')===st){if(nt)lastR.n=nt}else{o.vis.push({d:vd,n:nt,v:st});pushed=true}}
@@ -2149,7 +2156,7 @@ S.specs.sort((a,b)=>a.localeCompare(b,'ar'));
 if(!S.countFrom)S.countFrom='2026-12-26';if(!S.target)S.target=60;migrateDays();migrateFb();S.dday=today();save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 applyTheme(document.documentElement.dataset.theme||'dark',false);
 $('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
-try{mergeSeed()}catch(e){}try{migrateSpecs()}catch(e){}initAreas();try{clearSeedVisits()}catch(e){}
+try{mergeSeed()}catch(e){}try{normApDays()}catch(e){}try{migrateSpecs()}catch(e){}initAreas();try{clearSeedVisits()}catch(e){}
 let __td=today();setInterval(()=>{const n=today();if(n===__td)return;const wasToday=curDay()===__td;__td=n;if(wasToday){S.dday=n;save()}if(tab==='today')drawToday();else if(tab==='plan')drawPlan();},60000);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw(1);
 (function(){const cv=$('fx');if(!cv||!cv.getContext)return;const hd=cv.parentNode,cx=cv.getContext('2d');
 let W=0,H=0,P=[],pl=[],pt={x:0,y:0,on:0},run=0,raf=0,vis=0,col='94,234,212';
