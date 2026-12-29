@@ -1020,7 +1020,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.182';
+const APP_V='2026-12-26.183';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1556,9 +1556,11 @@ h+='<button class="btn p" data-notes="'+o.id+'">📝 الملاحظات</button>
 modal(h,'frm ctr')}
 function planDayCard(d){
 const p=pGet(d)||{a:'',d:[],n:''},ids=pWeekDocs(d),ws=wkStart(d),days=wkDays(ws);
-const rows=ids.map((id,i)=>{const o=S.doctors.find(x=>x.id===id);const last=(o.vis||[]).slice(-1)[0]||{};
- const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]&&v.v==='met');
- return `<div class="prow" data-pid="${o.id}" data-pday="${d}"><span class="ptxt"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار</span>':''}</span><span class="pacts"><button data-dinfo="${o.id}" aria-label="تفاصيل الدكتور" title="تفاصيل الدكتور">ℹ️</button><button data-pmv="${d}|${i}" aria-label="نقل ليوم تاني">⇄</button><button data-prm="${d}|${i}" aria-label="شيل">✕</button></span></div>`}).join('');
+const rows=ids.map((id,i)=>{const o=S.doctors.find(x=>x.id===id);
+ const rec=(o.vis||[]).filter(v=>String(v.d||'')===String(d)).slice(-1)[0]||{};
+ const st=String(rec.v||'');
+ const chip=st==='met'?'<span class="hint g">اتقابل</span>':st==='absent'?'<span class="hint w">غايب</span>':st==='closed'?'<span class="hint r">قافل</span>':'';
+ return `<div class="prow${st?' pv-'+st:''}" data-pid="${o.id}" data-pday="${d}"><span class="ptxt"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${chip}</span><span class="pacts"><button data-dinfo="${o.id}" aria-label="تفاصيل الدكتور" title="تفاصيل الدكتور">ℹ️</button><button data-pmv="${d}|${i}" aria-label="نقل ليوم تاني">⇄</button><button data-prm="${d}|${i}" aria-label="شيل">✕</button></span></div>`}).join('');
 return `<div class="card pcard" data-pcard="${d}"><button class="phd" data-pday="${d}"><b>${DNL[wdOf(d)]}</b><span class="pdt">${fmtShort(d)}</span><span class="pgo">زيارات اليوم ›</span></button><select class="parea" data-parea="${d}"><option value="">اختار المنطقة</option>${AREAS.map(a=>`<option value="${E(a)}"${p.a===a?' selected':''}>${E(a)}</option>`).join('')}</select>${rows}<button class="btn sm padd" data-padd="${d}">➕ ضيف دكتور</button><button class="btn sm pcopyb" data-pcopy="${d}">📋 استخدم قائمة يوم تاني</button><textarea class="pnote" data-pnote="${d}" placeholder="ملاحظة اليوم (اختياري)">${E(p.n||'')}</textarea></div>`;
 }
 function drawPlan(a){
@@ -4286,6 +4288,11 @@ body.kb #mw .md.ctr{max-height:calc(var(--vvh,100dvh) - 12px)}
 #mw .md.ctr>.frmhd,#mw .md.ctr>.frmf{flex:none}
 #mw .md.ctr>.frmb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 body.kb #mw .md{box-shadow:none}
+/* v183: plan rows carry the day's visit result as colour + chip */
+.hint.g{background:rgba(16,185,129,.16);color:var(--pr)}
+.prow.pv-met{background:linear-gradient(90deg,rgba(16,185,129,.15),rgba(16,185,129,.02));box-shadow:inset 3px 0 0 #10b981}
+.prow.pv-absent{background:linear-gradient(90deg,rgba(245,158,11,.15),rgba(245,158,11,.02));box-shadow:inset 3px 0 0 #f59e0b}
+.prow.pv-closed{background:linear-gradient(90deg,rgba(225,29,72,.14),rgba(225,29,72,.02));box-shadow:inset 3px 0 0 #e11d48}
 </style>
 <script id="v94-stockjs">
 /* v94: قايمة منتجات الصيدلية جوه شيت التعديل + تسجيل سحب/تسليم لكل منتج */
