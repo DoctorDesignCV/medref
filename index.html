@@ -1020,7 +1020,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.186';
+const APP_V='2026-12-26.187';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1718,7 +1718,7 @@ if(tab==='plan')return drawPlan(a);
 if(tab==='kit')return drawKit(a);
 const c=CFG[tab];
 $('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">${c.ic}</div><h1>${c.t}</h1></div></div>`;
-let h=`<div class="ph"><div class="pht"><span class="phc" id="phc">${(S[tab]||[]).length} ${c.one}</span><div class="sp"></div></div><input class="srch" id="q" placeholder="🔍 بحث في ${c.t}" value="${E(q)}"></div>`;
+let h=`<div class="ph"><div class="pht"><span class="phc" id="phc">${(S[tab]||[]).length} ${c.one}</span><div class="sp"></div>${tab==='pharmacies'&&(S.pharmacies||[]).length?`<button class="btn sm d" data-phclear="1" aria-label="مسح كل الصيدليات" title="مسح كل الصيدليات">🗑</button>`:''}</div><input class="srch" id="q" placeholder="🔍 بحث في ${c.t}" value="${E(q)}"></div>`;
 if(tab==='pharmacies'){const dueT=S.pharmacies.reduce((n,p)=>n+(+p.due||0),0),dueN=S.pharmacies.filter(p=>+p.due>0).length,leftT=S.pharmacies.reduce((n,p)=>n+stats(p).l,0);
 h+='<div class="phsum">'
 +'<div class="cell '+(dueN?'w':'')+'"><b>'+dueN+'</b><span>عليهم مستحق</span></div>'
@@ -2097,6 +2097,10 @@ if(d.caltoday){setDay(today());closeM();drawToday();return}
 if(d.dtoday){setDay(today());drawToday();return}
 if(d.tdel){const pz=String(d.tdel).split('|'),dv=pz[1]||curDay(),c=t.closest('.tcard'),fin=()=>{const D=daysObj();D[dv]=(D[dv]||[]).filter(x=>x!==pz[0]);const PP=planObj();if(PP[dv]&&Array.isArray(PP[dv].d))PP[dv].d=PP[dv].d.filter(x=>x!==pz[0]);try{pTidy(dv)}catch(e){}save();draw();toast('اتشال من زيارات '+fmtD(dv))};
 if(c&&!RM){c.style.setProperty('--h',c.offsetHeight+'px');c.classList.add('gone');setTimeout(fin,240)}else fin();return}
+if(d.phclear){const n=(S.pharmacies||[]).length;
+modal(`<div class="frmhd"><h2>🗑 مسح كل الصيدليات</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="mu" style="line-height:1.8;margin:0 0 12px">هتتشال ${n} صيدلية من البرنامج، ومعاها سجل التسليم والتصريف اللي مسجله لكل واحدة. الدكاترة والزيارات مش هتتأثر.</div><div class="row"><button class="btn p" data-phbak="1" style="flex:1">⬇️ نزّل نسخة احتياطية الأول</button></div><div class="row" style="margin-top:8px"><button class="btn d" data-phdoclear="1" style="flex:1">أيوه امسح</button><button class="btn" data-x="1" style="flex:1">لأ</button></div></div>`,'frm ctr');return}
+if(d.phdoclear){S.pharmacies=[];save();closeM();draw();toast('الصيدليات اتشالت');return}
+if(d.phbak){try{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='نسخة-قبل-مسح-الصيدليات.json';a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(function(){try{URL.revokeObjectURL(u)}catch(x){}a.remove()},2000);toast('النسخة نزلت')}catch(e){toast('المتصفح منع التنزيل')}return}
 if(d.tclear){const dv=curDay();modal(`<h2>مسح زيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="mu">هتتشال ${dayIds(dv).length} دكتور من قايمة ${fmtD(dv)} بس. باقي الأيام وبيانات الدكاترة نفسها مش هتتأثر.</div><div class="row"><button class="btn d" data-tdoclear="${dv}">أيوه امسح</button><button class="btn" data-x="1">لأ</button></div>`);return}
 if(d.tdoclear){const dv=d.tdoclear||curDay(),D=daysObj();D[dv]=[];save();closeM();draw();toast('قايمة '+fmtD(dv)+' اتفرغت');return}
 if(d.tnewday){setDay(today());save();draw();toast('يوم جديد ✅');return}
