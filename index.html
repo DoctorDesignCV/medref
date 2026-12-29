@@ -694,6 +694,14 @@ html[data-theme=light] nav#nav{
 .prow.pdrag .ptxt{color:#eafffb}
 .prow.pdrag .pacts{opacity:.25;pointer-events:none}
 .pcard.pdrag-on .prow:not(.pdrag){opacity:.82;transition:transform .2s cubic-bezier(.22,1,.36,1),opacity .2s}
+.prow.pdrag-ghost{position:absolute;left:0;right:0;z-index:40;pointer-events:none;margin:0;border-top:0;padding:9px 11px;background:var(--card);border-radius:14px;box-shadow:0 22px 46px rgba(0,0,0,.62),0 0 0 1.6px rgba(45,212,191,.7),0 0 24px rgba(45,212,191,.25);will-change:transform;transition:transform .18s cubic-bezier(.2,1.2,.3,1),box-shadow .18s}
+.prow.pdrag-ghost .ptxt{color:#eafffb}
+.prow.pdrag-ghost .pacts{opacity:.3}
+.pslot{border-radius:14px;margin:3px 0;background:linear-gradient(180deg,rgba(45,212,191,.18),rgba(45,212,191,.05));box-shadow:inset 0 0 0 1.6px rgba(45,212,191,.5);animation:pslotIn .22s cubic-bezier(.2,1.2,.3,1)}
+@keyframes pslotIn{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+.prow.pdone{animation:pdrop .5s cubic-bezier(.2,1,.3,1)}
+@keyframes pdrop{0%{background:rgba(45,212,191,.3);box-shadow:0 0 0 2px rgba(45,212,191,.5)}100%{background:transparent;box-shadow:none}}
+.pcard.pdrag-on .prow:not(.pdrag-ghost){opacity:.55;transition:opacity .18s}
 /* v158: عنوان الدكتور ظاهر في كارت زيارات اليوم */
 .tcard .taddr{display:block;margin:7px 0 0;font-size:12.5px;line-height:1.55;color:var(--tx);opacity:.82;text-decoration:none;word-break:break-word}
 .tcard a.taddr:active{opacity:.7}
@@ -1012,7 +1020,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.177';
+const APP_V='2026-12-26.179';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -4393,36 +4401,44 @@ document.addEventListener('click',function(){setTimeout(paint,60)},true);
   }catch(e){}
 })();
 </script>
-<script id="v155-drag">
-/* v155: سحب الكارت لتغيير الترتيب — rAF واحد لكل فريم وقراءة/كتابة مفصولة */
+<script id="v178-drag">
+/* v178: long-press drag with a floating ghost, a dashed slot and FLIP-sliding rows */
 (function(){
-var st=null,suppressUntil=0,frame=0,pendY=0,tok=0;
+var st=null,suppressUntil=0,frame=0,pendY=0,tok=0,lastY=0;
 function rowsOf(card){return Array.prototype.slice.call(card.querySelectorAll('.prow[data-pid]'))}
 function vibe(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(_){}}
 function clearT(el){el.style.transition='';el.style.transform=''}
 
 document.addEventListener('pointerdown',function(e){
   if(Date.now()<suppressUntil)return;
-  var t=e.target;
-  if(!t||!t.closest)return;
+  var t=e.target;if(!t||!t.closest)return;
   if(t.closest('button,a,select,input,textarea'))return;
   var row=t.closest('.prow[data-pid]');if(!row)return;
   var card=row.closest('.pcard');if(!card||!card.dataset.pcard)return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
-  st={row:row,card:card,y:e.clientY,x:e.clientX,pid:e.pointerId,on:false,cur:0};
-  st.timer=setTimeout(startDrag,240);
+  st={row:row,card:card,y:e.clientY,x:e.clientX,pid:e.pointerId,on:false};
+  st.timer=setTimeout(startDrag,220);
 },{passive:true});
 
 function startDrag(){
   if(!st||st.on)return;
-  st.on=true;
-  var row=st.row,card=st.card;
+  var row=st.row,card=st.card,r=row.getBoundingClientRect();
+  var host=row.parentNode,hr=host.getBoundingClientRect();
+  st.on=true;st.top0=r.top-hr.top;
   try{row.setPointerCapture(st.pid)}catch(_){}
-  st.top0=row.getBoundingClientRect().top;
-  row.classList.add('pdrag');
-  card.classList.add('pdrag-on');
-  document.body.classList.add('pdrag-lock');
-  vibe(12);
+  if(getComputedStyle(host).position==='static')host.style.position='relative';
+  var g=row.cloneNode(true);
+  g.classList.add('pdrag-ghost');g.classList.remove('pdrag');
+  g.style.top=st.top0+'px';g.style.height=r.height+'px';
+  host.appendChild(g);
+  var ph=document.createElement('div');
+  ph.className='pslot';ph.style.height=r.height+'px';
+  row.parentNode.insertBefore(ph,row);
+  row.style.display='none';
+  st.g=g;st.ph=ph;st.moved=false;
+  card.classList.add('pdrag-on');document.body.classList.add('pdrag-lock');
+  requestAnimationFrame(function(){g.style.transform='scale(1.045) rotate(-1.2deg)'});
+  vibe(14);
 }
 
 document.addEventListener('pointermove',function(e){
@@ -4432,8 +4448,7 @@ document.addEventListener('pointermove',function(e){
     return;
   }
   if(e.cancelable)e.preventDefault();
-  pendY=e.clientY;
-  schedule();
+  pendY=e.clientY;schedule();
 },{passive:false});
 
 document.addEventListener('touchmove',function(e){
@@ -4446,48 +4461,37 @@ function schedule(){
   requestAnimationFrame(function(){if(my!==tok)return;tok++;frame=0;apply()});
   setTimeout(function(){if(my!==tok)return;tok++;frame=0;apply()},70);
 }
-function apply(){
-  frame=0;
-  if(!st||!st.on)return;
-  var card=st.card,row=st.row;
-  var kids=rowsOf(card);
-  /* قراءة واحدة لكل الفريم */
-  var rects=[],i,b;
-  for(i=0;i<kids.length;i++){b=kids[i].getBoundingClientRect();rects.push({el:kids[i],top:b.top,h:b.height})}
-  var self=null,others=[];
-  for(i=0;i<rects.length;i++){ if(rects[i].el===row)self=rects[i]; else others.push(rects[i]) }
-  if(!self)return;
-  /* مكان الإدخال الجديد */
-  var idx=others.length;
-  for(i=0;i<others.length;i++){ if(pendY<others[i].top+others[i].h/2){idx=i;break} }
-  var ref=others[idx]?others[idx].el:null;
-  var oldIdx=kids.indexOf(row);
-  var newIdx=ref?kids.indexOf(ref):kids.length-1;
-  var lastRow=others.length?others[others.length-1].el:row;
-  var atEnd=(ref===null&&row===lastRow);
-  if(ref?row.nextElementSibling!==ref:!atEnd){
-    if(ref)card.insertBefore(row,ref);
-    else lastRow.parentNode.insertBefore(row,lastRow.nextSibling);
-    var shift=self.h*(newIdx>oldIdx?-1:1);
-    var lo=Math.min(oldIdx,newIdx),hi=Math.max(oldIdx,newIdx);
-    var moved=[];
-    for(i=0;i<kids.length;i++){
-      var el=kids[i];
-      if(el===row)continue;
-      var k=i;
-      var inRange=(newIdx>oldIdx)?(k>lo&&k<=hi):(k>=lo&&k<hi);
-      if(inRange){el.style.transition='none';el.style.transform='translate3d(0,'+shift+'px,0)';moved.push(el)}
-    }
-    if(moved.length)requestAnimationFrame(function(){
-      for(var j=0;j<moved.length;j++){moved[j].style.transition='transform .22s cubic-bezier(.22,1,.36,1)';moved[j].style.transform=''}
-      setTimeout(function(){for(var j=0;j<moved.length;j++)clearT(moved[j])},280);
-    });
+
+function moveSlot(target){
+  var ph=st.ph,parent=ph.parentNode;
+  if(target?ph.nextElementSibling===target:ph===parent.lastElementChild)return;
+  var sibs=[];
+  for(var i=0;i<parent.children.length;i++){var el=parent.children[i];if(el!==ph&&el!==st.row&&el.classList.contains('prow'))sibs.push(el)}
+  var before=[];
+  for(i=0;i<sibs.length;i++)before.push(sibs[i].getBoundingClientRect().top);
+  if(target)parent.insertBefore(ph,target);else parent.appendChild(ph);
+  for(i=0;i<sibs.length;i++){
+    var d=before[i]-sibs[i].getBoundingClientRect().top;
+    if(!d)continue;
+    (function(el,dy){el.style.transition='none';el.style.transform='translate3d(0,'+dy+'px,0)';
+      requestAnimationFrame(function(){el.style.transition='transform .26s cubic-bezier(.2,.9,.25,1)';el.style.transform='';});})(sibs[i],d);
   }
-  /* الكارت يتبع الصباع */
-  var layoutTop=self.top-st.cur;
-  var want=st.top0+(pendY-st.y);
-  st.cur=want-layoutTop;
-  row.style.transform='translate3d(0,'+st.cur+'px,0) scale(1.03)';
+}
+
+function apply(){
+  if(!st||!st.on)return;
+  var g=st.g,dy=pendY-st.y;
+  var vel=pendY-(lastY||st.y);lastY=pendY;
+  var tilt=Math.max(-3.2,Math.min(3.2,vel*.55));
+  if(!st.moved){st.moved=true;g.style.transition='none'}
+  g.style.transform='translate3d(0,'+dy+'px,0) rotate('+tilt+'deg) scale(1.045)';
+  var kids=rowsOf(st.card),target=null;
+  for(var i=0;i<kids.length;i++){
+    if(kids[i]===st.row)continue;
+    var b=kids[i].getBoundingClientRect();
+    if(pendY<b.top+b.height/2){target=kids[i];break}
+  }
+  moveSlot(target);
 }
 
 function finish(){
@@ -4495,19 +4499,25 @@ function finish(){
   clearTimeout(st.timer);
   if(frame){cancelAnimationFrame(frame);frame=0}
   if(!st.on){st=null;return}
-  var card=st.card,row=st.row,d=card.dataset.pcard;
-  var kids=rowsOf(card);
-  var ids=kids.map(function(r){return r.dataset.pid});
-  row.style.transition='transform .26s cubic-bezier(.22,1.4,.36,1)';
-  row.style.transform='';
-  row.classList.remove('pdrag');
+  var g=st.g,ph=st.ph,row=st.row,card=st.card;
+  var finalDy=ph.offsetTop-st.top0;
+  g.style.transition='transform .3s cubic-bezier(.2,1.25,.3,1),opacity .3s';
+  g.style.transform='translate3d(0,'+finalDy+'px,0) rotate(0deg) scale(1)';
+  g.style.opacity='.2';
+  setTimeout(function(){
+    if(ph.parentNode)ph.parentNode.replaceChild(row,ph);
+    row.style.display='';
+    row.classList.add('pdone');
+    setTimeout(function(){row.classList.remove('pdone')},520);
+    if(g.parentNode)g.parentNode.removeChild(g);
+    var ids=rowsOf(card).map(function(r){return r.dataset.pid});
+    var d=card.dataset.pcard;
+    try{if(d&&typeof pEnsure==='function'){var pr=pEnsure(d);pr.d=ids;if(typeof save==='function')save()}}catch(_){}
+  },300);
   card.classList.remove('pdrag-on');
   document.body.classList.remove('pdrag-lock');
-  setTimeout(function(){clearT(row)},300);
-  kids.forEach(function(r){if(r!==row)clearT(r)});
-  try{if(d&&typeof pEnsure==='function'){var pr=pEnsure(d);pr.d=ids;if(typeof save==='function')save()}}catch(_){}
+  suppressUntil=Date.now()+380;
   vibe(8);
-  suppressUntil=Date.now()+400;
   st=null;
 }
 document.addEventListener('pointerup',finish);
