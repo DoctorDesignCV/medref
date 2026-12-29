@@ -1020,7 +1020,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.187';
+const APP_V='2026-12-26.188';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -4557,6 +4557,29 @@ document.addEventListener('click',function(e){
 </script>
 </body>
 
+<script id="v188-resync">
+/* v188: coming back from the share sheet or another app can leave the shell sized to a stale
+   visual viewport (short page + black gap). Re-measure whenever we become visible again. */
+(function(){
+function resync(){
+  try{
+    var v=window.visualViewport;if(!v)return;
+    var H=window.innerHeight,h=Math.round(v.height),top=Math.round(v.offsetTop||0);
+    var k=Math.max(0,H-top-h);
+    if(k<130){
+      document.body.classList.remove('kb');
+      var r=document.documentElement.style;
+      r.setProperty('--kb','0px');r.setProperty('--vvh',H+'px');r.setProperty('--vvt','0px');
+      document.body.style.height=H+'px';
+    }
+  }catch(e){}
+}
+function burst(){resync();setTimeout(resync,120);setTimeout(resync,420);setTimeout(resync,900)}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)burst()});
+window.addEventListener('pageshow',burst);
+window.addEventListener('focus',function(){setTimeout(resync,120)});
+})();
+</script>
 </body>
 
 </html>
