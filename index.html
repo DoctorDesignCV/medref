@@ -1020,7 +1020,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.180';
+const APP_V='2026-12-26.182';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -4274,6 +4274,18 @@ html[data-theme="dark"] .md.ctr .frmb{background:#22323a}
 :root[data-theme=dark] #mw .md.ctr .frmb select,
 :root[data-theme=dark] #mw .md.ctr .frmb textarea,
 :root[data-theme=dark] #mw .md.ctr .frmb .pick{background:#22333b;border:0;color:#e6f1ef}
+/* v181: floating cards stay inside the visible area, scroll their body, and drop the heavy
+   shadow while the keyboard is up so it opens smoothly */
+.md.ctr>.frmhd,.md.ctr>.frmf{flex:none}
+.md.ctr>.frmb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.kb #mw .md.ctr,body.kb #mw .md.frm{max-height:calc(var(--vvh,100dvh) - 16px);box-shadow:none}
+body.kb #mw .ov{background:rgba(0,0,0,.66)}
+/* v182: one authoritative height for floating cards (ID specificity beats #mw .md) */
+#mw .md.ctr{max-height:min(76dvh,calc(var(--vvh,100dvh) - 30px))}
+body.kb #mw .md.ctr{max-height:calc(var(--vvh,100dvh) - 12px)}
+#mw .md.ctr>.frmhd,#mw .md.ctr>.frmf{flex:none}
+#mw .md.ctr>.frmb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.kb #mw .md{box-shadow:none}
 </style>
 <script id="v94-stockjs">
 /* v94: قايمة منتجات الصيدلية جوه شيت التعديل + تسجيل سحب/تسليم لكل منتج */
