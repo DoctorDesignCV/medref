@@ -1020,7 +1020,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.190';
+const APP_V='2026-12-26.191';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2188,8 +2188,12 @@ const arSel=(($('var')||{}).value||'');
 try{const vh=$('vap'),vf=$('vapf'),vt=$('vapt');if(vh||vf||vt){const dd=((vh||{}).value||'').split(',').filter(function(z){return z!==''}).map(Number).filter(function(z){return !isNaN(z)}),f=(vf||{}).value||'',tt=(vt||{}).value||'';o.ap=(dd.length||f||tt)?{days:dd,from:f,to:tt}:null}}catch(x){}
 o.vis=o.vis||[];
 const recs=o.vis.filter(v=>v.d===vd),lastR=recs.length?recs[recs.length-1]:null;let pushed=false;
-if(st){if(lastR&&(lastR.v||'')===st){if(nt)lastR.n=nt;if(arSel)lastR.ar=arSel}else{o.vis.push({d:vd,n:nt,v:st,ar:arSel});pushed=true}}
-else if(nt&&!lastR){o.vis.push({d:vd,n:nt,v:'',ar:arSel});pushed=true}
+if(lastR&&(lastR.v||'')===st){
+ /* v191: editing today's note updates the record and its note entry instead of leaving the old text behind */
+ const oldN=String(lastR.n||'').trim();
+ if(nt)lastR.n=nt;if(arSel)lastR.ar=arSel;
+ if(nt&&oldN&&oldN!==nt){const L0=nlog(o),m=L0.slice().reverse().find(x=>String(x.t||'')===String(vd)&&String(x.n||'').trim()===oldN);if(m)m.n=nt}
+}else if(st||!lastR){if(st||nt){o.vis.push({d:vd,n:nt,v:st,ar:arSel});pushed=true}}
 if(nt&&pushed){const L=nlog(o);L.push({id:uid(),t:vd,ts:Date.now(),n:nt})}
 o.ue=o.ue||{};o.ue.vis=1;
 o.last=(o.vis.map(v=>v.d).filter(Boolean).sort().pop())||'';
