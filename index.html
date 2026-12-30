@@ -1020,7 +1020,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.188';
+const APP_V='2026-12-26.189';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1591,15 +1591,16 @@ function ppList(d){
 const p=pGet(d)||{},ids=p.d||[],ws=wkStart(d),days=wkDays(ws);
 const term=(($('ppq')||{}).value||'').trim().toLowerCase();
 const fa=(($('ppa')||{}).value||''),fs=(($('pps')||{}).value||'');
-let arr=S.doctors.filter(o=>fa?inArea(o,fa):(!p.a||inArea(o,p.a)));
+let arr=S.doctors.filter(o=>fa?inArea(o,fa):(term?true:(!p.a||inArea(o,p.a))));
 if(fs)arr=arr.filter(o=>String(o.spec||'')===fs);
 if(term)arr=arr.filter(o=>arN((o.name||'')+' '+(o.spec||'')+' '+areasTxt(o)+' '+(o.clinic||'')+' '+(o.loc||'')).includes(arN(term)));
 arr.sort((x,y)=>String(x.name||'').localeCompare(String(y.name||''),'ar'));
-$('pplist').innerHTML=arr.length?arr.map(o=>{
+const hint=(term&&!fa&&p.a)?`<div class="mu" style="padding:6px 2px">بتدوّر في كل المناطق · خطة اليوم في ${E(p.a)}</div>`:'';
+$('pplist').innerHTML=hint+(arr.length?arr.map(o=>{
  const on=ids.indexOf(o.id)>=0,last=(o.vis||[]).slice(-1)[0]||{};
  const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]&&v.v==='met');
  const ad=pAddr(o);
- return `<button class="pitem${on?' on':''}" data-paddd="${d}|${o.id}"><span class="pcol"><span class="prow1"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار الأسبوع ده</span>':''}</span>${ad?`<span class="padr">${E(ad)}</span>`:`<span class="padr">${E(o.area||'')}</span>`}</span><span class="pck">${on?'✓':''}</span></button>`}).join(''):'<div class="mu">مفيش دكاترة في المنطقة دي.</div>';
+ return `<button class="pitem${on?' on':''}" data-paddd="${d}|${o.id}"><span class="pcol"><span class="prow1"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار الأسبوع ده</span>':''}</span>${ad?`<span class="padr">${E(ad)}</span>`:`<span class="padr">${E(o.area||'')}</span>`}</span><span class="pck">${on?'✓':''}</span></button>`}).join(''):`<div class="mu">${term?'مفيش دكتور بالاسم ده في أي منطقة.':'مفيش دكاترة في المنطقة دي.'}</div>`);
 }
 function planMove(d,i){
 const p=pGet(d);if(!p||!p.d[i])return;
