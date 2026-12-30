@@ -1020,7 +1020,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.189';
+const APP_V='2026-12-26.190';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1261,7 +1261,8 @@ function dayNotes(d,dv){
 const out=[],seen={};
 const add=v=>{const t=String((v&&v.n)||'').trim();if(!t)return;const k=arN(t);if(seen[k])return;seen[k]=1;out.push({n:t})};
 (d.vis||[]).forEach(v=>{if(v.d===dv)add(v)});
-nlog(d).forEach(n=>{if(n.t===dv)add(n)});
+/* v190: notes typed on the doctors page are his own and never go into the day's report —
+   only what he writes while recording the visit does. */
 return out}
 function nRecover(d,txt){const t=String(txt||'').trim();if(!t)return'';
 const vs=(d.vis||[]).filter(v=>String(v.n||'').trim()&&v.d);
