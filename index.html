@@ -1020,7 +1020,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-26.191';
+const APP_V='2026-12-31.193';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1420,6 +1420,67 @@ restD.forEach(function(r0){var ns2=dayNotes(r0,dv);
 pages.push(cv);
 return pages;
 }
+function docsTree(){
+const ds=(S.doctors||[]).slice();
+const ai=a=>{const i=AREAS.indexOf(String(a||''));return i<0?999:i};
+const si=x=>{const i=SPECS.indexOf(String(x||''));return i<0?999:i};
+const byA={};ds.forEach(d=>{const a=String(d.area||'').trim()||'بدون منطقة';(byA[a]=byA[a]||[]).push(d)});
+return Object.keys(byA).sort((x,y)=>ai(x)-ai(y)||String(x).localeCompare(String(y),'ar')).map(a=>{
+ const byS={};byA[a].forEach(d=>{const sp=String(d.spec||'').trim()||'غير محدد';(byS[sp]=byS[sp]||[]).push(d)});
+ return {area:a,specs:Object.keys(byS).sort((x,y)=>si(x)-si(y)||String(x).localeCompare(String(y),'ar')).map(sp=>({spec:sp,docs:byS[sp].slice().sort((m,n)=>String(m.name||'').localeCompare(String(n.name||''),'ar'))}))};
+});
+}
+function docsText(){
+const tree=docsTree(),n=(S.doctors||[]).length;
+let out='قايمة الدكاترة — '+n+' دكتور\n';
+tree.forEach(a=>{out+='\n■ '+a.area+'\n';a.specs.forEach(g=>{out+='  — '+g.spec+'\n';g.docs.forEach(d=>{out+='     • '+String(d.name||'').trim()+'\n'})})});
+return out;
+}
+function docsPdfPages(){
+const W=1190,H=1684,M=72,LW=W-M*2;let pages=[],cv,cx,y=0;
+function start(){cv=document.createElement('canvas');cv.width=W;cv.height=H;cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.direction='rtl';cx.textAlign='right';y=M}
+function need(h){if(y+h>H-M){pages.push(cv);start()}}
+function text(t,size,weight,color,gap){cx.font=weight+' '+size+'px "Cairo",Tahoma,Arial,sans-serif';cx.fillStyle=color||'#111';
+ const words=String(t==null?'':t).split(/\s+/).filter(Boolean),lines=[];let line='';
+ for(const w of words){const t2=line?line+' '+w:w;if(cx.measureText(t2).width>LW&&line){lines.push(line);line=w}else line=t2}
+ if(line)lines.push(line);
+ lines.forEach(ln=>{need(size*1.7);cx.fillText(ln,W-M,y+size);y+=Math.round(size*1.6)});y+=gap||0}
+start();
+const ds=(S.doctors||[]).slice().sort((a,b)=>String(a.area||'').localeCompare(String(b.area||''),'ar')||String(a.spec||'').localeCompare(String(b.spec||''),'ar')||String(a.name||'').localeCompare(String(b.name||''),'ar'));
+text('قايمة الدكاترة',44,'800','#111',2);
+text('د أحمد التركي',23,'700','#333',2);
+text(ds.length+' دكتور',20,'700','#333',6);
+const tree=docsTree();
+tree.forEach(a=>{
+ need(80);y+=12;text('■ '+a.area,28,'800','#0f766e',4);
+ a.specs.forEach(g=>{
+  need(50);text('     '+g.spec,21,'700','#334155',2);
+  g.docs.forEach(d=>{need(34);text('          • '+String(d.name||'').trim(),23,'600','#111',2)});
+  y+=6;
+ });
+ y+=6;
+});
+if(y>M)pages.push(cv);
+return pages;
+}
+async function exportDocsPdf(){
+try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+let pages;try{pages=docsPdfPages()}catch(e){toast('تعذر تجهيز الملف');return}
+const imgs=pages.map(c=>({b:pdfBytes(c.toDataURL('image/jpeg',.82)),w:c.width,h:c.height}));
+const blob=makePdf(imgs),name='doctors-'+today()+'.pdf';
+const file=(typeof File!=='undefined')?new File([blob],name,{type:'application/pdf'}):null;
+if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+ try{await navigator.share({files:[file],title:'قايمة الدكاترة'});return}catch(e){if(e&&e.name==='AbortError')return}}
+try{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000);toast('الملف جاهز — احفظه من التنزيل');return}catch(e){}
+toast('المتصفح منع التنزيل');
+}
+function docsExport(){modal(`<div class="frmhd"><h2>📤 ابعت الدكاترة</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق">✕</button></div><div class="frmb"><div class="mu" style="margin:0 0 12px">${(S.doctors||[]).length} دكتور — الاسم والتخصص والمنطقة</div><button class="btn p" style="width:100%;margin-bottom:8px" data-dexpdf="1">📄 اعمل PDF</button><button class="btn" style="width:100%" data-dexsend="1">📋 ابعت كنص</button></div><div class="frmf"><button class="btn" data-x="1">إغلاق</button></div>`,'frm ctr')}
+async function shareDocsText(){
+const txt=docsText();
+if(navigator.share){try{await navigator.share({title:'قايمة الدكاترة',text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
+try{await navigator.clipboard.writeText(txt);toast('النص اتنسخ ✓');return}catch(e){}
+showDayText(txt,'قايمة الدكاترة');
+}
 async function exportPdf(dv){
 dv=dv||curDay();
 try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
@@ -1461,7 +1522,7 @@ docs.forEach(function(o){if(!seenP[o.id])all.push({d:o,pl:false})});
 all.sort(function(A,B){return recRank(A.d,dv)-recRank(B.d,dv)});
 const total=all.length;
 let h='<div class="drow"><div class="dstrip">'+stripDays().map(d=>{const n=dayIds(d).length,on=d===dv;return`<button class="dchip${on?' on':''}" data-dday="${d}"><b>${+String(d).slice(8)}</b><span>${DNL[wdOf(d)]}</span></button>`}).join('')+'</div><button class="dcal" data-dcal="1" aria-label="كل الأيام" title="كل الأيام"><b>📅</b></button></div>';
-let bar='<div class="card tbar"><div class="row tba"><span class="phc">'+total+' دكتور</span>'+'<button class="btn p sm" data-pickopen="1">➕ ضيف</button>'+(total?'<button class="btn sm" data-tpdf="1">🖨 PDF</button><button class="btn d sm" data-tclear="1">🗑 مسح</button>':'')+(isT?'':'<button class="btn sm" data-dtoday="1">↩ اليوم</button>')+'</div>'+(total?'<div class="row" style="margin-top:6px"><button class="btn sm send" data-tsend="1" style="flex:1;justify-content:center">📤 ابعت للـ Instinct</button></div>':'')+'</div>';h+=bar;
+let bar='<div class="card tbar"><div class="row tba"><span class="phc">'+total+' دكتور</span>'+'<button class="btn p sm" data-pickopen="1">➕ ضيف</button>'+(total?'<button class="btn sm" data-tpdf="1">🖨 PDF</button><button class="btn d sm" data-tclear="1">🗑 مسح</button>':'')+(isT?'':'<button class="btn sm" data-dtoday="1">↩ اليوم</button>')+'</div>'+(total?'<div class="row" style="margin-top:6px"><button class="btn sm send" data-tsend="1" style="flex:1;justify-content:center">📤 ابعت</button></div>':'')+'</div>';h+=bar;
 h+=total?(all.map(function(x,i){return tcard(x.d,i,nm,wd,dv,x.pl)}).join('')):`<div class="emp"><i>📅</i>${isT?'القايمة فاضية<br>ضيف الدكاترة اللي هتزورهم النهارده':'مفيش زيارات مسجلة في اليوم ده'}</div>`;
 $('view').innerHTML=h;stag();pgStore();
 }
@@ -1571,7 +1632,7 @@ $('phw').innerHTML=`<div class="phero tp"><div class="mesh"></div><svg class="ec
 let h='';
 h+=`<div class="pwk"><button class="pnav" data-pwk="-1" aria-label="الأسبوع اللي فات">›</button><b>${weekLabel(ws)}</b><button class="pnav" data-pwk="1" aria-label="الأسبوع الجاي">‹</button></div>`;
 if(!isNow)h+=`<div class="row" style="margin-bottom:8px"><button class="btn sm" data-pwnow="1" style="flex:1">↩ الأسبوع الحالي</button></div>`;
-h+=`<div class="row" style="margin-bottom:10px"><button class="btn p sm" data-wpdf="1" style="flex:1">📄 PDF</button><button class="btn sm" data-wsend="1" style="flex:1">📤 ابعت للـ Instinct</button></div>`;
+h+=`<div class="row" style="margin-bottom:10px"><button class="btn p sm" data-wpdf="1" style="flex:1">📄 PDF</button><button class="btn sm" data-wsend="1" style="flex:1">📤 ابعت</button></div>`;
 h+=`<div class="pdhint">اضغط مطول على أي دكتور واسحبه فوق أو تحت لتغيير ترتيبه</div>`;
 h+=days.map(d=>planDayCard(d)).join('');
 h+=`<div class="row" style="margin:4px 0 16px"><button class="btn sm" data-wcopy="1" style="flex:1">📋 انسخ خطة الأسبوع اللي فات</button><button class="btn sm d" data-wclear="1" style="flex:none">🗑</button></div>`;
@@ -1720,7 +1781,7 @@ if(tab==='plan')return drawPlan(a);
 if(tab==='kit')return drawKit(a);
 const c=CFG[tab];
 $('phw').innerHTML=`<div class="phero"><div class="mesh"></div><svg class="ecg" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 22H100L112 22L120 6L130 36L140 14L148 22H250L262 22L270 8L280 34L290 16L298 22H400"/></svg><div class="hbrand"><div class="htools">${iconBtns('ib')}<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">${IC.fs}</button></div></div><div class="hcontent"><div class="hlogo">${c.ic}</div><h1>${c.t}</h1></div></div>`;
-let h=`<div class="ph"><div class="pht"><span class="phc" id="phc">${(S[tab]||[]).length} ${c.one}</span><div class="sp"></div>${tab==='pharmacies'&&(S.pharmacies||[]).length?`<button class="btn sm d" data-phclear="1" aria-label="مسح كل الصيدليات" title="مسح كل الصيدليات">🗑</button>`:''}</div><input class="srch" id="q" placeholder="🔍 بحث في ${c.t}" value="${E(q)}"></div>`;
+let h=`<div class="ph"><div class="pht"><span class="phc" id="phc">${(S[tab]||[]).length} ${c.one}</span><div class="sp"></div>${tab==='doctors'&&(S.doctors||[]).length?`<button class="btn sm" data-dexp="1" aria-label="ابعت كل الدكاترة" title="ابعت كل الدكاترة">📤</button>`:''}${tab==='pharmacies'&&(S.pharmacies||[]).length?`<button class="btn sm d" data-phclear="1" aria-label="مسح كل الصيدليات" title="مسح كل الصيدليات">🗑</button>`:''}</div><input class="srch" id="q" placeholder="🔍 بحث في ${c.t}" value="${E(q)}"></div>`;
 if(tab==='pharmacies'){const dueT=S.pharmacies.reduce((n,p)=>n+(+p.due||0),0),dueN=S.pharmacies.filter(p=>+p.due>0).length,leftT=S.pharmacies.reduce((n,p)=>n+stats(p).l,0);
 h+='<div class="phsum">'
 +'<div class="cell '+(dueN?'w':'')+'"><b>'+dueN+'</b><span>عليهم مستحق</span></div>'
@@ -1733,7 +1794,9 @@ $('q').oninput=e=>{q=e.target.value;clearTimeout(sT);sT=setTimeout(()=>list(0),9
 }
 function specOK(o){if(!sf)return true;const sp=(o.spec||'').trim();return sf==='#none'?sp==='':sp===sf}
 function match(o){const s=arN(q);if(af&&!inArea(o,af))return false;if(!specOK(o))return false;return!s||arN(JSON.stringify(o)).includes(s)}
-function specRow(){const list=specsIn(af).map(x=>x===''?'#none':x);return '<div class="chips" id="specrow">'+['',...list].map(v=>`<button class="f ${sf===v?'on':''}" data-sf="${E(v)}">${v===''?'كل التخصصات':(v==='#none'?'غير محدد':E(v))}</button>`).join('')+'</div>'}
+function specRow(){const list=specsIn(af).map(x=>x===''?'#none':x);return '<div class="chips" id="specrow">'+['',...list].map(v=>`<button class="f ${sf===v?'on':''}" data-sf="${E(v)}">${v===''?'كل التخصصات':(v==='#none'?'غير محدد':E(v))}</button>`).join('')+'<button class="f" data-sm="1">⚙️ التخصصات</button></div>'}
+/* v192: manage the specialty list the same way as areas */
+function sm(){const L=specList();modal(`<h2>⚙️ التخصصات</h2>${L.length?L.map((a,i)=>`<div class="card" style="padding:10px"><div class="row"><b class="sp">${E(a)}</b><button class="btn d" data-dsp="${i}">حذف</button></div></div>`).join(''):'<div class="mu">مفيش تخصصات مضافة</div>'}<input id="ns" placeholder="اسم تخصص جديد"><div class="row"><button class="btn p sp" data-sa="1">➕ إضافة تخصص</button><button class="btn" data-x="1">إغلاق</button></div>`)}
 function list(an){
 const a=S[tab].filter(match),c=CFG[tab],pc=$('phc');$('list').className=an?'':'na';if(pc)pc.textContent=a.length+' '+c.one;
 if(!a.length){$('list').innerHTML=`<div class="emp"><i>${c.ic}</i>مفيش ${c.t} هنا لسه<br>اضغط + عشان تضيف ${c.one}</div>`;return}
@@ -2073,6 +2136,9 @@ if(d.tplan)return go('plan');
 if(d.pwk!==undefined){pwk=dAdd(planWeek(),(+d.pwk)*7);drawPlan();return}
 if(d.pwnow){pwk=wkStart(today());drawPlan();return}
 if(d.wpdf){exportWeekPdf(planWeek());return}
+if(d.dexp){docsExport();return}
+if(d.dexpdf){closeM();exportDocsPdf();return}
+if(d.dexsend){closeM();shareDocsText();return}
 if(d.wsend){sendWeek(planWeek());return}
 if(d.wcopy){planCopyPrev();return}
 if(d.wclear){planClear();return}
@@ -2229,6 +2295,9 @@ if(d.locmenu){const pop=t.parentNode.querySelector('.locpop');if(pop)pop.hidden=
 if(d.locclose){const pop=t.closest('.locpop');if(pop)pop.hidden=true;return}
 if(d.gps){const pop=t.closest('.locpop');if(pop)pop.hidden=true;const i=document.querySelector('#fm [name=loc]');try{navigator.geolocation.getCurrentPosition(p=>{i.value='https://maps.google.com/?q='+p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);toast('تم التقاط الموقع 📍')},()=>toast('الموقع غير متاح، الصق رابط الخريطة'),{enableHighAccuracy:true,timeout:10000})}catch(x){toast('الموقع غير متاح، الصق رابط الخريطة')}return}
 if(d.am)return am();
+if(d.sm)return sm();
+if(d.sa){const i=$('ns'),v=((i&&i.value)||'').trim();if(!v){toast('اكتب اسم التخصص الأول');return}addSpec(v);toast('اتضاف التخصص ✓');sm();draw();return}
+if(d.dsp!==undefined){const L=specList(),v=L[+d.dsp];if(v){S.specs=(S.specs||[]).filter(x=>String(x||'').trim()!==v);save();draw();sm();toast('اتشال')}return}
 if(d.aa){const v=($('na').value||'').trim();if(!v)return;if(AREAS.includes(v)){toast('المنطقة موجودة بالفعل');return}AREAS.push(v);save();am();draw();toast('تمت إضافة المنطقة ✅');return}
 if(d.da!==undefined){const a=AREAS[+d.da],n=[...S.pharmacies,...S.doctors].filter(o=>o.area===a).length;if(n){toast('فيها '+n+' سجل، غيّر منطقتهم الأول');return}AREAS.splice(+d.da,1);if(af===a)af='';save();am();draw();return}
 if(d.tg){modal(`<h2>🎯 الهدف الشهري</h2><label>عدد الزيارات المستهدفة</label><input id="tv" type="number" value="${S.target}"><div class="row"><button class="btn p sp" data-ts="1">حفظ</button><button class="btn" data-x="1">إلغاء</button></div>`);return}
