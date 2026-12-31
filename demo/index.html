@@ -1158,7 +1158,8 @@ function migrateSpecs(){
   if(Array.isArray(S.specs)){const nx=[];S.specs.forEach(v=>{const e=SPEC_AR[String(v||'').trim()]||String(v||'').trim();if(e&&nx.indexOf(e)<0)nx.push(e)});if(nx.join('|')!==S.specs.join('|')){S.specs=nx;ch=1}}
   if(ch)save();
 }
-function specList(){const L=(Array.isArray(S.specs)?S.specs:[]).map(x=>String(x||'').trim()).filter(Boolean);
+function specBase(){if(!S.specsInit){S.specs=(Array.isArray(S.specs)&&S.specs.length)?S.specs.slice():SPECS.slice();S.specsInit=1;save()}return Array.isArray(S.specs)?S.specs:[]}
+function specList(){const L=specBase().map(x=>String(x||'').trim()).filter(Boolean);
 const u=[];L.forEach(x=>{if(u.indexOf(x)<0)u.push(x)});return u.sort((a,b)=>a.localeCompare(b,'ar'))}
 function addSpec(v){v=String(v||'').trim();if(!v)return;if(!Array.isArray(S.specs))S.specs=[];
 if(S.specs.indexOf(v)<0){S.specs.push(v);S.specs.sort((a,b)=>a.localeCompare(b,'ar'));save()}}
@@ -1169,7 +1170,7 @@ el.innerHTML=`<div class="spsh"><div class="frmhd"><h2>التخصص</h2><div cla
 document.body.appendChild(el)}
 function specSet(v){const h=$('specval'),t=$('spectxt');if(h)h.value=v;if(t)t.textContent=v||'بدون تخصص';
 const o=$('spov');if(o)o.remove()}
-function specsIn(area){const st=new Set();SPECS.forEach(x=>st.add(x));
+function specsIn(area){const st=new Set();specBase().forEach(x=>st.add(x));
 S.doctors.forEach(d=>{if(area&&d.area!==area)return;const v=(d.spec||'').trim();if(v&&SPECS.indexOf(v)<0)st.add(v)});
 return [...st].sort((x,y)=>{const i=SPECS.indexOf(x),j=SPECS.indexOf(y);if(i>=0&&j>=0)return i-j;if(i>=0)return -1;if(j>=0)return 1;return String(x).localeCompare(String(y))})}
 function migrateDays(){let ch=0;const D=daysObj();
