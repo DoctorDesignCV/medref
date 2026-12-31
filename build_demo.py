@@ -1,0 +1,25 @@
+import re, json, shutil, os
+src = open('index.html', encoding='utf-8').read()
+d = src
+# brand
+d = d.replace('د أحمد التركي', 'ميد ريف').replace('أحمد التركي', 'ميد ريف')
+# version + cache
+d = re.sub(r"const APP_V='[^']*';", "const APP_V='2026-12-31.1';", d, 1)
+d = re.sub(r"medref-v\d+", "medref-demo-v1", d)
+# own storage namespace so the demo never touches his real data
+d = d.replace("const KEY='medref_v1',THK='medref_theme';", "const KEY='medref_demo_v1',THK='medref_demo_theme';")
+d = d.replace("localStorage.getItem('medref_seed_ver')", "localStorage.getItem('medref_demo_seed_ver')")
+d = d.replace("localStorage.setItem('medref_seed_ver',sv)", "localStorage.setItem('medref_demo_seed_ver',sv)")
+d = d.replace("localStorage.getItem(\"medref_theme\")", "localStorage.getItem(\"medref_demo_theme\")")
+d = d.replace("localStorage.getItem('medref_snd')", "localStorage.getItem('medref_demo_snd')")
+d = d.replace("localStorage.setItem('medref_snd'", "localStorage.setItem('medref_demo_snd'")
+os.makedirs('demo', exist_ok=True)
+open('demo/index.html', 'w', encoding='utf-8').write(d)
+# sw + version
+sw = open('sw.js', encoding='utf-8').read()
+sw = re.sub(r"const V='[^']*',C='[^']*';", "const V='2026-12-31.1',C='medref-demo-v1';", sw)
+open('demo/sw.js', 'w', encoding='utf-8').write(sw)
+json.dump({"v": "2026-12-31.1", "cache": "medref-demo-v1"}, open('demo/version.json', 'w'))
+for f in ['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png']:
+    if os.path.exists(f) and not os.path.exists('demo/'+f): shutil.copy(f, 'demo/'+f)
+print('demo rebuilt', len(d))
