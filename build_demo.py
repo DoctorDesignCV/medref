@@ -22,6 +22,15 @@ new_save = "const save=()=>{DATA++;try{toast('نسخة عرض — التعديل
 assert old_save in d
 d = d.replace(old_save, new_save)
 
+
+# no real territory names in the demo header
+d = d.replace('<div class="hpills"><span>كفر الشيخ</span><span>الحامول</span><span>بلطيم</span><span>بيلا</span></div>',
+              '<div class="hpills"><span>المركز</span><span>غرب المدينة</span><span>الشمال</span><span>الشرق</span></div>')
+
+
+d = d.replace("'كفر الشيخ سنتر'", "'المركز'")
+d = d.replace("12 دكتور كفر الشيخ سنتر", "12 دكتور من الباندل")
+
 os.makedirs('demo', exist_ok=True)
 open('demo/index.html', 'w', encoding='utf-8').write(d)
 # sw + version

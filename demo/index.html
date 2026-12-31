@@ -1008,7 +1008,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <div class="hlogo">🩺</div>
 <h1>ميد ريف</h1>
 <p id="sub">مرجع المندوب الطبي</p>
-<div class="hpills"><span>كفر الشيخ</span><span>الحامول</span><span>بلطيم</span><span>بيلا</span></div>
+<div class="hpills"><span>المركز</span><span>غرب المدينة</span><span>الشمال</span><span>الشرق</span></div>
 </div>
 </header>
 <div id="phw"></div>
@@ -1101,7 +1101,7 @@ const ar=[...(S.areas||[])];(SEED.areas||[]).forEach(a=>{if(!ar.includes(a))ar.p
 localStorage.setItem('medref_demo_seed_ver',sv);
 try{save()}catch(e){}
 }
-/* ===== v38: شيل حالات الزيارة اللي اتزرعت من الباندل (12 دكتور كفر الشيخ سنتر) مرة واحدة ===== */
+/* ===== v38: شيل حالات الزيارة اللي اتزرعت من الباندل (12 دكتور من الباندل) مرة واحدة ===== */
 const VCLR='2026-12-22.5';
 const SEEDCLR=[['د/ ناصر سعيد','كلمته على تاتشو بلس وفلورين، وقال تمام تابع معايا وإن شاء الله نكتب.'],['د/ محمود ترك','كلمته على تاتشو بلس وفلورين، وقال تمام حاضر تابع معايا.'],['د/ حمدي إسماعيل','كان متجاوب جداً، وعجبه تاتشو بلس وفلورين، وقال تابع معايا وإن شاء الله نكتب.'],['د/ محمد عباس',''],['د/ محمد عمران',''],['د/ أحمد فؤاد','النهارده قفل الزيارة لحد انتهاء الكشوفات، والأسيستنت قالت أجي بكره الساعة ٢:٠٠.'],['د/ هاني الشاذلي',''],['د/ عبد الله شحاتة',''],['د/ هدير الهنداوي',''],['د/ وسام عبد الغفار',''],['د/ عمرو رزق',''],['د/ جيهان','']];
 function clearSeedVisits(){
@@ -1109,7 +1109,7 @@ if(S.vclr===VCLR)return;
 const nm=x=>String(x||'').replace(/^\s*د\s*[\/\.،]?\s*/,'').replace(/\s+/g,' ').trim();
 SEEDCLR.forEach(function(it){
  const name=it[0],note=String(it[1]||'').trim();
- const o=(S.doctors||[]).find(d=>nm(d.name)===nm(name)&&String(d.area||'')==='كفر الشيخ سنتر');
+ const o=(S.doctors||[]).find(d=>nm(d.name)===nm(name)&&String(d.area||'')==='المركز');
  if(!o)return;
  if(Array.isArray(o.vis))o.vis=o.vis.filter(v=>!(String(v.d||'')==='2026-12-21'&&String(v.n||'').trim()===note));
  if(String(o.last||'')==='2026-12-21'&&!(o.vis||[]).some(v=>String(v.d||'')==='2026-12-21'))delete o.last;
