@@ -997,6 +997,12 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 #mw .md.bkm .mu{color:rgba(255,255,255,.55)}
 #mw .md.bkm .btn{background:rgba(255,255,255,.07)!important;color:#fff;border:1px solid rgba(255,255,255,.09)}
 </style>
+<style id="v198-perf">
+body.scrll #scr{-webkit-mask-image:none!important;mask-image:none!important}
+body.scrll .card{box-shadow:none!important}
+body.scrll .mesh,body.scrll .ecg{animation-play-state:paused!important}
+body.scrll nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -4655,6 +4661,39 @@ function burst(){resync();setTimeout(resync,120);setTimeout(resync,420);setTimeo
 document.addEventListener('visibilitychange',function(){if(!document.hidden)burst()});
 window.addEventListener('pageshow',burst);
 window.addEventListener('focus',function(){setTimeout(resync,120)});
+})();
+</script>
+<script id="v198-layout">
+/* v198: coming back from the share sheet can leave the shell sized to a stale viewport. */
+(function(){
+function relayout(){
+ try{
+  document.body.classList.remove('kb');
+  var r=document.documentElement.style;
+  r.setProperty('--kb','0px');r.setProperty('--vvh',window.innerHeight+'px');r.setProperty('--vvt','0px');
+  document.body.style.height='';
+  try{if(typeof kbApply==='function')kbApply()}catch(e){}
+  try{if(typeof draw==='function')draw()}catch(e){}
+ }catch(e){}
+}
+window.__relayout=relayout;
+try{
+ if(navigator.share){var o=navigator.share.bind(navigator);
+  navigator.share=function(d){var pr;try{pr=o(d)}catch(e){return Promise.reject(e)}
+   return pr.then(function(v){[120,450,1100].forEach(function(ms){setTimeout(relayout,ms)});return v},
+                  function(e){[120,450,1100].forEach(function(ms){setTimeout(relayout,ms)});throw e})}}
+}catch(e){}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){[80,400,900].forEach(function(ms){setTimeout(relayout,ms)})}});
+addEventListener('pageshow',function(){[80,400,900].forEach(function(ms){setTimeout(relayout,ms)})});
+addEventListener('focus',function(){setTimeout(relayout,200)});
+})();
+/* scroll: drop the expensive mask/blur while the finger is moving */
+(function(){
+var s=document.getElementById('scr');if(!s)return;var tk=null;
+s.addEventListener('scroll',function(){
+ document.body.classList.add('scrll');
+ clearTimeout(tk);tk=setTimeout(function(){document.body.classList.remove('scrll')},170);
+},{passive:true});
 })();
 </script>
 </body>
