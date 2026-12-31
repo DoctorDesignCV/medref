@@ -541,7 +541,8 @@ html{height:100%;overflow:hidden;background:var(--bg)}
 html body{position:fixed;left:0;right:0;top:0;bottom:0;margin:0;padding:0!important;display:flex;flex-direction:column;overflow:hidden}
 #scr{flex:1 1 auto;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:none;padding-bottom:20px}
 #scr::-webkit-scrollbar{display:none}
-#scr{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)}
+/* v199: نفس تدرّج النهاية، لكن كطبقة ثابتة بدل mask على حاوية بتتمرر (أخف بكتير) */
+body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:16px;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--bg));pointer-events:none;z-index:6}
 body.mo #scr{overflow:hidden}
 /* only while the keyboard is up does the shell follow the visual viewport */
 html body.kb:not(.mo){top:var(--at,0px);bottom:auto;height:var(--ah,100dvh)}
@@ -997,12 +998,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 #mw .md.bkm .mu{color:rgba(255,255,255,.55)}
 #mw .md.bkm .btn{background:rgba(255,255,255,.07)!important;color:#fff;border:1px solid rgba(255,255,255,.09)}
 </style>
-<style id="v198-perf">
-body.scrll #scr{-webkit-mask-image:none!important;mask-image:none!important}
-body.scrll .card{box-shadow:none!important}
-body.scrll .mesh,body.scrll .ecg{animation-play-state:paused!important}
-body.scrll nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-</style>
+
 </head>
 <body>
 <div id="scr">
@@ -1026,7 +1022,7 @@ body.scrll nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!impor
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-31.198';
+const APP_V='2026-12-31.199';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -4688,13 +4684,7 @@ addEventListener('pageshow',function(){[80,400,900].forEach(function(ms){setTime
 addEventListener('focus',function(){setTimeout(relayout,200)});
 })();
 /* scroll: drop the expensive mask/blur while the finger is moving */
-(function(){
-var s=document.getElementById('scr');if(!s)return;var tk=null;
-s.addEventListener('scroll',function(){
- document.body.classList.add('scrll');
- clearTimeout(tk);tk=setTimeout(function(){document.body.classList.remove('scrll')},170);
-},{passive:true});
-})();
+
 </script>
 </body>
 
