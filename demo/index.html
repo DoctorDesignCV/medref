@@ -1023,7 +1023,7 @@ const KEY='medref_demo_v1',THK='medref_demo_theme';
 const APP_V='2026-12-31.1';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
-try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+/* demo build: no saved state is restored */
 /* A newer data.js lands as a merge, not a reset: new records arrive, bundle-owned fields
    update on records that already exist, and anything the user edited himself stays his. */
 const BFIELDS={calls:['title','tag','text'],products:['name','price','url','desc','img'],
@@ -1125,7 +1125,7 @@ if($('phw').innerHTML!==c.hero)$('phw').innerHTML=c.hero;
 return true}
 function pgStore(){const v=$('view');PGC.set(pgKey(),{nodes:[...v.childNodes],hero:$('phw').innerHTML});
 if(PGC.size>8){const it=PGC.keys();for(let i=0;i<PGC.size-8;i++)PGC.delete(it.next().value)}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذر الحفظ على الجهاز')}DATA++;bkSync()};
+const save=()=>{DATA++;try{toast('نسخة عرض — التعديل مش بيتحفظ')}catch(e){}};
 const arN=t=>String(t==null?'':t).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);

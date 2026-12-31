@@ -13,6 +13,15 @@ d = d.replace("localStorage.setItem('medref_seed_ver',sv)", "localStorage.setIte
 d = d.replace("localStorage.getItem(\"medref_theme\")", "localStorage.getItem(\"medref_demo_theme\")")
 d = d.replace("localStorage.getItem('medref_snd')", "localStorage.getItem('medref_demo_snd')")
 d = d.replace("localStorage.setItem('medref_snd'", "localStorage.setItem('medref_demo_snd'")
+
+# demo is for showing, not for use: never restore or persist anything
+d = d.replace("try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}",
+              "/* demo build: no saved state is restored */")
+old_save = "const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذر الحفظ على الجهاز')}DATA++;bkSync()};"
+new_save = "const save=()=>{DATA++;try{toast('نسخة عرض — التعديل مش بيتحفظ')}catch(e){}};"
+assert old_save in d
+d = d.replace(old_save, new_save)
+
 os.makedirs('demo', exist_ok=True)
 open('demo/index.html', 'w', encoding='utf-8').write(d)
 # sw + version
