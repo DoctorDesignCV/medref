@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ميد ريف — برنامج المندوب الميداني</title>
+<meta name="description" content="برنامج زيارات للمندوب الطبي: دكاترتك وصيدلياتك وخطة أسبوعك في تطبيق واحد، وتقرير يوم جاهز PDF أو رسالة واتساب لمديرك.">
+<style>
+:root{--bg:#04100f;--card:#0a1f1d;--line:rgba(47,212,180,.22);--pr:#2fd4b4;--tx:#e9f6f3;--mu:#8fb3ac}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,#0d3b35 0%,var(--bg) 60%);color:var(--tx);
+font-family:"Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:0 20px}
+header{padding:26px 0 8px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo i{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#2fd4b4,#1b9c86);display:grid;place-items:center;color:#052521;font-style:normal;font-weight:900}
+.cta{background:linear-gradient(90deg,#2fd4b4,#6ee0ca);color:#06231f;padding:12px 22px;border-radius:40px;font-weight:800;text-decoration:none;display:inline-block;box-shadow:0 10px 30px rgba(47,212,180,.25)}
+.hero{padding:38px 0 10px;text-align:center}
+.hero h1{font-size:34px;line-height:1.45;letter-spacing:-.3px}
+.hero h1 span{color:var(--pr)}
+.hero p{color:var(--mu);font-size:17px;max-width:620px;margin:14px auto 22px}
+.hero .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ghost{border:1px solid var(--line);color:var(--tx);padding:12px 22px;border-radius:40px;text-decoration:none;font-weight:700}
+video{width:auto;max-width:300px;max-height:540px;border-radius:26px;display:block;margin:30px auto 0;border:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+section{padding:46px 0 6px}
+h2{font-size:23px;margin-bottom:6px}
+.sub{color:var(--mu);font-size:15px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card b{display:block;margin-bottom:6px;font-size:16px}
+.card p{color:var(--mu);font-size:14.5px;line-height:1.8}
+.price{background:linear-gradient(160deg,#0c2b27,#08201d);border:1px solid var(--line);border-radius:24px;padding:26px;text-align:center;margin-top:14px}
+.price .num{font-size:40px;font-weight:900;color:var(--pr)}
+.price .num small{font-size:15px;color:var(--mu);font-weight:600}
+.price ul{list-style:none;margin:16px auto;max-width:420px;text-align:right}
+.price li{padding:7px 0;color:#cfe8e3;font-size:15px}
+.price li::before{content:"✓";color:var(--pr);margin-left:8px;font-weight:900}
+.faq .card{margin-bottom:10px}
+footer{padding:40px 0 60px;text-align:center;color:var(--mu);font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+.wa{position:fixed;inset-inline-start:18px;bottom:18px;background:#25d366;color:#04231a;font-weight:900;padding:14px 20px;border-radius:40px;text-decoration:none;box-shadow:0 12px 30px rgba(37,211,102,.3);z-index:9}
+@media(max-width:560px){.hero h1{font-size:26px}.hero p{font-size:15.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><i>+</i> ميد ريف</div>
+  <a class="cta" href="https://wa.me/201040648517?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%8A%D8%AF%20%D8%B1%D9%8A%D9%81">كلمني واتساب</a>
+</header>
+
+<div class="hero">
+  <h1>برنامج المندوب الميداني<br><span>زياراتك وتقريرك في مكان واحد</span></h1>
+  <p>دكاترتك وصيدلياتك، خطة أسبوعك، وتسجيل الزيارة بدوسة واحدة — وتقرير اليوم جاهز PDF أو رسالة واتساب تبعتها لمديرك على طول.</p>
+  <div class="row">
+    <a class="cta" href="https://wa.me/201040648517?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%8A%D8%AF%20%D8%B1%D9%8A%D9%81">اطلبه على واتساب</a>
+    <a class="ghost" href="demo/">شوف نسخة العرض</a>
+  </div>
+  <video controls playsinline preload="metadata" poster="poster.jpg">
+    <source src="medref-30s.mp4" type="video/mp4">
+  </video>
+</div>
+
+<section>
+  <h2>بيعمل إيه في يومك</h2>
+  <div class="sub">مش نظام شركة معقد. حاجة صغيرة بتشتغل من موبايلك إنت.</div>
+  <div class="grid">
+    <div class="card"><b>زيارات اليوم جاهزة</b><p>بتفتح تلاقي دكاترة النهاردة بالترتيب، بميعاد كل واحد ومنطقته وتخصصه.</p></div>
+    <div class="card"><b>تسجيل بدوسة</b><p>اتقابل، غايب، ولا قافل — وتكتب ملاحظتك وتحفظ. الكارت بياخد لونه على طول.</p></div>
+    <div class="card"><b>خطة الأسبوع</b><p>تختار المنطقة، تضيف الدكاترة، وترتبهم بالسحب. وتطلّعها PDF لمديرك.</p></div>
+    <div class="card"><b>تقرير اليوم</b><p>ملف PDF منسق، أو رسالة واتساب جاهزة تلصقها في جروب الشركة.</p></div>
+    <div class="card"><b>ملف كل دكتور</b><p>عنوانه ومواعيده وآخر زيارة وكل الملاحظات اللي كتبتها عليه.</p></div>
+    <div class="card"><b>الصيدليات</b><p>كل منتج سيبته، وكل اللي اتصرف، والمتبقي عند كل صيدلية.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>السعر</h2>
+  <div class="sub">سعر واحد في السنة، من غير مفاجآت.</div>
+  <div class="price">
+    <div class="num">٧٥٠ <small>جنيه / سنة</small></div>
+    <div style="color:var(--mu);font-size:14px">سعر التأسيس لأول ٢٠ مندوب — بعدها ١٢٠٠ جنيه</div>
+    <ul>
+      <li>نسخة باسمك على موبايلك</li>
+      <li>دكاترة وصيدليات من غير حد أقصى</li>
+      <li>خطة أسبوع وتقارير PDF وواتساب</li>
+      <li>تحديثات ودعم على الواتساب</li>
+    </ul>
+    <a class="cta" href="https://wa.me/201040648517?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D9%81%D8%B9%D9%91%D9%84%20%D9%85%D9%8A%D8%AF%20%D8%B1%D9%8A%D9%81">فعّلهولي</a>
+    <div style="color:var(--mu);font-size:13px;margin-top:10px">الدفع فودافون كاش أو إنستاباي</div>
+  </div>
+</section>
+
+<section class="faq">
+  <h2>أسئلة بتتكرر</h2>
+  <div class="card"><b>بيشتغل على أي موبايل؟</b><p>أي موبايل بيفتح إنترنت. بتضيفه على الشاشة الرئيسية ويفتح زي أي تطبيق.</p></div>
+  <div class="card"><b>بياناتي فين؟</b><p>على موبايلك إنت. مفيش حد تاني بيشوفها، وفيه نسخة احتياطية تنزّلها على جهازك.</p></div>
+  <div class="card"><b>محتاج إنترنت؟</b><p>لا، بيفتح ويشتغل من غير نت. النت بيحتاج بس لو عايز تبعنّي التقرير.</p></div>
+  <div class="card"><b>ينفع لفريق؟</b><p>النسخة الحالية للمندوب الفرد. نسخة الفريق بتتفق لوحدها.</p></div>
+</section>
+
+<footer>ميد ريف — برنامج المندوب الميداني · أحمد التركي</footer>
+</div>
+<a class="wa" href="https://wa.me/201040648517?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%8A%D8%AF%20%D8%B1%D9%8A%D9%81">واتساب</a>
+</body>
+</html>
