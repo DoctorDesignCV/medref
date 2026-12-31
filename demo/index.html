@@ -1061,12 +1061,30 @@ function normApDays(){
   a.days=out;
  });
 }
+function delRec(k,i){
+S[k]=(S[k]||[]).filter(x=>x.id!==i);
+const D=(S.del=S.del||{});const a=Array.isArray(D[k])?D[k]:(D[k]=[]);
+if(a.indexOf(i)<0)a.push(i);
+if(k==='doctors'){
+const P=planObj();Object.keys(P).forEach(dd=>{const q=P[dd];if(q&&Array.isArray(q.d))q.d=q.d.filter(x=>x!==i)});
+try{const Dd=daysObj();Object.keys(Dd).forEach(dd=>{if(Array.isArray(Dd[dd]))Dd[dd]=Dd[dd].filter(x=>x!==i)})}catch(e){}
+}
+save();
+}
+function delSpec(v){
+const t=String(v||'').trim();if(!t)return;
+S.specs=(S.specs||[]).filter(x=>String(x||'').trim()!==t);
+const D=(S.del=S.del||{});const a=Array.isArray(D.specs)?D.specs:(D.specs=[]);
+if(a.indexOf(t)<0)a.push(t);
+save();
+}
 function mergeSeed(){
 const sv=(window.SEED&&SEED.ver)||'',lv=localStorage.getItem('medref_demo_seed_ver')||'';
 if(!sv||sv===lv)return;
 ['calls','products','pharmacies','doctors'].forEach(k=>{
 const arr=S[k]||(S[k]=[]);
 (SEED[k]||[]).forEach(seed=>{
+ if(((S.del&&S.del[k])||[]).indexOf(seed.id)>=0)return;
  const cur=arr.find(x=>x.id===seed.id);
  if(!cur){
   const nm=x=>String(x||'').replace(/^\s*د\s*[\/\.،]?\s*/,'').replace(/\s+/g,' ').trim();
@@ -1095,11 +1113,11 @@ Object.keys(sp).forEach(d=>{
  if(!cur||typeof cur!=='object'){P[d]={a:String(src.a||''),d:(src.d||[]).slice(),n:String(src.n||'')};return}
  if(!cur.a&&src.a)cur.a=src.a;
  if(!Array.isArray(cur.d))cur.d=[];
- (src.d||[]).forEach(id=>{if(cur.d.indexOf(id)<0)cur.d.push(id)});
+ const _dd=(S.del&&S.del.doctors)||[];(src.d||[]).forEach(id=>{if(cur.d.indexOf(id)<0&&_dd.indexOf(id)<0)cur.d.push(id)});
  if(!String(cur.n||'').trim()&&src.n)cur.n=src.n;
 });
 }catch(e){}
-const ar=[...(S.areas||[])];(SEED.areas||[]).forEach(a=>{if(!ar.includes(a))ar.push(a)});S.areas=ar;
+const ar=[...(S.areas||[])];const _da=(S.del&&S.del.areas)||[];(SEED.areas||[]).forEach(a=>{if(!ar.includes(a)&&_da.indexOf(a)<0)ar.push(a)});S.areas=ar;
 localStorage.setItem('medref_demo_seed_ver',sv);
 try{save()}catch(e){}
 }
@@ -2189,7 +2207,7 @@ if(d.pg){rippleAt(t,e);dropSfx();const id=d.pg;setTimeout(()=>pdetailGlow(id),17
 if(d.cg){openSfx();const id=d.cg;setTimeout(()=>cdetailGlow(id),110);return}
 if(d.save){const[k,i]=d.save.split('|');return saveForm(k,i)}
 if(d.askdel){const[k,i]=d.askdel.split('|');modal(`<h2>تأكيد الحذف</h2><div class="mu">هتتحذف نهائيًا. متأكد؟</div><div class="row"><button class="btn d" data-del="${k}|${i}">أيوه احذف</button><button class="btn" data-x="1">لأ</button></div>`);return}
-if(d.del){const[k,i]=d.del.split('|');S[k]=S[k].filter(x=>x.id!==i);save();closeM();draw();toast('تم الحذف');return}
+if(d.del){const[k,i]=d.del.split('|');delRec(k,i);closeM();draw();toast('تم الحذف');return}
 if(d.copy){const o=S.calls.find(x=>x.id===d.copy);try{navigator.clipboard.writeText(o.text).then(()=>toast('تم النسخ 📋'),()=>toast('النسخ غير متاح'))}catch(x){toast('النسخ غير متاح')}return}
 if(d.ph)return ph(d.ph);
 if(d.addlog){const p=S.pharmacies.find(x=>x.id===d.addlog),qn=+$('lq').value,pr=($('lp').value||'').trim();
@@ -2301,9 +2319,9 @@ if(d.gps){const pop=t.closest('.locpop');if(pop)pop.hidden=true;const i=document
 if(d.am)return am();
 if(d.sm)return sm();
 if(d.sa){const i=$('ns'),v=((i&&i.value)||'').trim();if(!v){toast('اكتب اسم التخصص الأول');return}addSpec(v);toast('اتضاف التخصص ✓');sm();draw();return}
-if(d.dsp!==undefined){const L=specList(),v=L[+d.dsp];if(v){S.specs=(S.specs||[]).filter(x=>String(x||'').trim()!==v);save();draw();sm();toast('اتشال')}return}
+if(d.dsp!==undefined){const L=specList(),v=L[+d.dsp];if(v){const n=(S.doctors||[]).filter(o=>String(o.spec||'').trim()===v).length;if(n){toast('فيه '+n+' دكتور بالتخصص ده، غيّر تخصصهم الأول');return}delSpec(v);draw();sm();toast('اتشال')}return}
 if(d.aa){const v=($('na').value||'').trim();if(!v)return;if(AREAS.includes(v)){toast('المنطقة موجودة بالفعل');return}AREAS.push(v);save();am();draw();toast('تمت إضافة المنطقة ✅');return}
-if(d.da!==undefined){const a=AREAS[+d.da],n=[...S.pharmacies,...S.doctors].filter(o=>o.area===a).length;if(n){toast('فيها '+n+' سجل، غيّر منطقتهم الأول');return}AREAS.splice(+d.da,1);if(af===a)af='';save();am();draw();return}
+if(d.da!==undefined){const a=AREAS[+d.da],n=[...S.pharmacies,...S.doctors].filter(o=>o.area===a).length;if(n){toast('فيها '+n+' سجل، غيّر منطقتهم الأول');return}AREAS.splice(+d.da,1);S.areas=(S.areas||[]).filter(x=>x!==a);{const D=(S.del=S.del||{});const da=Array.isArray(D.areas)?D.areas:(D.areas=[]);if(da.indexOf(a)<0)da.push(a)}if(af===a)af='';save();am();draw();return}
 if(d.fs){const el=document.documentElement,on=document.fullscreenElement||document.webkitFullscreenElement;try{if(on){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)throw 0;const p=f.call(el);if(p&&p.catch)p.catch(()=>toast('المتصفح منع ملء الشاشة هنا، أضف التطبيق للشاشة الرئيسية'))}}catch(x){toast('جهازك مش بيدعم ملء الشاشة هنا، أضف التطبيق للشاشة الرئيسية')}return}
 if(d.bk)return bk();
 if(d.bd){try{
@@ -2321,7 +2339,7 @@ if(d.br){try{const j=JSON.parse($('bt').value);if(!j||typeof j!=='object'||!Arra
 });
 function initAreas(){const MG='قرى الحامول وبلطيم';if(!Array.isArray(S.areas)||!S.areas.length){S.areas=['الحامول','بلطيم','بيلا','كفر الشيخ (المركز)','مسير',MG];S.mg=1}if(!S.mg){S.areas=S.areas.filter(a=>a!=='قرى الحامول'&&a!=='قرى بلطيم');S.areas.push(MG);S.mg=1}['pharmacies','doctors'].forEach(k=>S[k].forEach(o=>{if(o.area==='قرى الحامول'||o.area==='قرى بلطيم')o.area=MG}));AREAS=S.areas;
 if(!Array.isArray(S.specs))S.specs=[];
-S.doctors.forEach(d=>{const sp=String(d.spec||'').trim();if(sp&&S.specs.indexOf(sp)<0)S.specs.push(sp)});
+const _ds=(S.del&&Array.isArray(S.del.specs))?S.del.specs:[];S.doctors.forEach(d=>{const sp=String(d.spec||'').trim();if(sp&&S.specs.indexOf(sp)<0&&_ds.indexOf(sp)<0)S.specs.push(sp)});
 S.specs.sort((a,b)=>a.localeCompare(b,'ar'));
 if(!S.countFrom)S.countFrom='2026-12-26';if(!S.target)S.target=60;migrateDays();migrateFb();S.dday=today();save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 applyTheme(document.documentElement.dataset.theme||'dark',false);
