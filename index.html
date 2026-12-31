@@ -1022,7 +1022,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-31.199';
+const APP_V='2026-12-31.200';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1577,6 +1577,7 @@ function pEnsure(d){const P=planObj();if(!P[d]||typeof P[d]!=='object')P[d]={a:'
 function pTidy(d){const P=planObj(),v=P[d];if(v&&!v.a&&!(v.d||[]).length&&!String(v.n||'').trim())delete P[d]}
 function pAddr(o){return String((o.clinic||'')||(o.loc||'')).trim()}
 function pWeekDocs(d){const p=pGet(d);return((p&&p.d)||[]).filter(id=>S.doctors.some(o=>o.id===id))}
+function mTarget(){const mo=today().slice(0,7),p=mo.split('-'),last=new Date(+p[0],+p[1],0).getDate();let n=0,days=0;for(let i=1;i<=last;i++){const ds=mo+'-'+(i<10?'0':'')+i;if(S.countFrom&&ds<S.countFrom)continue;const c=new Set(pWeekDocs(ds)).size;if(c>0){n+=c;days++;}}return{n:n,days:days}}
 function tPlanIds(d){return pWeekDocs(d)}
 function planDaysWithLists(exclude){
  const P=planObj(),out=[];
@@ -1883,11 +1884,11 @@ function home(a){
 const left=S.pharmacies.reduce((n,p)=>n+stats(p).l,0);
 const due$=S.pharmacies.reduce((n,p)=>n+(+p.due||0),0),mo=today().slice(0,7);
 const mstat=d=>{const vs=(d.vis||[]).filter(v=>(v.d||'').startsWith(mo)&&(!S.countFrom||v.d>=S.countFrom));return vs.length?(vs[vs.length-1].v||''):null};
-const sts=S.doctors.map(mstat),vm=sts.filter(x=>x==='met').length,nAbs=sts.filter(x=>x==='absent').length,nClo=sts.filter(x=>x==='closed').length,nUnk=sts.filter(x=>x==='').length,pc=Math.min(100,Math.round(vm/S.target*100));
+const sts=S.doctors.map(mstat),vm=sts.filter(x=>x==='met').length,nAbs=sts.filter(x=>x==='absent').length,nClo=sts.filter(x=>x==='closed').length,nUnk=sts.filter(x=>x==='').length,mt=mTarget(),tgt=mt.n,pc=tgt?Math.min(100,Math.round(vm/tgt*100)):0;
 const due=S.doctors.filter(d=>d.next&&d.next<=today());
 const ph=S.pharmacies.filter(p=>stats(p).l>0).sort((a,b)=>stats(b).l-stats(a).l);
 const tdl=dayIds(today()).map(id=>S.doctors.find(x=>x.id===id)).filter(Boolean),tfirst=tdl.map(d=>apStart(d.ap)).filter(x=>x!==9999).sort((a,b)=>a-b)[0];
-$('view').innerHTML=banner()+`<div class="tqgrid"><button class="card tq" data-tplan="1"><span class="tqi">🗓️</span><span class="sp"><b>خطة الأسبوع</b><div class="mu">${(()=>{const ws=wkStart(today()),dd=wkDays(ws).filter(x=>{const p=pGet(x);return p&&(p.a||(p.d||[]).length)});return dd.length?('مخططة '+dd.length+' أيام من 6'):'لسه فاضية — خطط أسبوعك من هنا'})()}</div></span>${IC.go}</button>`+`<button class="card tq" data-tgo="1"><span class="tqi">📅</span><span class="sp"><b>زيارات اليوم</b><div class="mu">${tdl.length?tdl.length+' دكتور'+(tfirst!=null?' · أول ميعاد '+hmm(tfirst):''):'القايمة فاضية، اضغط تضيف دكاترة'}</div></span>${tdl.length?`<span class="tqn">${tdl.length}</span>`:''}${IC.go}</button></div><div class="card tgt"><svg class="tg-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="4"/><circle id="rg" cx="18" cy="18" r="15.9" fill="none" stroke="var(--pr2)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="sp"><b class="tg-t">هدف الزيارات الشهري</b><div class="mu">${vm} من ${S.target} زيارة · ${pc}%${S.countFrom?` · من ${fmtShort(S.countFrom)}`:""}</div></div><button class="btn" data-tg="1">تغيير</button></div>${(nAbs+nClo+nUnk)?`<div class="vsum"><span><i class="vdot met"></i>${vm} اتقابل</span>${nAbs?`<span><i class="vdot absent"></i>${nAbs} غايب</span>`:''}${nClo?`<span><i class="vdot closed"></i>${nClo} قافل</span>`:''}${nUnk?`<span><i class="vdot"></i>${nUnk} غير محدد</span>`:''}</div>`:''}<div class="stats">
+$('view').innerHTML=banner()+`<div class="tqgrid"><button class="card tq" data-tplan="1"><span class="tqi">🗓️</span><span class="sp"><b>خطة الأسبوع</b><div class="mu">${(()=>{const ws=wkStart(today()),dd=wkDays(ws).filter(x=>{const p=pGet(x);return p&&(p.a||(p.d||[]).length)});return dd.length?('مخططة '+dd.length+' أيام من 6'):'لسه فاضية — خطط أسبوعك من هنا'})()}</div></span>${IC.go}</button>`+`<button class="card tq" data-tgo="1"><span class="tqi">📅</span><span class="sp"><b>زيارات اليوم</b><div class="mu">${tdl.length?tdl.length+' دكتور'+(tfirst!=null?' · أول ميعاد '+hmm(tfirst):''):'القايمة فاضية، اضغط تضيف دكاترة'}</div></span>${tdl.length?`<span class="tqn">${tdl.length}</span>`:''}${IC.go}</button></div><div class="card tgt"><svg class="tg-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--bd)" stroke-width="4"/><circle id="rg" cx="18" cy="18" r="15.9" fill="none" stroke="var(--pr2)" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="sp"><b class="tg-t">هدف الزيارات الشهري</b><div class="mu">${tgt?`${vm} من ${tgt} زيارة · ${pc}%`:"لسه مفيش دكاترة مخططة الشهر ده"}</div><div class="mu" style="margin-top:2px;opacity:.65;font-size:11px">${tgt?`الهدف من خطة الأسبوع · ${mt.days===1?"يوم مخطط":mt.days+" أيام مخططة"}`:"خطط أسبوعك والهدف هيتحسب لوحده"}</div></div><button class="btn" data-tplan="1">الخطة</button></div>${(nAbs+nClo+nUnk)?`<div class="vsum"><span><i class="vdot met"></i>${vm} اتقابل</span>${nAbs?`<span><i class="vdot absent"></i>${nAbs} غايب</span>`:''}${nClo?`<span><i class="vdot closed"></i>${nClo} قافل</span>`:''}${nUnk?`<span><i class="vdot"></i>${nUnk} غير محدد</span>`:''}</div>`:''}<div class="stats">
 <div class="st"><b data-n="${S.pharmacies.length}">0</b><span>صيدلية</span></div>
 <div class="st"><b data-n="${S.doctors.length}">0</b><span>دكتور</span></div>
 <div class="st"><b data-n="${left}">0</b><span>عبوة تحت التصريف</span></div>
@@ -2303,8 +2304,6 @@ if(d.sa){const i=$('ns'),v=((i&&i.value)||'').trim();if(!v){toast('اكتب اس
 if(d.dsp!==undefined){const L=specList(),v=L[+d.dsp];if(v){S.specs=(S.specs||[]).filter(x=>String(x||'').trim()!==v);save();draw();sm();toast('اتشال')}return}
 if(d.aa){const v=($('na').value||'').trim();if(!v)return;if(AREAS.includes(v)){toast('المنطقة موجودة بالفعل');return}AREAS.push(v);save();am();draw();toast('تمت إضافة المنطقة ✅');return}
 if(d.da!==undefined){const a=AREAS[+d.da],n=[...S.pharmacies,...S.doctors].filter(o=>o.area===a).length;if(n){toast('فيها '+n+' سجل، غيّر منطقتهم الأول');return}AREAS.splice(+d.da,1);if(af===a)af='';save();am();draw();return}
-if(d.tg){modal(`<h2>🎯 الهدف الشهري</h2><label>عدد الزيارات المستهدفة</label><input id="tv" type="number" value="${S.target}"><div class="row"><button class="btn p sp" data-ts="1">حفظ</button><button class="btn" data-x="1">إلغاء</button></div>`);return}
-if(d.ts){S.target=Math.max(1,+$('tv').value||60);save();closeM();draw();return}
 if(d.fs){const el=document.documentElement,on=document.fullscreenElement||document.webkitFullscreenElement;try{if(on){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)throw 0;const p=f.call(el);if(p&&p.catch)p.catch(()=>toast('المتصفح منع ملء الشاشة هنا، أضف التطبيق للشاشة الرئيسية'))}}catch(x){toast('جهازك مش بيدعم ملء الشاشة هنا، أضف التطبيق للشاشة الرئيسية')}return}
 if(d.bk)return bk();
 if(d.bd){try{
