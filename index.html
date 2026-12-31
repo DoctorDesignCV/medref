@@ -1020,7 +1020,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-31.193';
+const APP_V='2026-12-31.194';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1794,7 +1794,7 @@ $('q').oninput=e=>{q=e.target.value;clearTimeout(sT);sT=setTimeout(()=>list(0),9
 }
 function specOK(o){if(!sf)return true;const sp=(o.spec||'').trim();return sf==='#none'?sp==='':sp===sf}
 function match(o){const s=arN(q);if(af&&!inArea(o,af))return false;if(!specOK(o))return false;return!s||arN(JSON.stringify(o)).includes(s)}
-function specRow(){const list=specsIn(af).map(x=>x===''?'#none':x);return '<div class="chips" id="specrow">'+['',...list].map(v=>`<button class="f ${sf===v?'on':''}" data-sf="${E(v)}">${v===''?'كل التخصصات':(v==='#none'?'غير محدد':E(v))}</button>`).join('')+'<button class="f" data-sm="1">⚙️ التخصصات</button></div>'}
+function specRow(){const list=specsIn(af).map(x=>x===''?'#none':x);return '<div class="chips" id="specrow">'+['',...list].map(v=>`<button class="f ${sf===v?'on':''}" data-sf="${E(v)}">${v===''?'كل التخصصات':(v==='#none'?'غير محدد':E(v))}</button>`).join('')+'</div>'}
 /* v192: manage the specialty list the same way as areas */
 function sm(){const L=specList();modal(`<h2>⚙️ التخصصات</h2>${L.length?L.map((a,i)=>`<div class="card" style="padding:10px"><div class="row"><b class="sp">${E(a)}</b><button class="btn d" data-dsp="${i}">حذف</button></div></div>`).join(''):'<div class="mu">مفيش تخصصات مضافة</div>'}<input id="ns" placeholder="اسم تخصص جديد"><div class="row"><button class="btn p sp" data-sa="1">➕ إضافة تخصص</button><button class="btn" data-x="1">إغلاق</button></div>`)}
 function list(an){
@@ -3111,7 +3111,7 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
     var cur=st().sf;
     var opts=[{v:'',t:'كل التخصصات'}].concat(specs().map(function(x){return x===''?'#none':x}).map(function(v){
       return {v:v,t:v==='#none'?'غير محدد':v}}));
-    openMenu('sf','التخصص',opts,cur,'');
+    openMenu('sf','التخصص',opts,cur,'<button type="button" class="drmf" data-drmgr2="1">⚙️ إدارة التخصصات</button>');
   }
 
   if('MutationObserver' in window)new MutationObserver(sync).observe(view,{childList:true});
@@ -3132,6 +3132,7 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
     }
     if(t.closest('[data-drmclose]')){closeMenu();return}
     if(t.closest('[data-drmgr]')){closeMenu();try{am()}catch(x){};return}
+    if(t.closest('[data-drmgr2]')){closeMenu();try{sm()}catch(x){};return}
     if(t.closest('.drmo')){mirror();sync();closeMenu();return}
     /* أي فلتر بيتغير من مكان تاني (زي التشيبات الأصلية) لازم السطر يتبعه */
     if(t.closest('[data-af],[data-sf]'))sync();
