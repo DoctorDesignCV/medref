@@ -1170,9 +1170,9 @@ el.innerHTML=`<div class="spsh"><div class="frmhd"><h2>التخصص</h2><div cla
 document.body.appendChild(el)}
 function specSet(v){const h=$('specval'),t=$('spectxt');if(h)h.value=v;if(t)t.textContent=v||'بدون تخصص';
 const o=$('spov');if(o)o.remove()}
-function specsIn(area){const st=new Set();specBase().forEach(x=>st.add(x));
-S.doctors.forEach(d=>{if(area&&d.area!==area)return;const v=(d.spec||'').trim();if(v&&SPECS.indexOf(v)<0)st.add(v)});
-return [...st].sort((x,y)=>{const i=SPECS.indexOf(x),j=SPECS.indexOf(y);if(i>=0&&j>=0)return i-j;if(i>=0)return -1;if(j>=0)return 1;return String(x).localeCompare(String(y))})}
+function specsIn(area){const B=specBase(),st=new Set();B.forEach(x=>st.add(x));
+S.doctors.forEach(d=>{if(area&&d.area!==area)return;const v=(d.spec||'').trim();if(v&&B.indexOf(v)<0)st.add(v)});
+return [...st].sort((x,y)=>{const i=B.indexOf(x),j=B.indexOf(y);if(i>=0&&j>=0)return i-j;if(i>=0)return -1;if(j>=0)return 1;return String(x).localeCompare(String(y))})}
 function migrateDays(){let ch=0;const D=daysObj();
 if(S.tdy&&typeof S.tdy==='object'){const k=S.tdy.d||today(),ids=Array.isArray(S.tdy.ids)?S.tdy.ids:[];if(!Array.isArray(D[k]))D[k]=[];ids.forEach(id=>{if(D[k].indexOf(id)<0)D[k].push(id)});delete S.tdy;ch=1}
 Object.keys(D).forEach(k=>{if(!Array.isArray(D[k])){D[k]=[];ch=1}});
@@ -1424,7 +1424,7 @@ return pages;
 function docsTree(){
 const ds=(S.doctors||[]).slice();
 const ai=a=>{const i=AREAS.indexOf(String(a||''));return i<0?999:i};
-const si=x=>{const i=SPECS.indexOf(String(x||''));return i<0?999:i};
+const si=x=>{const i=specList().indexOf(String(x||''));return i<0?999:i};
 const byA={};ds.forEach(d=>{const a=String(d.area||'').trim()||'بدون منطقة';(byA[a]=byA[a]||[]).push(d)});
 return Object.keys(byA).sort((x,y)=>ai(x)-ai(y)||String(x).localeCompare(String(y),'ar')).map(a=>{
  const byS={};byA[a].forEach(d=>{const sp=String(d.spec||'').trim()||'غير محدد';(byS[sp]=byS[sp]||[]).push(d)});
@@ -2015,7 +2015,7 @@ else if(t==='areas'){const cur=Array.isArray(v)?v:(Array.isArray(o[k])?o[k]:[]);
  i=`<div class="dps areadps">${AREAS.map(a=>`<button type="button" class="dp${cur.indexOf(a)>=0?' on':''}" data-areatog="${E(a)}">${E(a)}</button>`).join('')}</div><input type="hidden" name="${k}" value="${E(cur.join(','))}">`+a2Panels(o,cur)}
 else if(t==='sel')i=`<select name="${k}">${AREAS.map(a=>`<option ${a===(v||af)?'selected':''}>${a}</option>`).join('')}</select>`;
 else if(t==='spec'){const cur=String(v||'').trim();
- i=`<select name="${k}">${['',...SPECS].map(a=>`<option value="${E(a)}" ${a===cur?'selected':''}>${a||'بدون تخصص'}</option>`).join('')}</select>`}
+ i=`<select name="${k}">${(()=>{const L=specList();if(cur&&L.indexOf(cur)<0)L.unshift(cur);return ['',...L]})().map(a=>`<option value="${E(a)}" ${a===cur?'selected':''}>${a||'بدون تخصص'}</option>`).join('')}</select>`}
 else if(t==='cls')i=`<select name="${k}">${['','A','B','C'].map(a=>`<option value="${a}" ${a===v?'selected':''}>${a||'بدون تصنيف'}</option>`).join('')}</select>`;
 else if(t==='vst')i=`<select name="${k}">${[['','غير محدد'],['met','اتقابل'],['absent','غايب'],['closed','قافل']].map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select>`;
 else if(t==='ap'){const ap=o.ap||{},ds=ap.days||[];i=`<div class="dps">${DAYS.map(x=>`<button type="button" class="dp${ds.map(Number).indexOf(x[0])>=0?' on':''}" data-dp="${x[0]}">${x[1]}</button>`).join('')}</div><input type="hidden" name="ap" value="${ds.join(',')}"><div class="tr2"><div><label>من الساعة</label><input type="time" name="apf" value="${E(ap.from||'')}"></div><div><label>لحد الساعة</label><input type="time" name="apt" value="${E(ap.to||'')}"></div></div>`}
