@@ -965,7 +965,6 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 .afchips .f[data-am]{padding:4px 9px!important}
 </style>
 
-
 <style id="v124-sat">
 /* ===== v124: تشبع +10% ورفعة ضوء بسيطة في الهيدرات عشان تبان مضيئة ===== */
 :root[data-theme=dark]{--pr:#0cc0ac;--pr2:#25dcc5;--ac:#febc39;--rd:#ff6d82;--g1:linear-gradient(135deg,#085751,#08867b);--g2:linear-gradient(135deg,#4e18a3,#6b1fe2);--g3:linear-gradient(135deg,#a9330c,#d54003);--g4:linear-gradient(135deg,#ae0b39,#d10a3a);--g5:linear-gradient(135deg,#015f92,#006fac);--g6:linear-gradient(135deg,#125a2f,#108c3f);--hd:linear-gradient(160deg,#052a25,#063a35 55%,#040a0c)}
@@ -1563,21 +1562,34 @@ const plTag=pl?'<span class="pchip">من الخطة</span>':'';
 const xb=pl?`<button class="xdel" data-pdel="${d.id}|${dv}" aria-label="شيل من الخطة" title="شيل من الخطة">✕</button>`:`<button class="xdel" data-tdel="${d.id}|${dv}" aria-label="شيل" title="شيل">✕</button>`;
 const vb=pl?`<button class="btn p" data-pvisit="${d.id}|${dv}">✔ سجّل زيارة</button>`:`<button class="btn p" data-visit="${d.id}">✔ سجّل زيارة</button>`;
 return`<div class="card tcard${pl?' pln':''}${(dDone&&lv)?' v-'+lv:''}" style="animation-delay:${(Math.min(i,8)*.03).toFixed(2)}s"><div class="row">${(!pl&&lv)?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b>${tr?`<span class="tchip${isNow&&!dDone&&!pl?' now':''}">${isNow&&!dDone&&!pl?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}${xb}</div><div class="mu tsub">${plTag}${tr?`<span class="tmore">${E(tr)} · </span>`:''}${E(sub)}${ds?' · '+E(ds):''}</div>${warnHtml}${addrHtml}${ns.length?`<div class="fbl">📝 ${E(ns[ns.length-1].n)}</div>`:''}${(!pl&&dDone&&lv)?`<div class="vrow"><span class="vchip ${lv}">${VST[lv]}</span></div>`:''}<div class="row" style="margin-top:8px">${vb}<button class="btn" data-hist="${d.id}">📜 السجل</button><button class="btn" data-dinfo="${d.id}" aria-label="تفاصيل الدكتور" title="تفاصيل الدكتور">ℹ️</button>${glink?`<a class="btn" href="${E(glink)}" target="_blank" rel="noopener" aria-label="اللوكيشن" title="اللوكيشن">📍</a>`:''}</div></div>`}
+const PKI='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.5 16.5"/></svg>';
+function pkSpecOpts(list){return list.map(x=>x===''?'#none':x).map(v=>`<option value="${E(v)}">${v==='#none'?'غير محدد':E(v)}</option>`).join('')}
+function pkRowHtml(name,meta,on,attr,val,extra,idx){
+const ini=(String(name||'').replace(/^\s*د\s*[\/\.،]?\s*/,'').trim().charAt(0)||'?');
+return `<button class="pk${on?' on':''}" ${attr}="${val}" style="--i:${idx||0}"><span class="pkav">${E(ini)}</span><span class="sp"><b>${E(name)}</b><span class="mu">${meta||''}${extra||''}</span></span><span class="pkic">${on?IC.chk:IC.add}</span></button>`}
+function pkMark(attr,val,on){
+const el=[...document.querySelectorAll('.pkl .pk')].find(x=>x.getAttribute(attr)===val);if(!el)return;
+el.classList.toggle('on',!!on);el.classList.add('just');
+const ic=el.querySelector('.pkic');if(ic)ic.innerHTML=on?IC.chk:IC.add;
+setTimeout(()=>el.classList.remove('just'),480);
+}
 function pickDoc(){
 const dv=curDay(),sp=specsIn('');
-modal(`<div class="frmhd"><h2>ضيف دكتور لزيارات ${dv===today()?'اليوم':fmtD(dv)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb"><div class="pkf"><select id="pa"><option value="">كل المناطق</option>${AREAS.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select><select id="ps"><option value="">كل التخصصات</option>${sp.map(x=>x===''?'#none':x).map(v=>`<option value="${E(v)}">${v==='#none'?'غير محدد':E(v)}</option>`).join('')}</select></div><input class="srch" id="pq" placeholder="🔍 دوّر باسم الدكتور"><div id="plist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
-pickList();
+modal(`<div class="pkh"><div class="pkt"><b>ضيف دكتور</b><span class="pks">${dv===today()?'زيارات اليوم':'زيارات '+fmtD(dv)}</span></div><button class="pkx2" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="pksrch"><span class="pki">${PKI}</span><input id="pq" placeholder="دوّر باسم الدكتور" autocomplete="off" inputmode="search"></div><div class="pkf"><label class="pkp"><span>المنطقة</span><select id="pa"><option value="">الكل</option>${AREAS.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select></label><label class="pkp"><span>التخصص</span><select id="ps"><option value="">الكل</option>${pkSpecOpts(sp)}</select></label></div><div id="plist" class="pkl stg"></div><div class="pkft"><button class="btn p" data-x="1">خلصت</button></div>`,'cdlg pkdlg');
+pickList(1);
 const a=$('pa'),b2=$('ps'),qq=$('pq');
-if(a)a.onchange=()=>{const cur=b2.value;b2.innerHTML='<option value="">كل التخصصات</option>'+specsIn(a.value).map(x=>x===''?'#none':x).map(v=>`<option value="${E(v)}">${v==='#none'?'غير محدد':E(v)}</option>`).join('');b2.value=[...b2.options].some(o=>o.value===cur)?cur:'';pickList()};
-if(b2)b2.onchange=()=>pickList();
-if(qq)qq.oninput=()=>pickList();
+if(a)a.onchange=()=>{const cur=b2.value;b2.innerHTML='<option value="">الكل</option>'+pkSpecOpts(specsIn(a.value));b2.value=[...b2.options].some(o=>o.value===cur)?cur:'';pickList(1)};
+if(b2)b2.onchange=()=>pickList(1);
+if(qq)qq.oninput=()=>pickList(0);
 }
-function pickList(){
+function pickList(anim){
 const el=$('plist');if(!el)return;
 const s=(($('pq')||{}).value||'').trim().toLowerCase(),dv=curDay(),cur=dayIds(dv);
 const fa=(($('pa')||{}).value||''),fs=(($('ps')||{}).value||'');
 const rows=S.doctors.filter(d=>{if(fa&&!inArea(d,fa))return false;if(fs){const sp=(d.spec||'').trim();if(fs==='#none'?sp!=='':sp!==fs)return false}return !s||JSON.stringify(d).toLowerCase().includes(s)});
-el.innerHTML=rows.length?rows.map(d=>{const on=cur.indexOf(d.id)>=0,ap=apText(d.ap);return`<div class="pk"><div class="sp"><b>${E(d.name)}</b><div class="mu">${E([d.spec,d.area].filter(Boolean).join(' · '))}${ap?' · '+E(ap):''}</div></div><button class="tadd${on?' on':''}" data-pick="${d.id}" aria-label="ضيف" ${on?'disabled':''}>${on?IC.chk:IC.add}</button></div>`}).join(''):'<div class="mu" style="padding:14px 2px">مفيش نتايج</div>';
+el.classList.toggle('stg',!!anim);
+el.innerHTML=rows.length?rows.map((d,i)=>{const on=cur.indexOf(d.id)>=0,ap=apText(d.ap);
+ return pkRowHtml(d.name,E([d.spec,d.area].filter(Boolean).join(' · '))+(ap?' · '+E(ap):''),on,'data-pick',d.id,'',i)}).join(''):'<div class="pkempty">مفيش نتايج</div>';
 }
 
 /* ================= خطة الأسبوع ================= */
@@ -1665,13 +1677,14 @@ pgStore();
 }
 function planPick(d){
 const p=pGet(d)||{},area=p.a||'';
-modal(`<div class="frmhd"><h2>ضيف دكتور — ${DNL[wdOf(d)]} ${fmtShort(d)}</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb">${area?'<div class="mu">المنطقة: '+E(area)+'</div>':'<div class="mu">اختار المنطقة من كارت اليوم الأول.</div>'}<div class="pkf"><select id="ppa"><option value="">كل المناطق</option>${AREAS.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select><select id="pps"><option value="">كل التخصصات</option>${[...new Set(S.doctors.map(o=>String(o.spec||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ar')).map(v=>`<option value="${E(v)}">${E(v)}</option>`).join('')}</select></div><input class="srch" id="ppq" placeholder="🔍 دوّر باسم الدكتور"><div id="pplist"></div></div><div class="frmf"><button class="btn p" data-x="1">خلصت</button></div>`,'frm');
-const inp=$('ppq');if(inp)inp.oninput=()=>ppList(d);
-/* v95: فلتر المنطقة والتخصص جنب البحث */
-['ppa','pps'].forEach(function(k){var el=$(k);if(el)el.onchange=function(){ppList(d)}});
-ppList(d);
+const specs=[...new Set(S.doctors.map(o=>String(o.spec||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ar'));
+modal(`<div class="pkh"><div class="pkt"><b>ضيف دكتور</b><span class="pks">${DNL[wdOf(d)]} ${fmtShort(d)}${area?' · '+E(area):''}</span></div><button class="pkx2" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="pksrch"><span class="pki">${PKI}</span><input id="ppq" placeholder="دوّر باسم الدكتور" autocomplete="off" inputmode="search"></div><div class="pkf"><label class="pkp"><span>المنطقة</span><select id="ppa"><option value="">الكل</option>${AREAS.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select></label><label class="pkp"><span>التخصص</span><select id="pps"><option value="">الكل</option>${specs.map(v=>`<option value="${E(v)}">${E(v)}</option>`).join('')}</select></label></div><div id="pplist" class="pkl stg"></div><div class="pkft"><button class="btn p" data-x="1">خلصت</button></div>`,'cdlg pkdlg');
+const inp=$('ppq');if(inp)inp.oninput=()=>ppList(d,0);
+['ppa','pps'].forEach(function(k){var el=$(k);if(el)el.onchange=function(){ppList(d,1)}});
+ppList(d,1);
 }
-function ppList(d){
+function ppList(d,anim){
+const el=$('pplist');if(!el)return;
 const p=pGet(d)||{},ids=p.d||[],ws=wkStart(d),days=wkDays(ws);
 const term=(($('ppq')||{}).value||'').trim().toLowerCase();
 const fa=(($('ppa')||{}).value||''),fs=(($('pps')||{}).value||'');
@@ -1679,12 +1692,15 @@ let arr=S.doctors.filter(o=>fa?inArea(o,fa):(term?true:(!p.a||inArea(o,p.a))));
 if(fs)arr=arr.filter(o=>String(o.spec||'')===fs);
 if(term)arr=arr.filter(o=>arN((o.name||'')+' '+(o.spec||'')+' '+areasTxt(o)+' '+(o.clinic||'')+' '+(o.loc||'')).includes(arN(term)));
 arr.sort((x,y)=>String(x.name||'').localeCompare(String(y.name||''),'ar'));
-const hint=(term&&!fa&&p.a)?`<div class="mu" style="padding:6px 2px">بتدوّر في كل المناطق · خطة اليوم في ${E(p.a)}</div>`:'';
-$('pplist').innerHTML=hint+(arr.length?arr.map(o=>{
+const hint=(term&&!fa&&p.a)?`<div class="pkempty" style="padding:6px 6px 10px;text-align:start">بتدوّر في كل المناطق · خطة اليوم في ${E(p.a)}</div>`:'';
+el.classList.toggle('stg',!!anim);
+el.innerHTML=hint+(arr.length?arr.map((o,i)=>{
  const on=ids.indexOf(o.id)>=0,last=(o.vis||[]).slice(-1)[0]||{};
  const visited=(o.vis||[]).some(v=>v.d>=ws&&v.d<=days[5]&&v.v==='met');
  const ad=pAddr(o);
- return `<button class="pitem${on?' on':''}" data-paddd="${d}|${o.id}"><span class="pcol"><span class="prow1"><span class="pn">${E(o.name)}</span>${o.spec?`<span class="ps">${E(o.spec)}</span>`:''}${last.v==='closed'?'<span class="hint r">قافل</span>':''}${visited?'<span class="hint w">اتزار الأسبوع ده</span>':''}</span>${ad?`<span class="padr">${E(ad)}</span>`:`<span class="padr">${E(o.area||'')}</span>`}</span><span class="pck">${on?'✓':''}</span></button>`}).join(''):`<div class="mu">${term?'مفيش دكتور بالاسم ده في أي منطقة.':'مفيش دكاترة في المنطقة دي.'}</div>`);
+ const meta=(o.spec?`<span class="ps">${E(o.spec)}</span> · `:'')+E(ad||o.area||'');
+ const extra=(last.v==='closed'?'<span class="hint r">قافل</span>':'')+(visited?'<span class="hint w">اتزار الأسبوع ده</span>':'');
+ return pkRowHtml(o.name,meta,on,'data-paddd',d+'|'+o.id,extra,i)}).join(''):`<div class="pkempty">${term?'مفيش دكتور بالاسم ده في أي منطقة.':'مفيش دكاترة في المنطقة دي.'}</div>`);
 }
 function planMove(d,i){
 const p=pGet(d);if(!p||!p.d[i])return;
@@ -1928,7 +1944,7 @@ if(n&&window.PERSIST===false)h+='<div class="card wn" style="border-color:var(--
 function modal(h,cls){mk++;bodyLock();document.body.classList.add('mo');$('mw').innerHTML=`<div class="ov${/docfrm/.test(cls||'')?' docov':''}${/frm/.test(cls||'')?' formov':''}${/cdlg/.test(cls||'')?' mid':''}" data-close="1"><div class="md ${cls||''}">${h}</div></div>`}
 function closeM(){const o=document.querySelector('#mw .ov');document.body.classList.remove('mo');if(!o){bodyUnlock();return}const k=++mk;o.classList.add('bye');setTimeout(()=>{if(k===mk){$('mw').innerHTML='';bodyUnlock()}},170)}
 function addMenu(){const items=[['calls','📞','كول جديد'],['products','💊','منتج جديد'],['pharmacies','🏥','صيدلية جديدة'],['doctors','👨‍⚕️','دكتور جديد']];
-modal(`<h2 style="font-size:16px;margin-bottom:10px">➕ إضافة</h2><div class="mng">${items.map(x=>`<button data-new="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('')}</div><button class="btn" data-x="1" style="width:100%;justify-content:center">إغلاق</button>`,'mnu')}
+modal(`<div class="pkh"><div class="pkt"><b>إضافة</b><span class="pks">دكتور · صيدلية · منتج · كول</span></div><button class="pkx2" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="amg mo-stagger">${items.map((x,i)=>`<button class="amgi" style="--i:${i}" data-new="${x[0]}"><i>${x[1]}</i><span>${x[2]}</span></button>`).join('')}</div>`,'cdlg amc')}
 
 /* ================= صفحة الكول والمنتجات ================= */
 var _kac=null;
@@ -2168,7 +2184,7 @@ if(d.wclear2){const P=planObj();wkDays(planWeek()).forEach(x=>{delete P[x]});sav
 if(d.pcopy){copyPick(d.pcopy);return}
 if(d.pcsrc){const q=String(d.pcsrc).split('|');copyDayList(q[0],q[1]);return}
 if(d.padd){const dd=d.padd;if(!(pGet(dd)||{}).a){toast('اختار المنطقة الأول');return}planPick(dd);return}
-if(d.paddd){const[dd,id]=String(d.paddd).split('|'),pr=pEnsure(dd),i=pr.d.indexOf(id);if(i>=0)pr.d.splice(i,1);else pr.d.push(id);pTidy(dd);save();ppList(dd);drawPlan();return}
+if(d.paddd){const[dd,id]=String(d.paddd).split('|'),pr=pEnsure(dd),i=pr.d.indexOf(id);if(i>=0)pr.d.splice(i,1);else pr.d.push(id);pTidy(dd);save();pkMark('data-paddd',String(d.paddd),i<0);drawPlan();return}
 if(d.prm){const[dd,i]=String(d.prm).split('|'),pr=pEnsure(dd);pr.d.splice(+i,1);pTidy(dd);save();drawPlan();return}
 if(d.pup||d.pdn){const key=d.pup||d.pdn,[dd,i]=String(key).split('|'),pr=pEnsure(dd),j=+i,k=d.pup?j-1:j+1;if(k>=0&&k<pr.d.length){const t=pr.d[j];pr.d[j]=pr.d[k];pr.d[k]=t;save();drawPlan()}return}
 if(d.pmv){const[dd,i]=String(d.pmv).split('|');planMove(dd,+i);return}
@@ -2176,7 +2192,7 @@ if(d.pmvt){const[dd,i,tx]=String(d.pmvt).split('|'),src=pEnsure(dd),id=src.d[+i]
 if(d.tpdf){exportPdf(curDay());return}
 if(d.tsend){sendDay(curDay());return}
 if(d.dpcopy){const t=$('dpt');if(t){try{t.focus();t.select();document.execCommand('copy');toast('اتنسخ ✓')}catch(e){toast('حدد النص وانسخه بإيدك')}}return}
-if(d.pick){const dv=curDay();if(addDay(dv,d.pick)){pickList();if(tab==='today')drawToday();toast(dv===today()?'اتضاف لزيارات اليوم ✓':'اتضاف لزيارات '+fmtD(dv))}return}
+if(d.pick){const dv=curDay();if(addDay(dv,d.pick)){pkMark('data-pick',d.pick,true);const row=[...document.querySelectorAll('.pkl .pk')].find(x=>x.getAttribute('data-pick')===d.pick);if(row)row.disabled=true;if(tab==='today')drawToday();toast(dv===today()?'اتضاف لزيارات اليوم ✓':'اتضاف لزيارات '+fmtD(dv))}return}
 if(d.addtoday){if(addToday(d.addtoday)){t.classList.add('on','just');t.innerHTML=IC.chk;toast('اتضاف لزيارات اليوم ✓')}else toast('موجود في زيارات اليوم');return}
 if(d.tgo)return go('today');
 if(d.dday){setDay(d.dday);drawToday();return}
@@ -4703,6 +4719,65 @@ addEventListener('focus',function(){setTimeout(relayout,200)});
 /* scroll: drop the expensive mask/blur while the finger is moving */
 
 </script>
+<style id="v205-float">
+/* v205: قائمة الإضافة والنوافذ بقت عائمة، بزجاج وحركة محسوسة */
+#mw .ov.formov{top:var(--vvt,0px)!important;bottom:auto!important;height:var(--vvh,100dvh)!important;align-items:center!important;justify-content:center!important;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))!important;box-sizing:border-box}
+#mw .ov.formov .md.frm{max-height:calc(var(--vvh,100dvh) - 24px);border-radius:28px;border:1px solid color-mix(in srgb,var(--bd) 75%,transparent);
+ background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
+ box-shadow:0 34px 80px -24px rgba(0,0,0,.72),0 4px 16px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.09)}
+body.kb #mw .ov.formov{align-items:flex-start!important;justify-content:center!important;padding-top:8px!important;height:var(--vvh,100dvh)!important}
+body.kb #mw .ov.formov .md.frm{max-height:calc(100dvh - 14px)}
+#mw .ov.formov .md.frm{width:100%!important;max-width:100%!important;min-width:0}
+#mw .ov.formov .md.frm .frmb{min-width:0;overflow-x:hidden}
+#mw .ov.formov .md.frm::-webkit-scrollbar{width:0;height:0}
+#mw .ov.formov .md.frm .frmb::-webkit-scrollbar{width:0;height:0}
+#mw .ov.formov .md.frm .frmb{scrollbar-width:none}
+#mw .md.pkdlg{width:100%;max-width:452px;padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:78dvh;min-height:0}
+#mw .md.pkdlg .pkl{scrollbar-width:none}
+#mw .md.pkdlg .pkl::-webkit-scrollbar{width:0;height:0}
+#mw .md.pkdlg .pkl{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent 100%)}
+#mw .md.amc{padding:0;max-width:400px}
+.pkh{display:flex;align-items:center;gap:10px;padding:16px 18px 8px;flex:none}
+.pkh .pkt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pkh b{font-size:17px;font-weight:800;line-height:1.2}
+.pkh .pks{font-size:11.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkx2{margin-inline-start:auto;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:color-mix(in srgb,var(--bg) 50%,transparent);color:var(--tx);display:grid;place-items:center;font-size:14px;line-height:1;transition:transform var(--mo-fast) var(--mo-spring),background var(--mo-norm)}
+.pkx2:active{transform:scale(.9)}
+.pksrch{position:relative;margin:6px 16px 10px;flex:none}
+.pksrch input{width:100%;height:44px;border-radius:15px;border:1px solid var(--bd);background:color-mix(in srgb,var(--bg) 55%,transparent);padding-inline-start:42px;padding-inline-end:14px;font-size:13.5px;transition:box-shadow var(--mo-norm) var(--mo-eout),border-color var(--mo-norm),background var(--mo-norm)}
+.pksrch input:focus{outline:0;border-color:color-mix(in srgb,var(--pr) 55%,var(--bd));box-shadow:0 0 0 3.5px color-mix(in srgb,var(--pr) 16%,transparent)}
+.pksrch .pki{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;opacity:.55;pointer-events:none;color:var(--mu)}
+.pksrch .pki svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pkf{display:flex;gap:8px;margin:0 16px 10px;flex:none}
+.pkp{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:42px;border-radius:14px;border:1px solid var(--bd);background:color-mix(in srgb,var(--bg) 45%,transparent);padding:0 11px;transition:border-color var(--mo-norm),background var(--mo-norm)}
+.pkp span{font-size:10.5px;color:var(--mu);flex:none}
+.pkp select{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--tx);font-size:12.5px;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+.pkl{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 12px 10px}
+.pk{display:flex;align-items:center;gap:11px;width:100%;text-align:start;padding:9px 11px;border-radius:16px;border:1px solid transparent;background:transparent;color:var(--tx);transition:background var(--mo-norm),border-color var(--mo-norm),transform var(--mo-fast) var(--mo-eout)}
+.pk+.pk{margin-top:5px}
+.pk:active{transform:scale(.985)}
+.pk.on{background:color-mix(in srgb,var(--pr) 13%,transparent);border-color:color-mix(in srgb,var(--pr) 34%,transparent)}
+.pk.just{animation:pkpop 460ms var(--mo-spring)}
+@keyframes pkpop{0%{transform:scale(1)}34%{transform:scale(1.04)}100%{transform:scale(1)}}
+.pkav{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:14px;font-weight:800;background:linear-gradient(145deg,color-mix(in srgb,var(--pr) 30%,transparent),color-mix(in srgb,var(--pr) 9%,transparent));color:color-mix(in srgb,var(--pr) 85%,#fff);border:1px solid color-mix(in srgb,var(--pr) 26%,transparent)}
+.pk .sp{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pk b{font-size:14px;font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk .mu{font-size:11.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk .ps{font-size:10.5px;color:var(--pr);font-weight:700}
+.pk .hint{font-size:10px;padding:1px 7px;border-radius:7px;margin-inline-start:6px}
+.pkic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--bd);color:var(--mu);transition:transform var(--mo-norm) var(--mo-spring),background var(--mo-norm),color var(--mo-norm),border-color var(--mo-norm)}
+.pkic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pk.on .pkic{background:color-mix(in srgb,var(--pr) 20%,transparent);border-color:color-mix(in srgb,var(--pr) 45%,transparent);color:var(--pr);transform:scale(1.05)}
+.pkl.stg>.pk{animation:moRise 300ms var(--mo-eout) both;animation-delay:calc(var(--i,0)*22ms)}
+.pkempty{padding:18px 4px;text-align:center;color:var(--mu);font-size:12.5px}
+.pkft{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd)}
+.pkft .btn{width:100%;justify-content:center}
+.amg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 16px 16px}
+.amgi{display:flex;flex-direction:column;align-items:center;gap:9px;padding:17px 8px;border-radius:20px;border:1px solid var(--bd);background:color-mix(in srgb,var(--bg) 45%,transparent);color:var(--tx);font-size:13px;font-weight:700;transition:transform var(--mo-fast) var(--mo-spring),background var(--mo-norm),border-color var(--mo-norm)}
+.amgi i{font-size:22px;line-height:1;font-style:normal}
+.amgi:active{transform:scale(.95);background:color-mix(in srgb,var(--pr) 12%,transparent)}
+</style>
+
 </body>
 
 </html>
