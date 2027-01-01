@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.219">
+<meta name="app-version" content="2027-01-01.220">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1006,6 +1006,27 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
   border:0!important;font-weight:800;letter-spacing:.2px;box-shadow:0 12px 26px -14px rgba(20,184,166,.95)}
 .md.frm{max-height:min(calc(var(--vvh,100dvh) - 16px),calc(100dvh - 84px))!important}
 </style>
+<style id="v220-float">
+/* v220: شيت النسخ الاحتياطي وشيت الزيارة بقوا كروت عائمة */
+#mw .md.bkm,#mw .md.vsd{width:calc(100% - 26px);max-width:440px;margin:auto;border-radius:22px;
+  background:linear-gradient(180deg,var(--fsTop),var(--fsBot));border:1px solid var(--bd);
+  box-shadow:0 26px 60px rgba(0,0,0,.55);max-height:86dvh;overflow:auto;overscroll-behavior:contain}
+#mw .md.bkm::before,#mw .md.vsd::before{display:none}
+#mw .md.bkm{padding:16px 15px calc(14px + env(safe-area-inset-bottom,0px))}
+#mw .md.vsd{padding:16px 15px calc(14px + env(safe-area-inset-bottom,0px))}
+#mw .md.vsd h2{font-size:16px;margin:0 0 2px}
+#mw .md.vsd .vst3{gap:7px;margin:10px 0 4px}
+#mw .md.vsd .vst3 button{padding:10px 4px;border-radius:13px;font-size:12.5px;font-weight:800}
+#mw .md.vsd .geob{margin:10px 0 6px;padding:9px 10px;border-radius:15px;
+  background:color-mix(in srgb,var(--tx) 4%,transparent);border:1px dashed var(--bd)}
+#mw .md.vsd .geob .btn{padding:8px 10px;font-size:11.5px;border-radius:11px}
+#mw .md.vsd .geob .mu{font-size:10.5px;margin-top:6px}
+#mw .md.vsd textarea{min-height:54px}
+#mw .md.vsd label{margin-top:9px;font-size:11.5px}
+#mw .md.vsd .dps .dp{padding:6px 7px;font-size:11px;border-radius:10px}
+#mw .md.vsd .row:last-child{margin-top:12px;gap:8px}
+#mw .md.vsd .row:last-child .btn{padding:12px;border-radius:14px;font-weight:800}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -1030,7 +1051,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2027-01-01.219';
+const APP_V='2027-01-01.220';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
