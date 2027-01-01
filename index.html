@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.215">
+<meta name="app-version" content="2027-01-01.216">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1169,7 +1169,7 @@ if($('phw').innerHTML!==c.hero)$('phw').innerHTML=c.hero;
 return true}
 function pgStore(){const v=$('view');PGC.set(pgKey(),{nodes:[...v.childNodes],hero:$('phw').innerHTML});
 if(PGC.size>8){const it=PGC.keys();for(let i=0;i<PGC.size-8;i++)PGC.delete(it.next().value)}}
-const save=()=>{try{const js=JSON.stringify(S);localStorage.setItem(KEY,js);if(_recs(S)>0)localStorage.setItem(BKEY,js)}catch(e){toast('تعذر الحفظ على الجهاز')}DATA++;bkSync()};
+const save=()=>{try{const js=JSON.stringify(S);localStorage.setItem(KEY,js);if(_recs(S)>0)localStorage.setItem(BKEY,js)}catch(e){toast('تعذر الحفظ على الجهاز')}DATA++;bkSync();try{ghQueue()}catch(e){}};
 const arN=t=>String(t==null?'':t).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -2153,6 +2153,56 @@ ${S.products.length?`<select id="lp">${opts}</select>`:'<input id="lp" placehold
 <h2>السجل</h2>${(p.log||[]).length?[...p.log].reverse().map(l=>`<div class="card" style="padding:10px"><div class="row"><span class="chip ${l.type==='given'?'w':''}">${l.type==='given'?'تسليم':'تصريف'}</span><b class="sp">${E(l.prod)} × ${E(l.qty)}</b><span class="mu">${E(l.date)}</span><button class="btn d" data-dl="${id}|${l.id}">✕</button></div></div>`).join(''):'<div class="mu">مفيش حركات لسه</div>'}
 <div class="row" style="margin-top:12px"><button class="btn sp" data-x="1">إغلاق</button></div>`);
 }
+/* ===== v216: حفظ تلقائي على جيت هاب ===== */
+const GHT='medref_ght',GREPO='DoctorDesignCV/medref',GFILE='backup.json';
+const GRAW='https://raw.githubusercontent.com/'+GREPO+'/main/'+GFILE;
+let ghT=null,ghBusy=false,ghTmr=0,ghLast=0,ghErr='';
+try{ghT=localStorage.getItem(GHT)||null;ghLast=+(localStorage.getItem('medref_gh_at')||0)}catch(e){}
+function ghB64(x){return btoa(unescape(encodeURIComponent(x)))}
+function ghQueue(){if(!ghT)return;try{clearTimeout(ghTmr)}catch(e){}ghTmr=setTimeout(function(){ghSync()},4000)}
+function ghHeaders(){return{'Authorization':'Bearer '+ghT,'Accept':'application/vnd.github+json'}}
+async function ghSync(){
+ if(!ghT||ghBusy)return;ghBusy=true;
+ try{
+  const url='https://api.github.com/repos/'+GREPO+'/contents/'+GFILE;
+  let sha='';
+  try{const r=await fetch(url,{headers:ghHeaders(),cache:'no-store'});if(r.ok){const j=await r.json();sha=j.sha}}catch(e){}
+  const body={message:'backup '+new Date().toISOString(),content:ghB64(JSON.stringify(S))};
+  if(sha)body.sha=sha;
+  const res=await fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghHeaders()),body:JSON.stringify(body)});
+  if(res.ok){ghLast=Date.now();ghErr='';try{localStorage.setItem('medref_gh_at',String(ghLast))}catch(e){}}
+  else{try{ghErr=res.status+': '+(await res.text()).slice(0,120)}catch(e){ghErr=String(res.status)}}
+ }catch(e){ghErr=String(e&&e.message||e)}
+ ghBusy=false;
+ try{if(document.body.classList.contains('mo')&&document.querySelector('.bkm'))bk()}catch(e){}
+}
+async function ghRestore(){
+ try{
+  if(localStorage.getItem(KEY))return;
+  const r=await fetch(GRAW+'?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)return;
+  const j=await r.json();
+  if(!j||!Array.isArray(j.doctors)||!j.doctors.length)return;
+  S=Object.assign(S,j);initAreas();save();draw();
+  toast('رجّعت بياناتك من النسخة السحابية ✅');
+ }catch(e){}
+}
+async function ghTest(t){
+ try{
+  const r=await fetch('https://api.github.com/repos/'+GREPO,{headers:{'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json'}});
+  if(!r.ok)return{ok:false,msg:r.status===401?'المفتاح غلط أو منتهي':'مش قادر أوصل، جرب تاني'};
+  const j=await r.json();
+  if(!j.permissions||!j.permissions.push)return{ok:false,msg:'المفتاح مفيهوش صلاحية كتابة على الريبو'};
+  return{ok:true};
+ }catch(e){return{ok:false,msg:'مش قادر أوصل، جرب تاني'}}
+}
+function ghSheet(){
+ modal(`<div class="bkw"><div class="bkh"><div class="bki">☁️</div><div class="bkt"><h2>حفظ تلقائي على جيت هاب</h2><div class="bks">كل تعديل يتحفظ بره الموبايل</div></div></div>
+ <div class="mu" style="font-size:12px;line-height:1.8">هات مفتاح من جيت هاب مرة واحدة والصقه هنا. بعد كده البرنامج بيحفظ نسخة لوحده مع كل تعديل، ولو بيانات الموبايل اتمسحت بيرجعها لوحده.</div>
+ <input id="ghtk" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_..." style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--ln);background:var(--in);color:var(--fg);font-size:12px">
+ <div class="row"><button class="btn p" data-ghon="1" style="flex:1;justify-content:center">تشغيل</button><button class="btn" data-x="1" style="flex:1;justify-content:center">إلغاء</button></div>
+ </div>`,'bkm');
+}
 function bk(){
 const nbk=S.doctors.length+' دكتور · '+S.pharmacies.length+' صيدلية';
 const bkDays=S.lastBk?Math.floor((Date.now()-S.lastBk)/864e5):null;
@@ -2163,6 +2213,7 @@ const bkStat=bkDays===null?{cls:'warn',txt:'لسه معملتش نسخة على 
 modal(`<div class="bkw">
 <div class="bkh"><div class="bki">🗂️</div><div class="bkt"><h2>النسخ الاحتياطي</h2><div class="bks">الإصدار <bdi dir="ltr">${AVMETA}</bdi> · ${nbk}</div></div></div>
 <div class="bkstat ${bkStat.cls}"><span class="bkdot"></span><span>${bkStat.txt}</span></div>
+${ghT?`<button class="bkcard ok" data-ghnow="1"><span class="bkc-i">☁️</span><span class="bkc-t"><b>الحفظ التلقائي شغال</b><span>${ghLast?'آخر حفظ: '+new Date(ghLast).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'لسه مفيش حفظ'}${ghErr?' · مشكلة: '+E(ghErr):''}</span></span></button><div class="row"><button class="btn" data-ghnow="1" style="flex:1;justify-content:center">احفظ دلوقتي</button><button class="btn d" data-ghoff="1" style="flex:1;justify-content:center">إيقاف</button></div>`:`<button class="bkcard" data-ghopen="1"><span class="bkc-i">☁️</span><span class="bkc-t"><b>حفظ تلقائي على جيت هاب</b><span>شغّله مرة واحدة، وبعدها كل تعديل بيتحفظ لوحده</span></span></button>`}
 <button class="bkcard p" data-bd="1"><span class="bkc-i">⬇️</span><span class="bkc-t"><b>نزّل نسخة على الجهاز</b><span>ملف واحد تحفظه في الملفات أو iCloud</span></span></button>
 <button class="bkcard" data-bu="1"><span class="bkc-i">📂</span><span class="bkc-t"><b>رجّع من ملف</b><span>اختار نسخة محفوظة قبل كده</span></span></button>
 <details class="bkacc"><summary>نسخ ولصق يدوي<span class="bka-c">⌄</span></summary><div class="bka-b"><textarea id="bt" style="min-height:120px;direction:ltr">${E(JSON.stringify(S))}</textarea><div class="row"><button class="btn" data-bc="1">📋 نسخ النص</button><button class="btn d" data-br="1">استرجاع من النص</button></div></div></details>
@@ -2380,6 +2431,11 @@ if(d.bd){try{
 }catch(x){toast('المتصفح منع التنزيل، استخدم نسخ النص')}return}
 if(d.bu){const fi=document.getElementById('bfile');if(fi)fi.click();return}
 if(d.bkyes){const j=window.__bkPend;window.__bkPend=null;if(j)bkApply(j);else closeM();return}
+if(d.ghopen){ghSheet();return}
+if(d.ghon){const v=(($('ghtk')||{}).value||'').trim();if(!v){toast('الصق المفتاح الأول');return}
+ ghTest(v).then(function(r){if(!r.ok){toast(r.msg);return}ghT=v;try{localStorage.setItem(GHT,v)}catch(e){}closeM();toast('تمام، الحفظ التلقائي اتشغل ✓');ghSync();setTimeout(function(){try{bk()}catch(e){}},1200)});return}
+if(d.ghoff){ghT=null;try{localStorage.removeItem(GHT)}catch(e){}closeM();bk();toast('الحفظ التلقائي اتوقف');return}
+if(d.ghnow){ghSync();toast('بيحفظ...');return}
 if(d.bc){const el=$('bt');el.select();S.lastBk=Date.now();save();try{navigator.clipboard.writeText(el.value).then(()=>toast('تم النسخ 📋'),()=>toast('حدد النص وانسخه يدويًا'))}catch(x){toast('حدد النص وانسخه يدويًا')}return}
 if(d.br){try{const j=JSON.parse($('bt').value);if(!j||typeof j!=='object'||!Array.isArray(j.pharmacies))throw 0;S=Object.assign({calls:[],products:[],pharmacies:[],doctors:[]},j);initAreas();closeM();draw();toast('تم الاسترجاع ✅')}catch(x){toast('النص غير صالح')}return}
 });
@@ -2440,7 +2496,7 @@ if(!S.countFrom)S.countFrom='2026-12-26';if(!S.target)S.target=60;migrateDays();
 applyTheme(document.documentElement.dataset.theme||'dark',false);
 try{if(window.__restored)setTimeout(function(){toast('رجّعت بياناتك من النسخة الاحتياطية')},900)}catch(e){}
 $('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
-try{mergeSeed()}catch(e){}try{seedVisTop()}catch(e){}try{normApDays()}catch(e){}try{migrateSpecs()}catch(e){}initAreas();try{migrateXGM()}catch(e){}try{clearSeedVisits()}catch(e){}try{migrateKS()}catch(e){}try{migrateIM()}catch(e){}
+try{mergeSeed()}catch(e){}try{seedVisTop()}catch(e){}try{ghRestore()}catch(e){}try{normApDays()}catch(e){}try{migrateSpecs()}catch(e){}initAreas();try{migrateXGM()}catch(e){}try{clearSeedVisits()}catch(e){}try{migrateKS()}catch(e){}try{migrateIM()}catch(e){}
 let __td=today();setInterval(()=>{const n=today();if(n===__td)return;const wasToday=curDay()===__td;__td=n;if(wasToday){S.dday=n;save()}if(tab==='today')drawToday();else if(tab==='plan')drawPlan();},60000);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw(1);
 (function(){const cv=$('fx');if(!cv||!cv.getContext)return;const hd=cv.parentNode,cx=cv.getContext('2d');
 let W=0,H=0,P=[],pl=[],pt={x:0,y:0,on:0},run=0,raf=0,vis=0,col='94,234,212';
