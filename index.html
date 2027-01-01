@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.214">
+<meta name="app-version" content="2027-01-01.215">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1079,6 +1079,26 @@ S.specs=(S.specs||[]).filter(x=>String(x||'').trim()!==t);
 const D=(S.del=S.del||{});const a=Array.isArray(D.specs)?D.specs:(D.specs=[]);
 if(a.indexOf(t)<0)a.push(t);
 save();
+}
+function seedVisTop(){
+/* v215: زيارات تقارير 26-30 ديسمبر تنزل على الدكاترة مرة واحدة، من غير ما تلمس أي حاجة هو كاتبها */
+const SVM='2027-01-01.2';
+if(S.svm===SVM)return;
+const nm=x=>String(x||'').replace(/^\s*د\s*[\/\.،]?\s*/,'').replace(/\s+/g,' ').trim();
+(SEED.doctors||[]).forEach(function(sd){
+ let o=(S.doctors||[]).find(x=>x.id===sd.id);
+ if(!o)o=(S.doctors||[]).find(x=>nm(x.name)===nm(sd.name)&&String(x.area||'')===String(sd.area||''));
+ if(!o)return;
+ if(!Array.isArray(o.vis))o.vis=[];
+ (sd.vis||[]).forEach(function(sv){
+  if(!o.vis.some(v=>String(v.d||'')===String(sv.d||'')))o.vis.push(JSON.parse(JSON.stringify(sv)));
+ });
+ o.vis.sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));
+ const ld=o.vis.length?String(o.vis[o.vis.length-1].d||''):'';
+ if(ld&&ld>String(o.last||'')){o.last=ld;const ln=o.vis[o.vis.length-1].n;if(ln)o.notes=ln}
+ if(sd.clinic&&!o.clinic)o.clinic=sd.clinic;
+});
+S.svm=SVM;save();
 }
 function mergeSeed(){
 const sv=(window.SEED&&SEED.ver)||'',lv=localStorage.getItem('medref_seed_ver')||'';
@@ -2420,7 +2440,7 @@ if(!S.countFrom)S.countFrom='2026-12-26';if(!S.target)S.target=60;migrateDays();
 applyTheme(document.documentElement.dataset.theme||'dark',false);
 try{if(window.__restored)setTimeout(function(){toast('رجّعت بياناتك من النسخة الاحتياطية')},900)}catch(e){}
 $('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
-try{mergeSeed()}catch(e){}try{normApDays()}catch(e){}try{migrateSpecs()}catch(e){}initAreas();try{migrateXGM()}catch(e){}try{clearSeedVisits()}catch(e){}try{migrateKS()}catch(e){}try{migrateIM()}catch(e){}
+try{mergeSeed()}catch(e){}try{seedVisTop()}catch(e){}try{normApDays()}catch(e){}try{migrateSpecs()}catch(e){}initAreas();try{migrateXGM()}catch(e){}try{clearSeedVisits()}catch(e){}try{migrateKS()}catch(e){}try{migrateIM()}catch(e){}
 let __td=today();setInterval(()=>{const n=today();if(n===__td)return;const wasToday=curDay()===__td;__td=n;if(wasToday){S.dday=n;save()}if(tab==='today')drawToday();else if(tab==='plan')drawPlan();},60000);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw(1);
 (function(){const cv=$('fx');if(!cv||!cv.getContext)return;const hd=cv.parentNode,cx=cv.getContext('2d');
 let W=0,H=0,P=[],pl=[],pt={x:0,y:0,on:0},run=0,raf=0,vis=0,col='94,234,212';
