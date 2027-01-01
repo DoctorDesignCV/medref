@@ -1014,11 +1014,14 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script src="data.js"></script>
 <script>
 let AREAS=[];
-const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-31.210';
+const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
+const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
+const APP_V='2026-12-31.211';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+/* v211: نسخة احتياطية أوتوماتيك — لو البيانات الأساسية ضاعت أو فضيت، نرجّعها من آخر حالة فيها سجلات */
+try{var _bk=localStorage.getItem(BKEY);if(_bk){var _B=JSON.parse(_bk);if(_recs(S)===0&&_recs(_B)>0){S=Object.assign(S,_B);window.__restored=1}}}catch(e){}
 /* A newer data.js lands as a merge, not a reset: new records arrive, bundle-owned fields
    update on records that already exist, and anything the user edited himself stays his. */
 const BFIELDS={calls:['title','tag','text'],products:['name','price','url','desc','img'],
@@ -1146,7 +1149,7 @@ if($('phw').innerHTML!==c.hero)$('phw').innerHTML=c.hero;
 return true}
 function pgStore(){const v=$('view');PGC.set(pgKey(),{nodes:[...v.childNodes],hero:$('phw').innerHTML});
 if(PGC.size>8){const it=PGC.keys();for(let i=0;i<PGC.size-8;i++)PGC.delete(it.next().value)}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذر الحفظ على الجهاز')}DATA++;bkSync()};
+const save=()=>{try{const js=JSON.stringify(S);localStorage.setItem(KEY,js);if(_recs(S)>0)localStorage.setItem(BKEY,js)}catch(e){toast('تعذر الحفظ على الجهاز')}DATA++;bkSync()};
 const arN=t=>String(t==null?'':t).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -2415,6 +2418,7 @@ const _ds=(S.del&&Array.isArray(S.del.specs))?S.del.specs:[];S.doctors.forEach(d
 S.specs.sort((a,b)=>a.localeCompare(b,'ar'));
 if(!S.countFrom)S.countFrom='2026-12-26';if(!S.target)S.target=60;migrateDays();migrateFb();S.dday=today();save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 applyTheme(document.documentElement.dataset.theme||'dark',false);
+try{if(window.__restored)setTimeout(function(){toast('رجّعت بياناتك من النسخة الاحتياطية')},900)}catch(e){}
 $('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
 try{mergeSeed()}catch(e){}try{normApDays()}catch(e){}try{migrateSpecs()}catch(e){}initAreas();try{migrateXGM()}catch(e){}try{clearSeedVisits()}catch(e){}try{migrateKS()}catch(e){}try{migrateIM()}catch(e){}
 let __td=today();setInterval(()=>{const n=today();if(n===__td)return;const wasToday=curDay()===__td;__td=n;if(wasToday){S.dday=n;save()}if(tab==='today')drawToday();else if(tab==='plan')drawPlan();},60000);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw(1);
