@@ -1558,9 +1558,9 @@ const vb=pl?`<button class="btn p" data-pvisit="${d.id}|${dv}">✔ سجّل زي
 return`<div class="card tcard${pl?' pln':''}${(dDone&&lv)?' v-'+lv:''}" style="animation-delay:${(Math.min(i,8)*.03).toFixed(2)}s"><div class="row">${(!pl&&lv)?`<span class="vdot ${lv}"></span>`:''}<b class="tnm">${E(d.name)}</b>${tr?`<span class="tchip${isNow&&!dDone&&!pl?' now':''}">${isNow&&!dDone&&!pl?'دلوقتي · ':''}${E(tr)}</span>`:'<span class="tchip">ميعاد مش محدد</span>'}${xb}</div><div class="mu tsub">${plTag}${tr?`<span class="tmore">${E(tr)} · </span>`:''}${E(sub)}${ds?' · '+E(ds):''}</div>${warnHtml}${addrHtml}${ns.length?`<div class="fbl">📝 ${E(ns[ns.length-1].n)}</div>`:''}${(!pl&&dDone&&lv)?`<div class="vrow"><span class="vchip ${lv}">${VST[lv]}</span></div>`:''}<div class="row" style="margin-top:8px">${vb}<button class="btn" data-hist="${d.id}">📜 السجل</button><button class="btn" data-dinfo="${d.id}" aria-label="تفاصيل الدكتور" title="تفاصيل الدكتور">ℹ️</button>${glink?`<a class="btn" href="${E(glink)}" target="_blank" rel="noopener" aria-label="اللوكيشن" title="اللوكيشن">📍</a>`:''}</div></div>`}
 const PKI='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.5 16.5"/></svg>';
 function pkSpecOpts(list){return list.map(x=>x===''?'#none':x).map(v=>`<option value="${E(v)}">${v==='#none'?'غير محدد':E(v)}</option>`).join('')}
-function pkRowHtml(name,meta,on,attr,val,extra,idx){
+function pkRowHtml(name,meta,on,attr,val,extra,idx,sub){
 const ini=(String(name||'').replace(/^\s*د\s*[\/\.،]?\s*/,'').trim().charAt(0)||'?');
-return `<button class="pk${on?' on':''}" ${attr}="${val}" style="--i:${idx||0}"><span class="pkav">${E(ini)}</span><span class="sp"><b>${E(name)}</b><span class="mu">${meta||''}${extra||''}</span></span><span class="pkic">${on?IC.chk:IC.add}</span></button>`}
+return `<button class="pk${on?' on':''}" ${attr}="${val}" style="--i:${idx||0}"><span class="pkav">${E(ini)}</span><span class="sp"><b>${E(name)}</b><span class="mu">${meta||''}${extra||''}</span>${sub?`<span class="mu ap">${sub}</span>`:''}</span><span class="pkic">${on?IC.chk:IC.add}</span></button>`}
 function pkMark(attr,val,on){
 const el=[...document.querySelectorAll('.pkl .pk')].find(x=>x.getAttribute(attr)===val);if(!el)return;
 el.classList.toggle('on',!!on);el.classList.add('just');
@@ -1694,7 +1694,7 @@ el.innerHTML=hint+(arr.length?arr.map((o,i)=>{
  const ad=pAddr(o);
  const meta=(o.spec?`<span class="ps">${E(o.spec)}</span> · `:'')+E(ad||o.area||'');
  const extra=(last.v==='closed'?'<span class="hint r">قافل</span>':'')+(visited?'<span class="hint w">اتزار الأسبوع ده</span>':'');
- return pkRowHtml(o.name,meta,on,'data-paddd',d+'|'+o.id,extra,i)}).join(''):`<div class="pkempty">${term?'مفيش دكتور بالاسم ده في أي منطقة.':'مفيش دكاترة في المنطقة دي.'}</div>`);
+ const apt=apText(o.ap);return pkRowHtml(o.name,meta,on,'data-paddd',d+'|'+o.id,extra,i,apt?E(apt):'')}).join(''):`<div class="pkempty">${term?'مفيش دكتور بالاسم ده في أي منطقة.':'مفيش دكاترة في المنطقة دي.'}</div>`);
 }
 function planMove(d,i){
 const p=pGet(d);if(!p||!p.d[i])return;
@@ -4804,7 +4804,6 @@ body.kb #mw .ov.formov .md.frm{max-height:calc(100dvh - 14px)}
 /* أداء: شيلنا الأنيميشن اللي بيعيد رسم التدرّج اللانهائي */
 .phero h1,header h1{animation:none!important}
 header .mesh,.phero .mesh{will-change:transform;transform:translateZ(0)}
-#scr,#view{transform:translateZ(0)}
 /* المودال: الصفحه اللي وراه متعملش شغل */
 body.mo #scr{pointer-events:none}
 </style>
@@ -4823,6 +4822,10 @@ body.mo #scr{pointer-events:none}
   border-color:color-mix(in srgb,var(--pr) 38%,transparent)!important}
 #mw .md.amc .amgi:active{background:color-mix(in srgb,var(--pr) 14%,transparent)!important}
 #mw .md.pkdlg .pkl{padding-bottom:14px}
+#mw .md.pkdlg .pk .ap{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5;
+  font-size:10.5px;color:color-mix(in srgb,var(--mu) 88%,transparent);margin-top:1px}
+#mw .md.pkdlg .pk .sp{gap:3px}
+
 #mw .ov.formov .md.frm .dps .dp{flex:1 1 calc(50% - 4px)}
 
 #mw .ov.formov .md.frm .dp,#mw .md.cdlg .dp{background:var(--fld)!important;border:1px solid var(--fldBd)!important;color:var(--tx)!important}
