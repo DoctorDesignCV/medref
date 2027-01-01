@@ -1016,7 +1016,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2026-12-31.211';
+const APP_V='2026-12-31.212';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
