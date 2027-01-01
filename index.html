@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.216">
+<meta name="app-version" content="2027-01-01.217">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -871,6 +871,14 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
   border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;cursor:pointer;margin-bottom:10px;
   transition:transform var(--mo-fast,150ms) var(--mo-eout,cubic-bezier(.22,1,.36,1)),border-color 160ms linear,background 160ms linear}
 .bkcard:active{transform:scale(.985)}
+.bkcard.on{border-color:rgba(34,197,94,.42);background:linear-gradient(180deg,rgba(34,197,94,.10),rgba(34,197,94,.02));flex-wrap:wrap}
+.bkcard .bkpill{margin-inline-start:auto;flex:none;font-size:11px;font-weight:800;padding:6px 13px;border-radius:999px;
+  background:rgba(20,184,166,.15);color:#2dd4bf;border:1px solid rgba(20,184,166,.4)}
+.bkcard .bkd{margin-inline-start:auto;flex:none;width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.15)}
+.bkmini{width:100%;display:flex;gap:8px;margin-top:11px}
+.bkmini button{flex:1;font:inherit;font-size:11.5px;font-weight:700;padding:9px 8px;border-radius:11px;
+  border:1px solid var(--bd);background:color-mix(in srgb,var(--tx) 6%,transparent);color:var(--tx);cursor:pointer}
+.bkmini button.d{color:#f87171;border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.07)}
 .bkcard .bkc-i{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:18px;
   background:color-mix(in srgb,var(--tx) 8%,transparent)}
 .bkcard .bkc-t{flex:1;min-width:0}
@@ -1016,7 +1024,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2027-01-01.216';
+const APP_V='2027-01-01.217';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2213,7 +2221,7 @@ const bkStat=bkDays===null?{cls:'warn',txt:'لسه معملتش نسخة على 
 modal(`<div class="bkw">
 <div class="bkh"><div class="bki">🗂️</div><div class="bkt"><h2>النسخ الاحتياطي</h2><div class="bks">الإصدار <bdi dir="ltr">${AVMETA}</bdi> · ${nbk}</div></div></div>
 <div class="bkstat ${bkStat.cls}"><span class="bkdot"></span><span>${bkStat.txt}</span></div>
-${ghT?`<button class="bkcard ok" data-ghnow="1"><span class="bkc-i">☁️</span><span class="bkc-t"><b>الحفظ التلقائي شغال</b><span>${ghLast?'آخر حفظ: '+new Date(ghLast).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'لسه مفيش حفظ'}${ghErr?' · مشكلة: '+E(ghErr):''}</span></span></button><div class="row"><button class="btn" data-ghnow="1" style="flex:1;justify-content:center">احفظ دلوقتي</button><button class="btn d" data-ghoff="1" style="flex:1;justify-content:center">إيقاف</button></div>`:`<button class="bkcard" data-ghopen="1"><span class="bkc-i">☁️</span><span class="bkc-t"><b>حفظ تلقائي على جيت هاب</b><span>شغّله مرة واحدة، وبعدها كل تعديل بيتحفظ لوحده</span></span></button>`}
+${ghT?`<div class="bkcard on"><span class="bkc-i">☁️</span><span class="bkc-t"><b>الحفظ التلقائي شغال</b><span>${ghLast?'آخر حفظ: '+new Date(ghLast).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'لسه مفيش حفظ'}${ghErr?' · <span style="color:#f87171">مشكلة في الحفظ</span>':''}</span></span><span class="bkd"></span><div class="bkmini"><button data-ghnow="1">احفظ دلوقتي</button><button class="d" data-ghoff="1">إيقاف</button></div></div>`:`<button class="bkcard" data-ghopen="1"><span class="bkc-i">☁️</span><span class="bkc-t"><b>حفظ تلقائي على جيت هاب</b><span>شغّله مرة واحدة، وبعدها كل تعديل بيتحفظ لوحده</span></span><span class="bkpill">تشغيل</span></button>`}
 <button class="bkcard p" data-bd="1"><span class="bkc-i">⬇️</span><span class="bkc-t"><b>نزّل نسخة على الجهاز</b><span>ملف واحد تحفظه في الملفات أو iCloud</span></span></button>
 <button class="bkcard" data-bu="1"><span class="bkc-i">📂</span><span class="bkc-t"><b>رجّع من ملف</b><span>اختار نسخة محفوظة قبل كده</span></span></button>
 <details class="bkacc"><summary>نسخ ولصق يدوي<span class="bka-c">⌄</span></summary><div class="bka-b"><textarea id="bt" style="min-height:120px;direction:ltr">${E(JSON.stringify(S))}</textarea><div class="row"><button class="btn" data-bc="1">📋 نسخ النص</button><button class="btn d" data-br="1">استرجاع من النص</button></div></div></details>
