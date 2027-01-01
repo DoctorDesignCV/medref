@@ -1055,6 +1055,12 @@ function normApDays(){
  });
 }
 function delRec(k,i){
+const _nmf=x=>String(x||'').replace(/^\s*د\s*[\/\.،]?\s*/,'').replace(/\s+/g,' ').trim();
+const _gone=(S[k]||[]).find(x=>x.id===i);
+if(_gone&&(k==='doctors'||k==='pharmacies')){
+ const Dn=(S.del=S.del||{});const nmA=Array.isArray(Dn.names)?Dn.names:(Dn.names=[]);
+ const key=k+':'+_nmf(_gone.name);if(nmA.indexOf(key)<0)nmA.push(key);
+}
 S[k]=(S[k]||[]).filter(x=>x.id!==i);
 const D=(S.del=S.del||{});const a=Array.isArray(D[k])?D[k]:(D[k]=[]);
 if(a.indexOf(i)<0)a.push(i);
@@ -1078,10 +1084,12 @@ if(!sv||sv===lv)return;
 const arr=S[k]||(S[k]=[]);
 (SEED[k]||[]).forEach(seed=>{
  if(((S.del&&S.del[k])||[]).indexOf(seed.id)>=0)return;
+ const nm=x=>String(x||'').replace(/^\s*د\s*[\/\.،]?\s*/,'').replace(/\s+/g,' ').trim();
+ if((k==='doctors'||k==='pharmacies')&&((S.del&&S.del.names)||[]).indexOf(k+':'+nm(seed.name))>=0)return;
  const cur=arr.find(x=>x.id===seed.id);
  if(!cur){
-  const nm=x=>String(x||'').replace(/^\s*د\s*[\/\.،]?\s*/,'').replace(/\s+/g,' ').trim();
-  const twin=arr.find(x=>nm(x.name)===nm(seed.name)&&String(x.area||'')===String(seed.area||''));
+  let twin=arr.find(x=>nm(x.name)===nm(seed.name)&&String(x.area||'')===String(seed.area||''));
+  if(!twin)twin=arr.find(x=>nm(x.name)===nm(seed.name)&&String(x.area||'')!==String(seed.area||''));
   if(twin){
    BFIELDS[k].forEach(f=>{if(seed[f]!==undefined&&(twin[f]===undefined||twin[f]===null||twin[f]===''))twin[f]=seed[f]});
    ['ap','last'].forEach(f=>{if(seed[f]&&(twin[f]===undefined||twin[f]===null||twin[f]===''))twin[f]=JSON.parse(JSON.stringify(seed[f]))});
@@ -1905,8 +1913,13 @@ let hh=0;for(let k=0;k<nm.length;k++)hh=(hh*31+nm.charCodeAt(k))%997;
 const tc=TINT[hh%TINT.length];
 return`<div class="card ex phcard${op}" style="animation-delay:${d}s"><button class="exh phh" data-oc="${o.id}"><span class="mono" style="color:${tc};background:${tc}22;box-shadow:inset 0 0 0 1px ${tc}55">${E(ini)}</span><span class="phinfo"><span class="t">${E(o.name)}</span><span class="phsub">${E(o.area||'')}${lastv?' · آخر زيارة '+E(fmtShort(lastv)):''}${ps.n?' · '+ps.n+' منتج':''}</span></span>${due>0?`<span class="dueb">${E(due)} ج</span>`:''}${IC.chev}</button>${s.g?`<div class="phbar"><span style="width:${Math.round(s.s/s.g*100)}%"></span></div>`:''}<div class="exb"><div class="row"><span class="chip ${s.l>0?'r':''}">متبقي: ${s.l}</span>${due>0?`<span class="chip w">مستحق ${E(due)} ج</span>`:''}<span class="mu" style="margin:0">استلموا ${s.g} · اتصرف ${s.s}</span></div>${o.notes?`<div class="mu" style="margin-top:8px">${E(o.notes)}</div>`:''}<div class="row" style="margin-top:10px"><button class="btn p" data-ph="${o.id}">📦 التصريف</button>${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`}
 const lv=((o.vis||[]).slice(-1)[0]||{}).v||'',apt=apText(o.ap),inT=inToday(o.id),fbl=(o.vis||[]).filter(v=>(v.n||'').trim()).slice(-1)[0];
-return`<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-oc="${o.id}"><span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${o.area?`<span class="chip areac">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div>${o.geo?`<a class="geol" href="${geoHref(o)}" target="_blank" rel="noopener">📍 المكان المحفوظ<span class="sp2">افتح في الخرائط ›</span></a>`:''}${apt?`<div class="fap">${IC.clk}<span>${E(apt)}</span></div>`:''}<div class="exb">${o.cls?`<div class="row"><span class="chip w">${E(o.cls)}</span></div>`:''}${o.clinic?`<div class="mu">${E(o.clinic)}</div>`:''}<div class="mu">${o.last?'آخر زيارة: '+E(o.last):''}${o.next?' · الجاية: '+E(o.next):''}</div>
-<div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-share="${o.id}" aria-label="ابعت الزيارة للجروب" title="ابعت الزيارة للجروب">📤</button><button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-edit="${o.id}">تعديل</button><button class="btn" data-notes="${o.id}">📝 الملاحظات</button></div></div></div>`;
+const dDays=apDays(o.ap),dF=hm((o.ap||{}).from),dT=hm((o.ap||{}).to),dAddr=String(o.clinic||'').trim(),dLoc=String(o.loc||'').trim();
+let det='';
+if(dDays)det+=`<div class="dl"><span>أيام الزيارة</span><b>${E(dDays)}</b></div>`;
+if(dF||dT)det+=`<div class="dl"><span>المعاد</span><b>${E((dF||'')+(dT?' – '+dT:''))}</b></div>`;
+if(dAddr)det+=`<div class="dl"><span>العنوان</span><b>${E(dAddr)}</b></div>`;
+if(dLoc)det+=`<a class="dl loc" href="${E(dLoc)}" target="_blank" rel="noopener"><span>الموقع</span><b>📍 افتح الخريطة</b></a>`;
+return `<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-ddet="${o.id}" onclick="this.closest('.card').classList.toggle('open')"><span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${o.area?`<span class="chip areac">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div><div class="exb">${det}<div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-share="${o.id}" aria-label="ابعت الزيارة للجروب" title="ابعت الزيارة للجروب">📤</button><button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-edit="${o.id}">تعديل</button><button class="btn" data-notes="${o.id}">📝 الملاحظات</button></div></div></div>`;
 }
 function home(a){
 const left=S.pharmacies.reduce((n,p)=>n+stats(p).l,0);
@@ -2347,6 +2360,15 @@ if(d.bkyes){const j=window.__bkPend;window.__bkPend=null;if(j)bkApply(j);else cl
 if(d.bc){const el=$('bt');el.select();S.lastBk=Date.now();save();try{navigator.clipboard.writeText(el.value).then(()=>toast('تم النسخ 📋'),()=>toast('حدد النص وانسخه يدويًا'))}catch(x){toast('حدد النص وانسخه يدويًا')}return}
 if(d.br){try{const j=JSON.parse($('bt').value);if(!j||typeof j!=='object'||!Array.isArray(j.pharmacies))throw 0;S=Object.assign({calls:[],products:[],pharmacies:[],doctors:[]},j);initAreas();closeM();draw();toast('تم الاسترجاع ✅')}catch(x){toast('النص غير صالح')}return}
 });
+function migrateIM(){
+  if(S.im)return 0;
+  var n=0;(S.doctors||[]).forEach(function(o){if(String(o.spec||'').trim().toUpperCase()==='IM'){o.spec='GP';n++}});
+  S.specs=(S.specs||[]).filter(function(x){return String(x||'').trim().toUpperCase()!=='IM'});
+  if(S.specs.indexOf('GP')<0)S.specs.push('GP');
+  var D=(S.del=S.del||{});var dsp=Array.isArray(D.specs)?D.specs:(D.specs=[]);
+  if(dsp.indexOf('IM')<0)dsp.push('IM');
+  S.im=1;save();return n;
+}
 function migrateKS(){
   if(S.ks)return 0;
   var to='كفر الشيخ',olds=['المركز','كفر الشيخ (المركز)'].map(arN),moved=0;
@@ -2394,7 +2416,7 @@ S.specs.sort((a,b)=>a.localeCompare(b,'ar'));
 if(!S.countFrom)S.countFrom='2026-12-26';if(!S.target)S.target=60;migrateDays();migrateFb();S.dday=today();save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 applyTheme(document.documentElement.dataset.theme||'dark',false);
 $('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
-try{mergeSeed()}catch(e){}try{normApDays()}catch(e){}try{migrateSpecs()}catch(e){}initAreas();try{migrateXGM()}catch(e){}try{clearSeedVisits()}catch(e){}try{migrateKS()}catch(e){}
+try{mergeSeed()}catch(e){}try{normApDays()}catch(e){}try{migrateSpecs()}catch(e){}initAreas();try{migrateXGM()}catch(e){}try{clearSeedVisits()}catch(e){}try{migrateKS()}catch(e){}try{migrateIM()}catch(e){}
 let __td=today();setInterval(()=>{const n=today();if(n===__td)return;const wasToday=curDay()===__td;__td=n;if(wasToday){S.dday=n;save()}if(tab==='today')drawToday();else if(tab==='plan')drawPlan();},60000);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw(1);
 (function(){const cv=$('fx');if(!cv||!cv.getContext)return;const hd=cv.parentNode,cx=cv.getContext('2d');
 let W=0,H=0,P=[],pl=[],pt={x:0,y:0,on:0},run=0,raf=0,vis=0,col='94,234,212';
@@ -4873,6 +4895,15 @@ body.mo #scr{pointer-events:none}
   border-color:color-mix(in srgb,var(--pr) 52%,transparent)!important;color:var(--pr)!important}
 #mw .ov.formov .md.frm .frmb .btn{background:var(--fld)!important;border:1px solid var(--fldBd)!important}
 
+</style>
+<style id="v210-docdet">
+#list .exb{padding-top:2px}
+#list .dl{display:flex;gap:10px;align-items:baseline;padding:8px 2px;font-size:12.5px;border-bottom:1px solid var(--bd)}
+#list .dl:last-of-type{border-bottom:0}
+#list .dl span{flex:none;min-width:76px;color:var(--mu);font-size:11.5px}
+#list .dl b{font-weight:700;color:var(--tx);min-width:0;overflow-wrap:anywhere}
+#list .dl.loc b{color:var(--pr)}
+#list .exb .row{margin-top:10px}
 </style>
 </body>
 
