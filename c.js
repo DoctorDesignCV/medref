@@ -1,7 +1,7 @@
 
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-22.36';
+const APP_V='2027-01-01.213';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -9,6 +9,26 @@ try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catc
    update on records that already exist, and anything the user edited himself stays his. */
 const BFIELDS={calls:['title','tag','text'],products:['name','price','url','desc','img'],
 pharmacies:['name','area','phone','loc','due','notes'],doctors:['name','area','spec','cls','clinic','loc','phone','notes']};
+/* ===== v213: زيارات تقارير 26-30 ديسمبر تنزل على الدكاترة مرة واحدة ===== */
+const SVM='2027-01-01.2';
+function seedVisTop(){
+if(S.svm===SVM)return;
+const nm=x=>String(x||'').replace(/^\s*د\s*[\/\.،]?\s*/,'').replace(/\s+/g,' ').trim();
+(SEED.doctors||[]).forEach(function(sd){
+ let o=(S.doctors||[]).find(x=>x.id===sd.id);
+ if(!o)o=(S.doctors||[]).find(x=>nm(x.name)===nm(sd.name)&&String(x.area||'')===String(sd.area||''));
+ if(!o)return;
+ if(!Array.isArray(o.vis))o.vis=[];
+ (sd.vis||[]).forEach(function(sv){
+  if(!o.vis.some(v=>String(v.d||'')===String(sv.d||'')))o.vis.push(JSON.parse(JSON.stringify(sv)));
+ });
+ o.vis.sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));
+ const ld=o.vis.length?String(o.vis[o.vis.length-1].d||''):'';
+ if(ld&&ld>String(o.last||'')){o.last=ld;const ln=o.vis[o.vis.length-1].n;if(ln)o.notes=ln}
+ if(sd.clinic&&!o.clinic)o.clinic=sd.clinic;
+});
+S.svm=SVM;save();
+}
 function mergeSeed(){
 const sv=(window.SEED&&SEED.ver)||'',lv=localStorage.getItem('medref_seed_ver')||'';
 if(!sv||sv===lv)return;
@@ -851,7 +871,7 @@ S.specs.sort((a,b)=>a.localeCompare(b,'ar'));
 if(!S.target)S.target=60;migrateDays();migrateFb();S.dday=today();save();$('sub').textContent=(new Date().getHours()<12?'صباح الخير ☀️':'مساء الخير 🌙')+' · '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
 applyTheme(document.documentElement.dataset.theme||'dark',false);
 $('htools').innerHTML=iconBtns('ib')+'<button class="ib fs" data-fs="1" aria-label="ملء الشاشة" title="ملء الشاشة">'+IC.fs+'</button>';
-try{mergeSeed()}catch(e){}initAreas();try{clearSeedVisits()}catch(e){}
+try{mergeSeed()}catch(e){}try{seedVisTop()}catch(e){}initAreas();try{clearSeedVisits()}catch(e){}
 let __td=today();setInterval(()=>{const n=today();if(n===__td)return;const wasToday=curDay()===__td;__td=n;if(wasToday){S.dday=n;save()}if(tab==='today')drawToday();else if(tab==='plan')drawPlan();},60000);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{window.PERSIST=p})}catch(x){}nav();draw(1);
 (function(){const cv=$('fx');if(!cv||!cv.getContext)return;const hd=cv.parentNode,cx=cv.getContext('2d');
 let W=0,H=0,P=[],pl=[],pt={x:0,y:0,on:0},run=0,raf=0,vis=0,col='94,234,212';
