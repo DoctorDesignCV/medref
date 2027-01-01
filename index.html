@@ -186,7 +186,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pr2);box
 .exh:active .chev.go{transform:translateX(-3px)}
 .exh .t{text-align:start}
 @media(min-width:700px){header{min-height:380px}.hcontent{max-width:760px;margin-inline:auto;width:100%}.hbrand{max-width:760px;margin-inline:auto;width:100%}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
 /* ===== v3: per-page heroes + flush bottom nav ===== */
 .phero{position:relative;overflow:hidden;isolation:isolate;color:#fff;border-radius:0 0 30px 30px;background:var(--phg,var(--hd));padding:calc(12px + env(safe-area-inset-top,0px)) 18px 52px;box-shadow:0 14px 30px rgba(0,0,0,.24);contain:paint}
 .phero .mesh{position:absolute;inset:-30%;z-index:-2;background:radial-gradient(38% 38% at 22% 28%,rgba(45,212,191,.34),transparent 70%),radial-gradient(34% 34% at 84% 68%,rgba(56,189,248,.26),transparent 70%),radial-gradient(30% 30% at 62% 8%,rgba(167,139,250,.22),transparent 70%);animation:mesh 16s ease-in-out infinite}
@@ -394,9 +394,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width
 .btn:active,.ib:active,.tadd:active,.xdel:active,.dchip:active,.cald:active,.calnav:active,.dp:active,.f:active{transform:scale(.96)}
 .btn,.ib,.tadd,.xdel,.dchip,.cald,.calnav,.dp,.f{transition:transform .12s ease,background .18s ease,color .18s ease,border-color .18s ease,opacity .18s ease}
 .view{animation:vin .26s cubic-bezier(.22,1,.36,1) both}
-@media(prefers-reduced-motion:reduce){
-*,*:before,*:after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
-}
+
 
 .pwk{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .pwk b{flex:1;text-align:center;font-size:13px;font-weight:700}
@@ -662,7 +660,7 @@ html[data-theme=light] nav#nav{
 /* v111: شبكة نقط مختلفة في هيدر كل صفحة */
 .phero .hdots{position:absolute;inset:0;width:100%;height:100%;color:var(--hcol,rgba(255,255,255,.55));opacity:.55;pointer-events:none;z-index:-1;animation:hdfloat 16s ease-in-out infinite alternate}
 @keyframes hdfloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
-@media(prefers-reduced-motion:reduce){.phero .hdots{animation:none}}
+
 
 /* v112: حركة فتح البحث أهدى وأغنى + كارت الكول عائم في نص الشاشة + ترتيب الشريط */
 .ph[data-s="1"] #q{transform-origin:left center;opacity:1;transform:none;animation:kqopen .46s cubic-bezier(.2,.92,.16,1)!important;
@@ -773,9 +771,7 @@ html.bg *,html.bg *::before,html.bg *::after{animation-play-state:paused!importa
   --mo-spring:cubic-bezier(.2,1.18,.3,1);
   --mo-spring-soft:cubic-bezier(.34,1.32,.5,1);
 }
-@media (prefers-reduced-motion:reduce){
-  :root{--mo-fast:1ms;--mo-norm:1ms;--mo-smooth:1ms;--mo-emph:1ms}
-}
+
 
 /* ---- 1) انتقالات الصفحات: دخول fade + slide + scale، وخروج متناسق ---- */
 #view.view{animation:moIn var(--mo-smooth) var(--mo-eout)}
@@ -841,9 +837,7 @@ nav .ind{transition:transform var(--mo-smooth) var(--mo-spring-soft),width var(-
 /* ---- 6) دخول قوائم النتائج والكروت بتتابع خفيف (مرة واحدة عند الرسم) ---- */
 @keyframes moRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .mo-stagger>*{animation:moRise 300ms var(--mo-eout);animation-delay:calc(var(--i,0)*28ms)}
-@media (prefers-reduced-motion:reduce){
-  #view.view,#view.view.out,#mw .ov,#mw .md,#mw .md.cdlg,.drm,.drm>*,.toast,.mo-stagger>*{animation:none!important}
-}
+
 </style>
 <style id="v115-call">
 /* ===== v115: نافذة الكول بقت سطح واحد =====
@@ -1021,7 +1015,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 <script>
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme';
-const APP_V='2026-12-31.205';
+const APP_V='2026-12-31.206';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1237,7 +1231,7 @@ doctors:{t:'الدكاترة',ic:'👨‍⚕️',one:'دكتور',f:[['name','ا
 /* ألوان كل منتج مأخوذة من صورة العلبة نفسها */
 const PAL={tatsho:['#d21f26','#7d0f14'],floreen:['#1b4bc4','#0c2563'],joblo:['#0f80d6','#083a6b'],mazenger:['#e8801f','#7a3d05'],omega:['#0aa6c4','#04465e'],folid:['#d62a25','#1b3f9e']};
 const TABS=[['home','<svg viewBox="0 0 24 24"><path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6h-3.2v-5.4H8.8v5.4H5.6A1.6 1.6 0 0 1 4 19z"/></svg>','الرئيسية'],['plan','<svg viewBox="0 0 24 24"><rect x="3.4" y="4.6" width="17.2" height="16" rx="3"/><path d="M7.6 9.4h8.8M7.6 13h8.8M7.6 16.6h5.2"/></svg>','الخطة'],['today','<svg viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.6"/><path d="M8.2 3.4v4M15.8 3.4v4M3.6 10.4h16.8"/></svg>','اليوم'],['kit','<svg viewBox="0 0 24 24"><path d="M5.4 3.8h2.7l1.3 3.5-1.8 1.3a10.8 10.8 0 0 0 5.5 5.5l1.3-1.8 3.5 1.3v2.7a1.7 1.7 0 0 1-1.7 1.7A14.7 14.7 0 0 1 3.7 5.5a1.7 1.7 0 0 1 1.7-1.7z"/><rect x="15" y="5.6" width="7" height="3.2" rx="1.6" transform="rotate(-38 18.5 7.2)"/></svg>','الكول والمنتجات'],['pharmacies','<svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.2"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>','الصيدليات'],['doctors','<svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.6 20.2a7.4 7.4 0 0 1 14.8 0"/></svg>','الدكاترة']];
-let tab='home',q='',af='',sf='',sT=0,mk=0,sw=0,__drew=0,pFrom='home';const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tab='home',q='',af='',sf='',sT=0,mk=0,sw=0,__drew=0,pFrom='home';const RM=false;
 const OP=new Set();
 function curTheme(){return document.documentElement.dataset.theme||'dark'}
 function applyTheme(t,persist){document.documentElement.dataset.theme=t;if(persist){try{localStorage.setItem(THK,t)}catch(e){}}
@@ -2365,7 +2359,7 @@ let __td=today();setInterval(()=>{const n=today();if(n===__td)return;const wasTo
 (function(){const cv=$('fx');if(!cv||!cv.getContext)return;const hd=cv.parentNode,cx=cv.getContext('2d');
 let W=0,H=0,P=[],pl=[],pt={x:0,y:0,on:0},run=0,raf=0,vis=0,col='94,234,212';
 const mkp=()=>{const c=Math.random()<.2;return{x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.38,vy:(Math.random()-.5)*.38,r:c?4.5:1.2+Math.random()*1.7,c,a:.4+Math.random()*.5,ph:Math.random()*6.28}};
-function size(){const r=hd.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(window.devicePixelRatio||1,1.5);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);const n=Math.round(Math.min(34,Math.max(22,W*H/8500)));while(P.length<n)P.push(mkp());P.length=n;if(!run)paint(0)}
+function size(){const r=hd.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(window.devicePixelRatio||1,1.25);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);const n=Math.round(Math.min(26,Math.max(16,W*H/12000)));while(P.length<n)P.push(mkp());P.length=n;if(!run)paint(0)}
 function step(){for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<-10)p.x=W+10;else if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;else if(p.y>H+10)p.y=-10;
 if(pt.on){const dx=p.x-pt.x,dy=p.y-pt.y,d=dx*dx+dy*dy;if(d<16900&&d>1){const s=Math.sqrt(d),f=(1-s/130)*2.4;p.x+=dx/s*f;p.y+=dy/s*f}}}
 pl.forEach(o=>o.r+=3);pl=pl.filter(o=>o.r<150)}
@@ -2530,7 +2524,7 @@ s.addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationF
 <style id="v38-motion">
 /* ===== v38: motion and gestures. transform/opacity only, nothing moves the layout,
    every rule lives behind prefers-reduced-motion: no-preference ===== */
-@media (prefers-reduced-motion: no-preference){
+
 /* press feedback: every tappable surface dips to .98 and springs back */
 .card,.exh,.btn,.f,.tq,.st,.pitem,.prow,.chip,.ntsbtn,.tmore,.ib,.fab,.calnav,.pnav,.spchip,.fbl,.phc,.drow .exh{
   transition:transform .12s ease}
@@ -2551,7 +2545,7 @@ nav .ind{transition:transform .32s cubic-bezier(.34,1.4,.64,1),width .32s cubic-
 .md{animation:v38sheet .34s cubic-bezier(.22,1.28,.36,1) both}
 .md::before{content:'';position:sticky;top:2px;display:block;width:42px;height:4px;margin:-6px auto 6px;border-radius:3px;background:var(--bd);opacity:.85;pointer-events:none}
 .md.mnu::before{display:none}
-}
+
 @keyframes v38in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 @keyframes v38sheet{from{opacity:0;transform:translateY(30px) scale(.992)}62%{opacity:1;transform:translateY(-4px) scale(1)}to{opacity:1;transform:none}}
 </style>
@@ -2560,7 +2554,7 @@ nav .ind{transition:transform .32s cubic-bezier(.34,1.4,.64,1),width .32s cubic-
    it only adds behaviour around it, and every piece is off under reduced motion. */
 (function(){
 var RM=false;
-try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+;
 var scr=document.getElementById('scr'),nav=document.getElementById('nav'),view=document.getElementById('view'),mw=document.getElementById('mw');
 if(!scr||!view)return;
 
@@ -2741,7 +2735,7 @@ html[data-mode=app] #scr{padding-bottom:72px!important}
   --m-spring:cubic-bezier(.34,1.28,.5,1); /* elastic: dock, pill, release */
   --m-std:cubic-bezier(.2,.7,.3,1);       /* press, two-way */
 }
-@media (prefers-reduced-motion: no-preference){
+
 
 /* ---------- pages: a tab change lands immediately, then settles ---------- */
 #view.view{animation:v48view var(--m-3) var(--m-out) both!important}
@@ -2789,7 +2783,7 @@ html body nav#nav.m-in{animation:v48dock var(--m-4) var(--m-spring) 90ms both}
 /* ---------- toasts ---------- */
 .toast{animation:v48tin 240ms var(--m-out) both,v48tout 240ms 2.1s var(--m-in) forwards}
 html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s var(--m-in) forwards}
-}
+
 @keyframes v48view{from{opacity:0;transform:translate3d(0,10px,0) scale(.996)}to{opacity:1;transform:none}}
 @keyframes v48viewN{from{opacity:0;transform:translate3d(14px,6px,0) scale(.996)}to{opacity:1;transform:none}}
 @keyframes v48viewP{from{opacity:0;transform:translate3d(-14px,6px,0) scale(.996)}to{opacity:1;transform:none}}
@@ -2813,7 +2807,7 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
    off listeners that sit around the app's own markup. */
 (function(){
   var RM=false;
-  try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  ;
   if(RM)return;                                   /* reduce-motion: the app stays exactly as it was */
 
   var nav=document.getElementById('nav'),
@@ -2997,7 +2991,7 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
 .drmo{font-size:14px;height:34px}
 }
 
-@media (prefers-reduced-motion: no-preference){
+
 .drfp,.drmo,.drmf{transition:transform var(--m-2) var(--m-spring),background var(--m-2) linear,color var(--m-2) linear,border-color var(--m-2) linear}
 .drfp:active,.drmo:active,.drmf:active{transform:scale(.96)}
 /* حركة واحدة هادية: القايمة بتكبر من الزرار اللي فتحها، وبترجع لحجمها وهي بتقفل.
@@ -3006,10 +3000,8 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
 .drmw.out .drm{animation:v54menuout 150ms var(--m-in) both}
 @keyframes v54menu{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes v54menuout{to{opacity:0;transform:scale(.97)}}
-}
-@media (prefers-reduced-motion: reduce){
-.drmw.out{opacity:0}
-}
+
+
 </style>
 <script>
 /* v54: قايمة الفلاتر المنبثقة. نفس فلسفة v50/v53: الطبقة بتقرا الصفحة اللي رسمها
@@ -3231,7 +3223,7 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
 
 /* ---------- 2. الحركة ---------- */
 .drmo .ck{transform-box:fill-box;transform-origin:50% 50%}
-@media (prefers-reduced-motion: no-preference){
+
 /* القايمة بتكبر من الزرار: الأصل عند حرف الزرار، فالتكبير بيطلع منه مش من النص */
 .drm{animation:v55glass 280ms var(--m-spring) both}
 .drmw.out .drm{animation:v55glassout 150ms var(--m-in) both}
@@ -3241,7 +3233,7 @@ html body .toast{animation:v48tin2 240ms var(--m-out) both,v48tout2 240ms 2.1s v
 .drmo.on .ck{animation:v55ck 340ms var(--m-spring) backwards;animation-delay:calc(110ms + var(--i,0)*18ms)}
 /* الخروج أسرع من الدخول: بيفلّ ويصغّر من نفس نقطة الأصل */
 .drmw.out .drmh,.drmw.out .drmo,.drmw.out .drmf{animation:v55rowout 120ms linear both}
-}
+
 @keyframes v55glass{from{opacity:0;transform:scale(.9) translateY(-6px)}to{opacity:1;transform:none}}
 @keyframes v55glassout{to{opacity:0;transform:scale(.97) translateY(-3px)}}
 @keyframes v55row{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
@@ -3285,7 +3277,7 @@ html body nav#nav button.on i{filter:none;opacity:1}
 html body nav#nav .bdg{top:3px;inset-inline-start:calc(50% + 1px);inset-inline-end:auto}
 html body nav#nav button.on .bdg{inset-inline-start:calc(50% + 1px);inset-inline-end:auto;transform:none}
 
-@media (prefers-reduced-motion: no-preference){
+
 /* الحركة الدائمة: طفو خفيف مع ميل بسيط، طول ما الصفحة مفتوحة */
 html body nav#nav button.on i{animation:v48pop var(--m-4) var(--m-spring) both,v56float 3.4s 420ms ease-in-out infinite}
 /* أثناء السحب بنطفي الطفو عشان الحجم يتبع الصباع بالظبط */
@@ -3296,7 +3288,7 @@ html body nav#nav.whl .ind{transition:none}
 html body nav#nav.snap .ind{transition:transform 340ms var(--m-spring)}
 html body nav#nav.whl i{transition:none!important;will-change:transform,filter,opacity}
 html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms linear,opacity 340ms linear}
-}
+
 @keyframes v56float{
   0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
   32%{transform:translate3d(0,-1.6px,0) rotate(-3.2deg) scale(1.02)}
@@ -3315,7 +3307,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
   var nav=document.getElementById('nav');
   if(!nav)return;
   var RM=false;
-  try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  ;
 
   var drag=null,snapT=0,raf=0,swallow=false,lastBlur=[],busy=false;
 
@@ -3510,14 +3502,12 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
   cursor:pointer;opacity:0;pointer-events:none;transition:opacity var(--m-2) linear}
 .ph[data-s="1"] .sbc{opacity:1;pointer-events:auto}
 
-@media (prefers-reduced-motion: no-preference){
+
 .sbtn{transition:transform var(--m-2) var(--m-spring),background var(--m-2) linear,color var(--m-2) linear,border-color var(--m-2) linear}
 .sbtn:active{transform:scale(.92)}
 .sbc:active{transform:scale(.96)}
-}
-@media (prefers-reduced-motion: reduce){
-.ph .pht,.ph #q,.sbc{transition:none}
-}
+
+
 </style>
 <script>
 /* v57: البحث في مكانه. الطبقة دي بتضيف زرار البحث وزرار الإلغاء على صف العنوان اللي
@@ -3682,7 +3672,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
 }
 
 /* ---------- 1. تتابع واحد ---------- */
-@media (prefers-reduced-motion: no-preference){
+
 #view.view>*{animation-delay:calc(var(--i,0)*var(--m-stag))}
 #mw .md>*{animation-delay:calc(var(--i,0)*var(--m-stag))}
 .drmo{animation-delay:calc(30ms + var(--i,0)*var(--m-stag))}
@@ -3699,7 +3689,7 @@ html body nav#nav.snap i{transition:transform 340ms var(--m-spring),filter 340ms
 #list>*:nth-child(8){animation-delay:calc(var(--m-stag)*7)}
 #list>*:nth-child(9){animation-delay:calc(var(--m-stag)*8)}
 #list>*:nth-child(n+10){animation-delay:calc(var(--m-stag)*9)}
-}
+
 
 /* ---------- 2. مدة واحدة للأسطح اللي كانت بأرقام مختلفة ---------- */
 html body nav#nav .ind{transition:transform var(--m-4) var(--m-spring)}
@@ -3723,7 +3713,7 @@ html body nav#nav.snap .ind{transition:transform var(--m-4) var(--m-spring)}
   var mw=document.getElementById('mw');
   if(!mw)return;
   var RM=false;
-  try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  ;
   if(RM)return;
 
   var md=null,dragging=false,moved=false,startY=0,cur=0,lastY=0,lastT=0,vel=0,swallow=false;
@@ -3830,7 +3820,7 @@ html body nav#nav.snap .ind{transition:transform var(--m-4) var(--m-spring)}
   font-weight:800;padding:8px 10px;border-radius:10px;cursor:pointer}
 [data-theme=light] .gcard .gx{color:#0d9488}
 .gcard .gx:active{background:rgba(20,184,166,.16)}
-@media (prefers-reduced-motion: reduce){.gcard{animation:none}}
+
 </style>
 <script>
 (function(){
@@ -3897,7 +3887,7 @@ html body nav#nav.snap .ind{transition:transform var(--m-4) var(--m-spring)}
 nav button:active svg,nav button:active span{scale:1.18}
 .fx-p{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999}
 .ib.snd-off{opacity:.5}
-@media(prefers-reduced-motion:reduce){.card,.st,.chip{transition:none}.toast{animation:none}}
+
 </style>
 <script id="v69-sound">
 (()=>{
@@ -3920,7 +3910,7 @@ const SFX={
  info:()=>play([[880,0,.1]])
 };
 function burst(){
- if(matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate)return;
+ if(!document.body.animate)return;
  const C=['#2dd4bf','#f5b942','#fb7185','#60a5fa','#a78bfa'];
  for(let i=0;i<26;i++){const p=document.createElement('i');p.className='fx-p';p.style.cssText=`left:50%;top:60%;background:${C[i%5]}`;document.body.appendChild(p);
   const a=Math.PI*2*i/26,d=70+Math.random()*110;
@@ -3993,10 +3983,7 @@ body[data-tab=calls] .phero .ecg,body[data-tab=products] .phero .ecg,body[data-t
 @keyframes v74shine{
   0%{background-position:120% 0}
   55%,100%{background-position:-120% 0}}
-@media (prefers-reduced-motion:reduce){
-  .phero::before{animation:none}
-  .phero h1{animation:none}
-}
+
 </style>
 <style id="v76-glowtouch">
 /* ===== v76: إضاءة بتتبع الصباع على الهيدر — تفاعل خفيف يجذب العين =====
@@ -4006,7 +3993,7 @@ body[data-tab=calls] .phero .ecg,body[data-tab=products] .phero .ecg,body[data-t
   background:radial-gradient(180px 180px at var(--gx) var(--gy),rgba(255,255,255,.20),rgba(255,255,255,0) 70%);
   opacity:0;transition:opacity .35s ease}
 .phero.lit::after,header.lit::after{opacity:1}
-@media (prefers-reduced-motion:reduce){.phero::after,header::after{transition:none}}
+
 </style>
 <script>
 (function(){
@@ -4051,7 +4038,7 @@ html body::before{content:"";position:absolute;left:0;right:0;bottom:0;
 html body.dock-hide::before{transform:scaleY(0)}
 html[data-mode=app] body::before{display:none}
 html body.kb::before{display:none}
-@media (prefers-reduced-motion:reduce){html body::before{transition:none}}
+
 </style>
 <style id="v86-kb">
 /* ===== v84: الكيبورد في كل الشيتات والفورمات =====
@@ -4118,7 +4105,7 @@ html[data-mode=app] body nav#nav{
 }
 /* العدسة على الزجاج: أخف وأدفأ شوية عشان متبانش كتلة على خلفية مبلورة */
 html body nav#nav .ind{background-image:radial-gradient(circle at 50% 50%,rgba(20,184,166,.30),rgba(20,184,166,.10) 58%,rgba(20,184,166,0) 76%)}
-@media (prefers-reduced-motion:reduce){html body nav#nav{transition:none}}
+
 </style>
 <style id="v90-growsearch">
 /* ===== v90: أيقونة البحث بتكبر لحد ما تاخد الشريط كله =====
@@ -4138,9 +4125,7 @@ html body nav#nav .ind{background-image:radial-gradient(circle at 50% 50%,rgba(2
 /* الأيقونة نفسها بتكبر شوية وهي بتتحول للشريط */
 .ph .pht .sbtn{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s linear,background .2s linear,color .2s linear,border-color .2s linear}
 .ph[data-s="1"] .sbtn{transform:scale(1.1)}
-@media (prefers-reduced-motion:reduce){
-  .ph #q,.ph .pht,.ph .sbtn,.ph .sbc{transition:none}
-}
+
 </style>
 <style id="v91-grow">
 /* ===== v91: نمو الشريط أبطأ وأنعم ومن غير لاج =====
@@ -4166,9 +4151,7 @@ html body nav#nav .ind{background-image:radial-gradient(circle at 50% 50%,rgba(2
 .ph[data-s="1"] .sbc{transition-delay:.3s}
 /* صف العنوان بيدخل مع النمو مش قبله */
 .ph .pht{transition:opacity .3s linear,transform .3s var(--m-out)}
-@media (prefers-reduced-motion:reduce){
-  .ph #q,.ph[data-s="1"] #q,.ph .pht{transition:none}
-}
+
 </style>
 <style id="v92-blacksheet">
 /* ===== v92: الشيتات بقت سودة بجد — باس تصميم كامل، مش تغيير لون =====
@@ -4229,7 +4212,7 @@ html body nav#nav .ind{background-image:radial-gradient(circle at 50% 50%,rgba(2
 :root[data-theme=light] #mw .md.frm .frmb textarea:focus{background:#fff;outline:none;box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(15,42,40,.09),0 0 0 2px rgba(20,184,166,.35)}
 :root[data-theme=light] #mw .md.frm .frmf{padding:5px 9px max(8px,calc(env(safe-area-inset-bottom,0px) - 12px));gap:7px;border-top:0;background:linear-gradient(rgba(255,255,255,0),#fff 46%)}
 :root[data-theme=light] #mw .md.frm .frmf .btn{height:38px;min-height:38px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:800;border:0}
-@media (prefers-reduced-motion:reduce){:root[data-theme=dark] #mw .md.frm .frmb input,:root[data-theme=dark] #mw .md.frm .frmb textarea{transition:none}}
+
 </style>
 <style id="v93-headpad">
 /* ===== v93: رأس الشيت ما يقفش تحت شريط الحالة + آخر حقل مايتقطعش =====
@@ -4513,7 +4496,7 @@ document.addEventListener('click',function(){setTimeout(paint,60)},true);
 (function(){
   if(window.MO)return;
   var RM=false;
-  try{RM=window.matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+  ;
   window.MO={fast:150,norm:250,smooth:350,emph:450,reduced:RM};
 
   /* الرجوع والتقدم: كل صفحة بتبقى خطوة في تاريخ المتصفح */
@@ -4778,6 +4761,76 @@ body.kb #mw .ov.formov .md.frm{max-height:calc(100dvh - 14px)}
 .amgi:active{transform:scale(.95);background:color-mix(in srgb,var(--pr) 12%,transparent)}
 </style>
 
+<style id="v206-polish">
+/* v206 (طلب أحمد ١ يناير): الشيتات العائمه سطح واضح ومريح، بدون شريط السحب فوق،
+   خط أصغر شويه عشان الهيدر يبان، وحركه أطول ومحسوسه. */
+:root{
+  --fsTop:rgba(27,38,42,.995);--fsBot:rgba(16,24,27,.995);
+  --fsBd:rgba(255,255,255,.11);--fsLine:rgba(255,255,255,.07);
+  --mo-fast:190ms;--mo-norm:300ms;--mo-smooth:430ms;--mo-emph:560ms;
+  --m-1:170ms;--m-2:270ms;--m-3:350ms;--m-4:470ms;
+}
+:root[data-theme=light]{
+  --fsTop:rgba(255,255,255,.998);--fsBot:rgba(243,248,247,.998);
+  --fsBd:rgba(14,39,36,.13);--fsLine:rgba(14,39,36,.07);
+}
+#mw .md.cdlg,#mw .md.pkdlg,#mw .md.amc,#mw .ov.formov .md.frm{
+  background:linear-gradient(180deg,var(--fsTop),var(--fsBot))!important;
+  border:1px solid var(--fsBd)!important;border-top:1px solid var(--fsBd)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:0 30px 72px -24px rgba(0,0,0,.9),0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+:root[data-theme=light] #mw .md.cdlg,:root[data-theme=light] #mw .md.pkdlg,
+:root[data-theme=light] #mw .md.amc,:root[data-theme=light] #mw .ov.formov .md.frm{
+  box-shadow:0 26px 64px -22px rgba(8,42,38,.30),0 6px 16px rgba(8,42,38,.12),inset 0 1px 0 #fff!important;
+}
+/* شريط السحب الصغير اللي فوق */
+#mw .md.cdlg::before,#mw .md.pkdlg::before,#mw .md.amc::before,#mw .ov.formov .md.frm::before{display:none!important;content:none!important}
+/* خط أصغر جوه النوافذ العائمه */
+#mw .md.cdlg{font-size:13.5px}
+#mw .md.cdlg h2,#mw .md.cdlg .cdttl,#mw .md.cdlg .cdhead h2{font-size:15.5px;line-height:1.35}
+#mw .md.cdlg .cdtxt{font-size:13.5px;line-height:1.75}
+#mw .ov.formov .md.frm .frmhd{padding:13px 15px 11px;border-bottom:1px solid var(--fsLine)}
+#mw .ov.formov .md.frm .frmhd h2{font-size:15px}
+#mw .ov.formov .md.frm .frmb label{font-size:11.5px}
+#mw .ov.formov .md.frm .frmb input,#mw .ov.formov .md.frm .frmb select,#mw .ov.formov .md.frm .frmb textarea{font-size:13px}
+#mw .ov.formov .md.frm .frmf{background:transparent;border-top:1px solid var(--fsLine)}
+.pkh b{font-size:16px}
+.pk b{font-size:13.5px}
+.pk .mu{font-size:11px}
+.pkav{width:35px;height:35px;border-radius:12px;font-size:13px}
+.pk{padding:8px 10px}
+.pkic{width:32px;height:32px;border-radius:10px}
+/* أداء: شيلنا الأنيميشن اللي بيعيد رسم التدرّج اللانهائي */
+.phero h1,header h1{animation:none!important}
+header .mesh,.phero .mesh{will-change:transform;transform:translateZ(0)}
+#scr,#view{transform:translateZ(0)}
+/* المودال: الصفحه اللي وراه متعملش شغل */
+body.mo #scr{pointer-events:none}
+</style>
+<style id="v206-colors">
+:root{--fsTop:rgba(31,44,48,.997);--fsBot:rgba(18,27,31,.997);
+  --fld:rgba(255,255,255,.055);--fldBd:rgba(255,255,255,.085)}
+:root[data-theme=light]{--fsTop:rgba(255,255,255,.999);--fsBot:rgba(246,250,249,.999);
+  --fld:rgba(14,39,36,.045);--fldBd:rgba(14,39,36,.10)}
+#mw .md.pkdlg .pksrch input,#mw .md.pkdlg .pkp,#mw .md.pkdlg .pkx2,
+#mw .md.amc .amgi,#mw .md.cdlg .cdact,
+#mw .ov.formov .md.frm .frmb input,#mw .ov.formov .md.frm .frmb select,#mw .ov.formov .md.frm .frmb textarea{
+  background:var(--fld)!important;border:1px solid var(--fldBd)!important;color:var(--tx)}
+#mw .md.pkdlg .pksrch input:focus{border-color:color-mix(in srgb,var(--pr) 60%,var(--fldBd))!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 15%,transparent)!important}
+#mw .md.pkdlg .pk.on{background:color-mix(in srgb,var(--pr) 15%,transparent)!important;
+  border-color:color-mix(in srgb,var(--pr) 38%,transparent)!important}
+#mw .md.amc .amgi:active{background:color-mix(in srgb,var(--pr) 14%,transparent)!important}
+#mw .md.pkdlg .pkl{padding-bottom:14px}
+#mw .ov.formov .md.frm .dps .dp{flex:1 1 calc(50% - 4px)}
+
+#mw .ov.formov .md.frm .dp,#mw .md.cdlg .dp{background:var(--fld)!important;border:1px solid var(--fldBd)!important;color:var(--tx)!important}
+#mw .ov.formov .md.frm .dp.on,#mw .md.cdlg .dp.on{background:color-mix(in srgb,var(--pr) 20%,transparent)!important;
+  border-color:color-mix(in srgb,var(--pr) 52%,transparent)!important;color:var(--pr)!important}
+#mw .ov.formov .md.frm .frmb .btn{background:var(--fld)!important;border:1px solid var(--fldBd)!important}
+
+</style>
 </body>
 
 </html>
