@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.224">
+<meta name="app-version" content="2027-01-01.225">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1012,6 +1012,13 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 #mw .md.flt::before{display:none}
 #mw .md.flt h2{font-size:16px;margin:0 0 10px}
 #mw .md.flt .card{background:color-mix(in srgb,var(--tx) 4%,transparent);border-color:transparent}
+/* v225: نص الخانات في النص، والمناطق الإضافية قايمة بسهم */
+#mw .md.frm input,#mw .md.frm select{text-align:center}
+.a2wrap{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.a2chips{display:flex;flex-wrap:wrap;gap:6px}
+.a2chip{font:inherit;font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;
+  border:1px solid rgba(20,184,166,.45);background:rgba(20,184,166,.12);color:#2dd4bf;cursor:pointer}
+.a2chip span{opacity:.65;margin-inline-start:5px;font-size:10px}
 </style>
 <style id="v220-float">
 /* v220: شيت النسخ الاحتياطي وشيت الزيارة بقوا كروت عائمة */
@@ -1081,7 +1088,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2027-01-01.224';
+const APP_V='2027-01-01.225';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1094,6 +1101,18 @@ pharmacies:['name','area','phone','loc','due','notes'],doctors:['name','area','s
 function oAreas(o){if(!o)return[];const a=[String(o.area||'').trim()].concat(Array.isArray(o.areas2)?o.areas2.map(function(x){return String(x||'').trim()}):[]).filter(Boolean);return a.filter(function(x,i){return a.indexOf(x)===i})}
 function inArea(o,a){return !a||oAreas(o).indexOf(a)>=0}
 function areasTxt(o){return oAreas(o).join(' · ')}
+function a2Chips(k){
+ const hid=document.querySelector('input[name="'+k+'"]'),box=document.getElementById('a2chips'),sel=document.getElementById('a2add');
+ const cur=(hid&&hid.value||'').split(',').filter(Boolean);
+ if(box)box.innerHTML=cur.length?cur.map(a=>`<button type="button" class="a2chip" data-a2rm="${E(a)}">${E(a)}<span>✕</span></button>`).join(''):'<span class="mu" style="font-size:11px">مفيش مناطق إضافية</span>';
+ if(sel)sel.innerHTML='<option value="">➕ ضيف منطقة…</option>'+AREAS.filter(a=>cur.indexOf(a)<0).map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('');
+}
+document.addEventListener('change',function(e){const t=e.target;
+ if(!t||t.id!=='a2add')return;const k=t.dataset.a2add,v=t.value;if(!v)return;
+ const hid=document.querySelector('input[name="'+k+'"]');if(!hid)return;
+ const cur=(hid.value||'').split(',').filter(Boolean);if(cur.indexOf(v)<0)cur.push(v);
+ hid.value=cur.join(',');a2Chips(k);t.value='';
+});
 function a2List(o){return (Array.isArray(o&&o.areas2)?o.areas2:[]).map(function(x){return String(x||'').trim()}).filter(Boolean)}
 function a2of(o,a){const m=(o&&o.a2)||{};return m[a]||{}}
 function a2geo(o,a){const d=a2of(o,a);return d.geo||null}
@@ -2144,7 +2163,8 @@ const F={};c.f.forEach(f=>{const[k,l,t]=f,v=t==='vst'?(((o.vis||[]).slice(-1)[0]
 if(kind==='doctors'&&k==='notes'){F[k]=id?`<label>ملاحظات</label><button type="button" class="btn" style="width:100%" data-notes="${id}">📝 الملاحظات (${nlog(o).length})</button><div class="mu" style="margin:9px 0 14px;font-size:11.5px;line-height:1.6">كل ملاحظة بتاريخها — تعدّلها أو تشيلها من هناك</div>`:'';return}
 if(t==='area')i=`<textarea name="${k}">${E(v)}</textarea>`;
 else if(t==='areas'){const cur=Array.isArray(v)?v:(Array.isArray(o[k])?o[k]:[]);
- i=`<div class="dps areadps">${AREAS.map(a=>`<button type="button" class="dp${cur.indexOf(a)>=0?' on':''}" data-areatog="${E(a)}">${E(a)}</button>`).join('')}</div><input type="hidden" name="${k}" value="${E(cur.join(','))}">`+a2Panels(o,cur)}
+ const avail=AREAS.filter(a=>cur.indexOf(a)<0);
+ i=`<div class="a2wrap"><select id="a2add" data-a2add="${k}"><option value="">➕ ضيف منطقة…</option>${avail.map(a=>`<option value="${E(a)}">${E(a)}</option>`).join('')}</select><div class="a2chips" id="a2chips">${cur.length?cur.map(a=>`<button type="button" class="a2chip" data-a2rm="${E(a)}">${E(a)}<span>✕</span></button>`).join(''):'<span class="mu" style="font-size:11px">مفيش مناطق إضافية</span>'}</div></div><input type="hidden" name="${k}" value="${E(cur.join(','))}">`+a2Panels(o,cur)}
 else if(t==='sel')i=`<select name="${k}">${AREAS.map(a=>`<option ${a===(v||af)?'selected':''}>${a}</option>`).join('')}</select>`;
 else if(t==='spec'){const cur=String(v||'').trim();
  i=`<select name="${k}">${(()=>{const L=specList();if(cur&&L.indexOf(cur)<0)L.unshift(cur);return ['',...L]})().map(a=>`<option value="${E(a)}" ${a===cur?'selected':''}>${a||'بدون تخصص'}</option>`).join('')}</select>`}
@@ -2455,6 +2475,7 @@ save();closeM();draw();boom();
 toast(st==='met'?'تم تسجيل زيارة ✅':st==='absent'?'تم تسجيل إنه كان غايب':st==='closed'?'تم تسجيل إنه كان قافل':'تم الحفظ');
 if(o.geo||(arSel&&a2geo(o,arSel)))vSheet(o.id,arSel===String(o.area||'')?'':arSel);return}
 if(d.hist){const o=S.doctors.find(x=>x.id===d.hist),vs=(o.vis||[]).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))).reverse();modal(`<h2>📜 ${E(o.name)}</h2>${vs.length?vs.map(v=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b class="sp">${E(fmtD(v.d))}</b>${v.ar?`<span class="chip">${E(v.ar)}</span>`:''}${v.v?`<span class="vchip ${v.v}">${VST[v.v]}</span>`:''}</div>${(v.n||'').trim()?`<div class="pre" style="margin-top:4px">${E(v.n)}</div>`:''}</div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1" style="width:100%;justify-content:center;margin-top:6px">إغلاق</button>`,'flt');return}
+if(d.a2rm){const hid=document.querySelector('input[name="areas2"]');if(hid){const cur=(hid.value||'').split(',').filter(Boolean).filter(a=>a!==d.a2rm);hid.value=cur.join(',');a2Chips('areas2')}return}
 if(d.areatog!==undefined){const hid=t.closest('.areadps').parentNode.querySelector('input[name=areas2]'),box=t.closest('.areadps');
  if(hid&&box){const cur=(hid.value||'').split(',').filter(Boolean),v=String(d.areatog),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);hid.value=cur.join(',');box.querySelectorAll('[data-areatog]').forEach(x=>x.classList.toggle('on',cur.indexOf(x.dataset.areatog)>=0));
   const wr=document.getElementById('a2wrap'),r=S.doctors.find(x=>x.id===window.__fid)||{};
