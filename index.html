@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.225">
+<meta name="app-version" content="2027-01-01.227">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1064,6 +1064,33 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 #mw .md.vsd .row:last-child{margin-top:10px;gap:8px}
 #mw .md.vsd .row:last-child .btn{padding:11px;border-radius:13px;font-weight:800;font-size:13px}
 </style>
+<style id="v226-vsd">
+/* v226: شيت الزيارة أقصر، أزرار المقابلة أوضح، وأزرار الحفظ أصغر */
+#mw .md.vsd{padding:12px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+#mw .md.vsd h2{font-size:15px;margin:0 0 1px}
+#mw .md.vsd .vst3{gap:7px;margin:8px 0 2px}
+#mw .md.vsd .vst3 button{padding:13px 4px;border-radius:14px;font-size:13px;font-weight:800;border-width:1.5px;
+  transition:background .18s linear,color .18s linear,box-shadow .18s linear}
+#mw .md.vsd .vst3 .vm.on{background:#0f9d63!important;border-color:#16c07d!important;color:#fff!important;box-shadow:0 10px 22px -12px rgba(22,192,125,.9)}
+#mw .md.vsd .vst3 .va.on{background:#b4791a!important;border-color:#d99422!important;color:#fff!important;box-shadow:0 10px 22px -12px rgba(217,148,34,.9)}
+#mw .md.vsd .vst3 .vc.on{background:#b3283f!important;border-color:#d63a55!important;color:#fff!important;box-shadow:0 10px 22px -12px rgba(214,58,85,.9)}
+#mw .md.vsd .geob{padding:8px;margin:6px 0 2px;gap:6px}
+#mw .md.vsd .geob .row{gap:6px;margin:0}
+#mw .md.vsd .geob .btn{padding:7px 8px;font-size:10.5px;border-radius:10px}
+#mw .md.vsd .geob .mu{font-size:9.5px;margin-top:4px;opacity:.75}
+#mw .md.vsd label{margin-top:7px;margin-bottom:3px;font-size:11px}
+#mw .md.vsd textarea{min-height:40px;margin-bottom:0}
+#mw .md.vsd .sep{margin:8px 0 0}
+#mw .md.vsd .dps .dp{padding:5px 2px;font-size:9.5px}
+#mw .md.vsd .apdet{margin:2px 0 0}
+#mw .md.vsd .apdet>summary{list-style:none;cursor:pointer;font-size:11.5px;opacity:.85;padding:7px 10px;border-radius:11px;
+  background:color-mix(in srgb,var(--tx) 5%,transparent);border:1px solid var(--bd);text-align:center}
+#mw .md.vsd .apdet>summary::-webkit-details-marker{display:none}
+#mw .md.vsd .apdet[open]>summary{margin-bottom:6px}
+#mw .md.vsd .row:last-child{margin-top:8px;gap:8px;justify-content:flex-end}
+#mw .md.vsd .row:last-child .btn{flex:0 0 auto!important;padding:9px 24px!important;border-radius:12px!important;font-size:12.5px!important;font-weight:800;min-width:0}
+#mw .md.vsd .row:last-child .btn:not(.p){background:transparent!important;border:1px solid var(--bd)!important;color:var(--mu)!important}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -1088,7 +1115,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2027-01-01.225';
+const APP_V='2027-01-01.227';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2437,7 +2464,7 @@ const recs=(o.vis||[]).filter(v=>v.d===vDay),curSt=(recs.length?((recs[recs.leng
 const lastN=(recs.length?(((recs[recs.length-1]||{}).n)||''):'');
 const ars=[String(o.area||'')].concat(a2List(o)).filter(function(a,i,arr){return a&&arr.indexOf(a)===i});
 const curAr=(recs.length?String((recs[recs.length-1]||{}).ar||''):'')||ars[0]||'';
-modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm${curSt==='met'?' on':''}" data-vsel="met">اتقابل</button><button class="va${curSt==='absent'?' on':''}" data-vsel="absent">غايب</button><button class="vc${curSt==='closed'?' on':''}" data-vsel="closed">قافل</button></div><input type="hidden" id="vst" value="${curSt}"><div class="mu" style="margin:-4px 0 6px;font-size:10px;opacity:.65">اضغط نفس النتيجة تاني لو عايز تشيلها</div>${ars.length>1?`<label style="margin-top:0">الزيارة في أنهي منطقة؟</label><div class="dps vareas">${ars.map(a=>`<button type="button" class="dp${a===curAr?' on':''}" data-varea="${E(a)}">${E(a)}</button>`).join('')}</div><input type="hidden" id="var" value="${E(curAr)}">`:''}${geoBlock(o,ars.length>1?(curAr===String(o.area||'')?'':curAr):'')}<label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات...">${E(lastN)}</textarea><div class="sep"></div>${String(o.phone||'').trim()?'<div class="phok">📞 ${E(o.phone)}</div>':`<label>رقم الفون</label><input id="vph" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">`}${o.ap?`<details><summary style="cursor:pointer;font-size:12.5px;opacity:.85;margin:4px 0 8px">المواعيد: ${E(apText(o.ap))} · تعديل</summary>${vapEd(o.ap)}</details>`:`<label>مواعيد الزيارة</label>${vapEd(null)}`}<div class="row" style="margin-top:2px"><button class="btn" data-x="1" style="flex:1;justify-content:center">إلغاء</button><button class="btn p" data-vsave="1" style="flex:1.5;justify-content:center">حفظ</button></div>`,"vsd");return}
+modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm${curSt==='met'?' on':''}" data-vsel="met">اتقابل</button><button class="va${curSt==='absent'?' on':''}" data-vsel="absent">غايب</button><button class="vc${curSt==='closed'?' on':''}" data-vsel="closed">قافل</button></div><input type="hidden" id="vst" value="${curSt}"><div class="mu" style="margin:-4px 0 6px;font-size:10px;opacity:.65">اضغط نفس النتيجة تاني لو عايز تشيلها</div>${ars.length>1?`<label style="margin-top:0">الزيارة في أنهي منطقة؟</label><div class="dps vareas">${ars.map(a=>`<button type="button" class="dp${a===curAr?' on':''}" data-varea="${E(a)}">${E(a)}</button>`).join('')}</div><input type="hidden" id="var" value="${E(curAr)}">`:''}${geoBlock(o,ars.length>1?(curAr===String(o.area||'')?'':curAr):'')}<label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات...">${E(lastN)}</textarea><div class="sep"></div>${String(o.phone||'').trim()?'<div class="phok">📞 ${E(o.phone)}</div>':`<label>رقم الفون</label><input id="vph" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">`}${o.ap?`<details class="apdet"><summary>المواعيد: ${E(apText(o.ap))} · تعديل</summary>${vapEd(o.ap)}</details>`:`<details class="apdet"><summary>ميعاد الزيارة: مش محدد · ضيف</summary>${vapEd(null)}</details>`}<div class="row" style="margin-top:2px"><button class="btn" data-x="1" style="flex:1;justify-content:center">إلغاء</button><button class="btn p" data-vsave="1" style="flex:1.5;justify-content:center">حفظ</button></div>`,"vsd");return}
 if(d.specpick){specPick();return}
 if(d.spx){const o=$('spov');if(o)o.remove();return}
 if(d.specset!==undefined){specSet(d.specset);return}
