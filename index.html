@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.227">
+<meta name="app-version" content="2027-01-01.228">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1090,6 +1090,17 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 #mw .md.vsd .row:last-child{margin-top:8px;gap:8px;justify-content:flex-end}
 #mw .md.vsd .row:last-child .btn{flex:0 0 auto!important;padding:9px 24px!important;border-radius:12px!important;font-size:12.5px!important;font-weight:800;min-width:0}
 #mw .md.vsd .row:last-child .btn:not(.p){background:transparent!important;border:1px solid var(--bd)!important;color:var(--mu)!important}
+<style id="v228-vsd">
+/* v228: ✕ فوق على الشمال، ميعاد الزيارة ظاهر، وزر حفظ بعرض الشيت */
+#mw .md.vsd{position:relative}
+#mw .md.vsd .vsdh{margin:0 0 2px}
+#mw .md.vsd .vsdh h2{margin:0!important;padding-left:38px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mw .md.vsd .vsdx{position:absolute;top:11px;left:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx);display:grid;place-items:center;font-size:13px;line-height:1;padding:0;cursor:pointer;transition:transform .15s;z-index:3}
+#mw .md.vsd .vsdx:active{transform:scale(.9)}
+#mw .md.vsd .vapb .dps{margin-bottom:7px}
+#mw .md.vsd .vapb .tr2{margin-top:2px}
+#mw .md.vsd .row:last-child{justify-content:stretch!important;gap:0!important}
+#mw .md.vsd .row:last-child .btn{flex:1 1 100%!important;width:100%!important;padding:13px!important;border-radius:14px!important;font-size:14px!important}
 </style>
 </head>
 <body>
@@ -1115,7 +1126,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2027-01-01.227';
+const APP_V='2027-01-01.228';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2464,7 +2475,7 @@ const recs=(o.vis||[]).filter(v=>v.d===vDay),curSt=(recs.length?((recs[recs.leng
 const lastN=(recs.length?(((recs[recs.length-1]||{}).n)||''):'');
 const ars=[String(o.area||'')].concat(a2List(o)).filter(function(a,i,arr){return a&&arr.indexOf(a)===i});
 const curAr=(recs.length?String((recs[recs.length-1]||{}).ar||''):'')||ars[0]||'';
-modal(`<h2>زيارة ${E(o.name)}</h2><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm${curSt==='met'?' on':''}" data-vsel="met">اتقابل</button><button class="va${curSt==='absent'?' on':''}" data-vsel="absent">غايب</button><button class="vc${curSt==='closed'?' on':''}" data-vsel="closed">قافل</button></div><input type="hidden" id="vst" value="${curSt}"><div class="mu" style="margin:-4px 0 6px;font-size:10px;opacity:.65">اضغط نفس النتيجة تاني لو عايز تشيلها</div>${ars.length>1?`<label style="margin-top:0">الزيارة في أنهي منطقة؟</label><div class="dps vareas">${ars.map(a=>`<button type="button" class="dp${a===curAr?' on':''}" data-varea="${E(a)}">${E(a)}</button>`).join('')}</div><input type="hidden" id="var" value="${E(curAr)}">`:''}${geoBlock(o,ars.length>1?(curAr===String(o.area||'')?'':curAr):'')}<label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات...">${E(lastN)}</textarea><div class="sep"></div>${String(o.phone||'').trim()?'<div class="phok">📞 ${E(o.phone)}</div>':`<label>رقم الفون</label><input id="vph" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">`}${o.ap?`<details class="apdet"><summary>المواعيد: ${E(apText(o.ap))} · تعديل</summary>${vapEd(o.ap)}</details>`:`<details class="apdet"><summary>ميعاد الزيارة: مش محدد · ضيف</summary>${vapEd(null)}</details>`}<div class="row" style="margin-top:2px"><button class="btn" data-x="1" style="flex:1;justify-content:center">إلغاء</button><button class="btn p" data-vsave="1" style="flex:1.5;justify-content:center">حفظ</button></div>`,"vsd");return}
+modal(`<div class="vsdh"><h2>زيارة ${E(o.name)}</h2><button class="vsdx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="mu" style="margin:-6px 0 10px">إيه اللي حصل في الزيارة؟</div><div class="vst3"><button class="vm${curSt==='met'?' on':''}" data-vsel="met">اتقابل</button><button class="va${curSt==='absent'?' on':''}" data-vsel="absent">غايب</button><button class="vc${curSt==='closed'?' on':''}" data-vsel="closed">قافل</button></div><input type="hidden" id="vst" value="${curSt}"><div class="mu" style="margin:-4px 0 6px;font-size:10px;opacity:.65">اضغط نفس النتيجة تاني لو عايز تشيلها</div>${ars.length>1?`<label style="margin-top:0">الزيارة في أنهي منطقة؟</label><div class="dps vareas">${ars.map(a=>`<button type="button" class="dp${a===curAr?' on':''}" data-varea="${E(a)}">${E(a)}</button>`).join('')}</div><input type="hidden" id="var" value="${E(curAr)}">`:''}${geoBlock(o,ars.length>1?(curAr===String(o.area||'')?'':curAr):'')}<label>ملاحظات الزيارة</label><textarea id="vn" placeholder="اتكلمنا عن إيه، عينات، اعتراضات...">${E(lastN)}</textarea><div class="sep"></div>${String(o.phone||'').trim()?'<div class="phok">📞 ${E(o.phone)}</div>':`<label>رقم الفون</label><input id="vph" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">`}<label>ميعاد الزيارة</label>${vapEd(o.ap)}<div class="row" style="margin-top:8px"><button class="btn p" data-vsave="1" style="width:100%;justify-content:center">حفظ</button></div>`,"vsd");return}
 if(d.specpick){specPick();return}
 if(d.spx){const o=$('spov');if(o)o.remove();return}
 if(d.specset!==undefined){specSet(d.specset);return}
