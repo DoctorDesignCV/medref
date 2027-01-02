@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.246">
+<meta name="app-version" content="2027-01-01.247">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1313,6 +1313,14 @@ nav button.on i{animation:navPop .42s cubic-bezier(.2,1.5,.4,1)}
 .tcard .nmcol{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;flex:1 1 auto}
 .tcard .nmcol .tnm{flex:0 0 auto;max-width:100%}
 </style>
+<style id="v247-vdots5">
+/* v247: 5 نقاط — 3 هدف الشهر + 2 زيادة بلون تاني لو زود */
+.vdots{gap:7px!important}
+.vdg{display:inline-flex;align-items:center;gap:5px;line-height:0}
+.vdg.ex{gap:4px}
+.vdg.ex i{width:6px!important;height:6px!important}
+.vdg.ex i.on{background:#22d3ee!important;box-shadow:0 0 0 1px rgba(34,211,238,.45),0 0 8px rgba(34,211,238,.55)!important}
+</style>
 </head>
 <body>
 <div id="scr">
@@ -1337,7 +1345,7 @@ nav button.on i{animation:navPop .42s cubic-bezier(.2,1.5,.4,1)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2027-01-01.246';
+const APP_V='2027-01-01.247';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2258,7 +2266,9 @@ vWa(t)}
 function vCopy(t){try{navigator.clipboard.writeText(t).then(()=>toast('النص اتنسخ — الصقه في الجروب'),()=>toast('النسخ غير متاح، حدد النص وانسخه'))}catch(e){toast('النسخ غير متاح، حدد النص وانسخه')}}
 function vSheet(id,ar){const o=S.doctors.find(x=>x.id===id);if(!o)return;const t=vMsg(o,ar||''),has=!!(ar?a2geo(o,ar):o.geo);
 modal(`<div class="frmhd"><h2>📤 ابعت للجروب</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="إغلاق" title="إغلاق">✕</button></div><div class="frmb">${has?'':'<div class="mu" style="margin:0 0 10px">الدكتور ده لسه مافيش لوكيشن محفوظ — تحب نحفظه الأول؟</div>'}<div class="shtx" id="shtx">${E(t)}</div><div class="row" style="margin-top:12px"><button class="btn p" style="flex:1" data-shnow="${o.id}">📤 ابعت على واتساب</button></div><div class="row">${has?'':`<button class="btn" style="flex:1" data-geo="${o.id}${ar?'|'+E(ar):''}">📍 احفظ اللوكيشن</button>`}<button class="btn" style="flex:1" data-shcopy="${o.id}">📋 انسخ النص</button></div><div class="mu" style="margin-top:10px">هيتفتح واتساب والنص جاهز — تختار الجروب وتدوس إرسال. التطبيق مابيبعتش لوحده.</div></div>`,'frm ctr')}
-function vDots(o){const mo=today().slice(0,7);let n=0;(o.vis||[]).forEach(v=>{if((v.d||'').startsWith(mo)&&v.v==='met')n++});const k=Math.min(n,3);let h=`<span class="vdots" title="${n} من 3 زيارات الشهر" aria-label="${n} من 3 زيارات الشهر">`;for(let i=0;i<3;i++)h+=`<i class="${i<k?'on':''}"></i>`;return h+'</span>'}
+function vDots(o){const mo=today().slice(0,7);let n=0;(o.vis||[]).forEach(v=>{if((v.d||'').startsWith(mo)&&v.v==='met')n++});
+let a='',b='';for(let i=0;i<3;i++)a+=`<i class="${i<n?'on':''}"></i>`;for(let i=3;i<5;i++)b+=`<i class="${i<n?'on':''}"></i>`;
+return `<span class="vdots" title="${n} زيارة الشهر · الهدف 3" aria-label="${n} زيارة الشهر من 3"><span class="vdg">${a}</span><span class="vdg ex">${b}</span></span>`}
 function card(o,i){
 const d=(Math.min(i,8)*.04).toFixed(2),op=OP.has(tab+':'+o.id)?' open':'';
 if(tab==='calls')return`<div class="card ex${op}" style="animation-delay:${d}s"><button class="exh" data-oc="${o.id}"><span class="t">${E(o.title)}</span>${o.tag?`<span class="chip">${E(o.tag)}</span>`:''}${IC.chev}</button><div class="exb"><div class="pre">${E(o.text)}</div><div class="row"><button class="btn p" data-copy="${o.id}">📋 نسخ</button><button class="btn" data-edit="${o.id}">تعديل</button></div></div></div>`;
