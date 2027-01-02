@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.239">
+<meta name="app-version" content="2027-01-01.240">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1252,7 +1252,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2027-01-01.239';
+const APP_V='2027-01-01.240';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2190,7 +2190,7 @@ if(dDays)det+=`<div class="dl"><span>أيام الزيارة</span><b>${E(dDays)
 if(dF||dT)det+=`<div class="dl"><span>المعاد</span><b>${E((dF||'')+(dT?' – '+dT:''))}</b></div>`;
 if(dAddr)det+=`<div class="dl"><span>العنوان</span><b>${E(dAddr)}</b></div>`;
 if(dLoc)det+=`<a class="dl loc" href="${E(dLoc)}" target="_blank" rel="noopener"><span>الموقع</span><b>📍 افتح الخريطة</b></a>`;
-return `<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-ddet="${o.id}" onclick="this.closest('.card').classList.toggle('open')"><span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${o.area?`<span class="chip areac">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div><div class="exb">${det}<div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-share="${o.id}" aria-label="ابعت الزيارة للجروب" title="ابعت الزيارة للجروب">📤</button><button class="btn p" data-visit="${o.id}">✔ سجّل زيارة</button><button class="btn" data-edit="${o.id}">تعديل</button><button class="btn" data-notes="${o.id}">📝 الملاحظات</button></div></div></div>`;
+return `<div class="card ex${op}" style="animation-delay:${d}s"><div class="drow"><button class="exh wrap" data-ddet="${o.id}" onclick="this.closest('.card').classList.toggle('open')"><span class="t">${E(o.name)}</span>${o.spec?`<span class="fspec">${E(o.spec)}</span>`:''}${o.area?`<span class="chip areac">${E(o.area)}</span>`:''}${IC.chev}</button><button class="tadd${inT?' on':''}" data-addtoday="${o.id}" aria-label="ضيف لزيارات اليوم" title="ضيف لزيارات اليوم">${inT?IC.chk:IC.add}</button></div><div class="exb">${det}<div class="row">${o.phone?`<a class="btn" href="tel:${E(o.phone)}">📞</a><a class="btn" target="_blank" rel="noopener" href="${wa(o.phone)}">💬</a>`:''}${o.loc?`<a class="btn" target="_blank" rel="noopener" href="${E(o.loc)}">📍</a>`:''}<button class="btn" data-share="${o.id}" aria-label="ابعت الزيارة للجروب" title="ابعت الزيارة للجروب">📤</button><button class="btn" data-edit="${o.id}">تعديل</button><button class="btn" data-notes="${o.id}" aria-label="الملاحظات" title="الملاحظات">📝</button></div></div></div>`;
 }
 function home(a){
 const left=S.pharmacies.reduce((n,p)=>n+stats(p).l,0);
