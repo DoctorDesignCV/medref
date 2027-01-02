@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.223">
+<meta name="app-version" content="2027-01-01.224">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1005,6 +1005,13 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 #mw .ov.formov .md.frm .frmb .btn.nadd{background:linear-gradient(135deg,#0f766e,#14b8a6)!important;color:#fff!important;
   border:0!important;font-weight:800;letter-spacing:.2px;box-shadow:0 12px 26px -14px rgba(20,184,166,.95)}
 .md.frm{max-height:min(calc(var(--vvh,100dvh) - 16px),calc(100dvh - 84px))!important}
+/* v224: شيت السجل كارت عائم */
+#mw .md.flt{width:calc(100% - 26px);max-width:440px;margin:auto;border-radius:22px;max-height:86dvh;overflow:auto;
+  padding:16px 15px calc(14px + env(safe-area-inset-bottom,0px));border:1px solid var(--bd);
+  background:linear-gradient(180deg,var(--fsTop),var(--fsBot));box-shadow:0 26px 60px rgba(0,0,0,.55);overscroll-behavior:contain}
+#mw .md.flt::before{display:none}
+#mw .md.flt h2{font-size:16px;margin:0 0 10px}
+#mw .md.flt .card{background:color-mix(in srgb,var(--tx) 4%,transparent);border-color:transparent}
 </style>
 <style id="v220-float">
 /* v220: شيت النسخ الاحتياطي وشيت الزيارة بقوا كروت عائمة */
@@ -1074,7 +1081,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2027-01-01.223';
+const APP_V='2027-01-01.224';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -2447,7 +2454,7 @@ try{addDay(vd,o.id)}catch(x){}
 save();closeM();draw();boom();
 toast(st==='met'?'تم تسجيل زيارة ✅':st==='absent'?'تم تسجيل إنه كان غايب':st==='closed'?'تم تسجيل إنه كان قافل':'تم الحفظ');
 if(o.geo||(arSel&&a2geo(o,arSel)))vSheet(o.id,arSel===String(o.area||'')?'':arSel);return}
-if(d.hist){const o=S.doctors.find(x=>x.id===d.hist),vs=(o.vis||[]).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))).reverse();modal(`<h2>📜 ${E(o.name)}</h2>${vs.length?vs.map(v=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b class="sp">${E(fmtD(v.d))}</b>${v.ar?`<span class="chip">${E(v.ar)}</span>`:''}${v.v?`<span class="vchip ${v.v}">${VST[v.v]}</span>`:''}</div>${(v.n||'').trim()?`<div class="pre" style="margin-top:4px">${E(v.n)}</div>`:''}</div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1">إغلاق</button>`);return}
+if(d.hist){const o=S.doctors.find(x=>x.id===d.hist),vs=(o.vis||[]).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))).reverse();modal(`<h2>📜 ${E(o.name)}</h2>${vs.length?vs.map(v=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b class="sp">${E(fmtD(v.d))}</b>${v.ar?`<span class="chip">${E(v.ar)}</span>`:''}${v.v?`<span class="vchip ${v.v}">${VST[v.v]}</span>`:''}</div>${(v.n||'').trim()?`<div class="pre" style="margin-top:4px">${E(v.n)}</div>`:''}</div>`).join(''):'<div class="mu">مفيش زيارات مسجلة</div>'}<button class="btn" data-x="1" style="width:100%;justify-content:center;margin-top:6px">إغلاق</button>`,'flt');return}
 if(d.areatog!==undefined){const hid=t.closest('.areadps').parentNode.querySelector('input[name=areas2]'),box=t.closest('.areadps');
  if(hid&&box){const cur=(hid.value||'').split(',').filter(Boolean),v=String(d.areatog),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);hid.value=cur.join(',');box.querySelectorAll('[data-areatog]').forEach(x=>x.classList.toggle('on',cur.indexOf(x.dataset.areatog)>=0));
   const wr=document.getElementById('a2wrap'),r=S.doctors.find(x=>x.id===window.__fid)||{};
