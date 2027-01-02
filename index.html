@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.233">
+<meta name="app-version" content="2027-01-01.234">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1175,6 +1175,12 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 /* v233: شيل سطر الشرح، ومسافة أريح تحت أزرار النتيجة */
 #mw .md.vsd .geod{margin:9px 0 0!important}
 #mw .md.vsd .vst3{margin:5px 0 0!important}
+<style id="v234-vsd">
+/* v234: مساحة للـ ✕ فوق — الشيت يطول شويه عشان مايدخلش في اسم الدكتور */
+#mw .md.vsd{padding-top:15px!important}
+#mw .md.vsd .vsdh{min-height:26px;margin:0}
+#mw .md.vsd .vsdh h2{padding-left:44px!important;padding-right:0!important;line-height:1.3}
+#mw .md.vsd .vsdx{top:12px!important;left:11px!important;width:26px!important;height:26px!important;font-size:11.5px!important}
 </style>
 </head>
 <body>
@@ -1200,7 +1206,7 @@ body[data-tab=plan]{--phg:linear-gradient(150deg,#074370,#146ee1 58%,#053154)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2027-01-01.233';
+const APP_V='2027-01-01.234';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
