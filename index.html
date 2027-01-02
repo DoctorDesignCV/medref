@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>د أحمد التركي</title>
-<meta name="app-version" content="2027-01-01.243">
+<meta name="app-version" content="2027-01-01.244">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <script>/* v104: يفتح مكبّر 106% ومثبت — عرض الشاشة مقسوم على 1.06 فالمحتوى يتمدد على العرض كله ومفيش حاجة بتتقص من الحواف */
 (function(){try{var z=1.10,sw=(window.screen&&screen.width)||window.innerWidth||428,m=document.querySelector('meta[name="viewport"]');
@@ -1276,6 +1276,27 @@ nav button.on i{animation:navPop .42s cubic-bezier(.2,1.5,.4,1)}
 .geod>summary{transition:background .2s}
 .geod>summary:active{background:color-mix(in srgb,var(--tx) 10%,transparent)}
 }
+<style id="v244-dinfo">
+/* v244: شيت بيانات الدكتور — أزرار ملوّنة ومقاسات مظبوطة */
+#mw .ov .md.frm.ctr .frmb.dinfo .dirow{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+#mw .ov .md.frm.ctr .frmb.dinfo .dicard{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;
+  background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.09)!important;margin:0 0 8px;width:auto!important}
+#mw .ov .md.frm.ctr .frmb.dinfo .dic{font-size:15px;line-height:1.25;flex:0 0 auto}
+#mw .ov .md.frm.ctr .frmb.dinfo .dicard b{font-size:11px;font-weight:800;opacity:.7;display:block;margin-bottom:3px;letter-spacing:.2px}
+#mw .ov .md.frm.ctr .frmb.dinfo .dicard .mu{margin:0!important;font-size:12.5px!important;line-height:1.6!important;opacity:1!important}
+#mw .ov .md.frm.ctr .frmb.dinfo .diicons{display:flex;gap:12px;justify-content:center;margin:14px 0 2px}
+#mw .ov .md.frm.ctr .frmb.dinfo .diact{width:50px!important;height:50px!important;flex:0 0 auto!important;min-height:0!important;
+  border-radius:50%!important;display:grid!important;place-items:center;font-size:19px;text-decoration:none;
+  border:1.5px solid transparent!important;transition:transform .18s cubic-bezier(.2,1.5,.4,1)}
+#mw .ov .md.frm.ctr .frmb.dinfo .diact:active{transform:scale(.9)}
+#mw .ov .md.frm.ctr .frmb.dinfo .diact.tel{background:rgba(34,197,94,.18)!important;border-color:rgba(34,197,94,.75)!important}
+#mw .ov .md.frm.ctr .frmb.dinfo .diact.wa{background:rgba(37,211,102,.18)!important;border-color:rgba(37,211,102,.8)!important}
+#mw .ov .md.frm.ctr .frmb.dinfo .diact.map{background:rgba(56,189,248,.18)!important;border-color:rgba(56,189,248,.75)!important}
+#mw .ov .md.frm.ctr .frmb.dinfo .dirow2{display:flex;gap:10px;margin-top:14px}
+#mw .ov .md.frm.ctr .frmb.dinfo .dirow2 .btn{flex:1 1 0!important;width:auto!important;min-height:46px!important;
+  border-radius:14px!important;font-weight:800!important;font-size:13px!important;justify-content:center!important}
+#mw .ov .md.frm.ctr .frmb.dinfo .dinotes{background:rgba(139,92,246,.22)!important;border:1.5px solid rgba(167,139,250,.85)!important;color:#ddd0ff!important}
+#mw .ov .md.frm.ctr .frmb.dinfo .diedit{background:rgba(255,255,255,.10)!important;border:1.5px solid rgba(255,255,255,.18)!important;color:var(--tx)!important}
 </style>
 </head>
 <body>
@@ -1301,7 +1322,7 @@ nav button.on i{animation:navPop .42s cubic-bezier(.2,1.5,.4,1)}
 let AREAS=[];
 const KEY='medref_v1',THK='medref_theme',BKEY='medref_v1_bak';
 const _recs=x=>((x&&x.doctors)||[]).length+((x&&x.pharmacies)||[]).length+((x&&x.calls)||[]).length+((x&&x.products)||[]).length;
-const APP_V='2027-01-01.243';
+const APP_V='2027-01-01.244';
 const SEED=window.SEED||{calls:[],products:[],pharmacies:[],doctors:[]};
 let S=JSON.parse(JSON.stringify(SEED));
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -1962,15 +1983,17 @@ const ap=apText(o.ap)||'مفيش مواعيد مسجلة';
 const last=(o.vis||[]).slice(-1)[0]||{};
 const st=last.d?((VST[last.v]||'زيارة')+' - '+fmtD(last.d)):'مفيش زيارات';
 const addr=(o.clinic||'').trim(),locU=String(o.loc||'').trim();
-let h='<div class="frmhd"><h2>'+E(o.name)+'</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="اغلاق">X</button></div><div class="frmb">';
-h+='<div class="row"><span class="fspec">'+E(o.spec||'')+'</span><span class="chip areac">'+E(areasTxt(o))+'</span></div>';
-h+='<div class="mu" style="margin-top:10px">المواعيد: '+E(ap)+'</div>';
-if(addr)h+='<div class="mu">'+E(addr)+'</div>';else if(locU)h+='<div class="mu"><a target="_blank" rel="noopener" href="'+E(locU)+'" style="color:var(--pr)">📍 الموقع على الخريطة</a></div>';
-h+='<div class="mu">آخر زيارة: '+E(st)+'</div>';
-h+='<div class="row" style="margin-top:12px">';
-if(o.phone)h+='<a class="btn" href="tel:'+E(o.phone)+'">📞</a><a class="btn" target="_blank" rel="noopener" href="'+E(wa(o.phone))+'">💬</a>';
-if(o.loc)h+='<a class="btn" target="_blank" rel="noopener" href="'+E(o.loc)+'">📍</a>';
-h+='<button class="btn p" data-notes="'+o.id+'">📝 الملاحظات</button><button class="btn" data-dinfoedit="'+o.id+'">تعديل</button></div></div>';
+let h='<div class="frmhd"><h2>'+E(o.name)+'</h2><div class="sp"></div><button class="frmx" data-x="1" aria-label="اغلاق">✕</button></div><div class="frmb dinfo">';
+h+='<div class="dirow"><span class="fspec">'+E(o.spec||'')+'</span><span class="chip areac">'+E(areasTxt(o))+'</span></div>';
+h+='<div class="dicard"><span class="dic">🕒</span><span class="sp"><b>المواعيد</b><div class="mu">'+E(ap)+'</div></span></div>';
+h+='<div class="dicard"><span class="dic">✅</span><span class="sp"><b>آخر زيارة</b><div class="mu">'+E(st)+'</div></span></div>';
+if(addr)h+='<div class="dicard"><span class="dic">📍</span><span class="sp"><b>العنوان</b><div class="mu">'+E(addr)+'</div></span></div>';
+else if(locU)h+='<div class="dicard"><span class="dic">📍</span><span class="sp"><a target="_blank" rel="noopener" href="'+E(locU)+'" class="mu" style="color:var(--pr);text-decoration:none">الموقع على الخريطة</a></span></div>';
+h+='<div class="diicons">';
+if(o.phone)h+='<a class="diact tel" href="tel:'+E(o.phone)+'" aria-label="اتصل" title="اتصل">📞</a><a class="diact wa" target="_blank" rel="noopener" href="'+E(wa(o.phone))+'" aria-label="واتساب" title="واتساب">💬</a>';
+if(o.loc)h+='<a class="diact map" target="_blank" rel="noopener" href="'+E(o.loc)+'" aria-label="الخريطة" title="الخريطة">📍</a>';
+h+='</div>';
+h+='<div class="dirow2"><button class="btn dinotes" data-notes="'+o.id+'">📝 الملاحظات</button><button class="btn diedit" data-dinfoedit="'+o.id+'">تعديل</button></div></div>';
 modal(h,'frm ctr')}
 function planDayCard(d){
 const p=pGet(d)||{a:'',d:[],n:''},ids=pWeekDocs(d),ws=wkStart(d),days=wkDays(ws);
